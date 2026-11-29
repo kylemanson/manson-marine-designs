@@ -1496,7 +1496,7 @@ function headDeform(g,fem=true,hd={}){const JW=(fem?.4:.26)*(hd.jaw||1),CK=.045*
 const SKINM=new T.MeshToonMaterial({vertexColors:true,gradientMap:gradSoft,toneMapped:false,skinning:true});
 const SKINO=new T.MeshBasicMaterial({color:lin('#2a2230'),side:T.BackSide,toneMapped:false,skinning:true});
 const BLEND={up:{t:y=>.95*sstep(-.15,.03,y),cy:1.2,k:.85},thigh:{t:y=>.7*sstep(-.06,.07,y),cy:1.0,k:.5}};
-const OHIDE={up:y=>y>-.11||y<-.275,fore:y=>y>-.03,thigh:y=>y>-.04||y<-.41,shin:y=>y>-.03};
+const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:y=>y>-.04,shin:y=>y>.012};
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const TPROF={m:[[.755,.004,.004,.004],[.77,.09,.06,.065],[.8,.148,.092,.104],[.86,.162,.099,.118],[.93,.155,.1,.108],[1.0,.145,.103,.096],[1.07,.143,.107,.093],[1.14,.158,.115,.099],[1.21,.175,.121,.104],[1.28,.186,.119,.105],[1.34,.188,.105,.099],[1.39,.16,.08,.08],[1.43,.108,.06,.061],[1.465,.058,.048,.048],[1.51,.047,.044,.044],[1.535,.03,.03,.03],[1.545,.004,.004,.004]],
              f:[[.755,.004,.004,.004],[.77,.095,.06,.068],[.8,.17,.094,.124],[.86,.193,.102,.146],[.93,.18,.098,.13],[1.0,.145,.09,.097],[1.06,.12,.085,.082],[1.12,.126,.09,.084],[1.19,.137,.097,.088],[1.26,.143,.096,.089],[1.32,.148,.088,.086],[1.355,.14,.076,.076],[1.385,.108,.058,.06],[1.41,.064,.043,.045],[1.435,.039,.034,.035],[1.5,.035,.033,.033],[1.53,.026,.026,.026],[1.545,.004,.004,.004]]};
@@ -1588,22 +1588,24 @@ function defTex(o){const W=PERF.fast?128:256,H=PERF.fast?256:512,cv=document.cre
       else if(reg==='shin'&&on('legs')){h+=.8*G(y+.13,.06)*G(dB,.9)*K;h-=.5*G(dB,.12)*G(y+.14,.05)*K;h+=.4*G(dF,.15)*sstep(-.4,-.3,y)*sstep(-.02,-.08,y)*K}
       const c=Math.max(0,Math.min(255,128+h*90)),i=(py*W+px)*4;D[i]=D[i+1]=D[i+2]=c;D[i+3]=255}}
   g.putImageData(img,0,0);const t=new T.CanvasTexture(cv);t.wrapS=T.RepeatWrapping;return t}
+// contour ink on skin: where the surface turns away from the camera (a glute or chest seen at an angle) a thin drawn line appears, in the same colour as the outlines
+function inkify(mat){mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float fw=fwidth(ndv)*1.5+.035;float ink=1.0-smoothstep(.15,.15+fw,ndv);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92);}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink'}
 function shapeSampler(o){
   const SHP=o.shape||{},F=o.fem,P=o.P||TPROF[F?'f':'m'],NODES=o.nodes||[],PF=o.prof||{},B=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
   const HX=(F?.097:.088)*(1+((SHP.hips||1)-1)*.8),THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
-  const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm,f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.17:.17)*sstep(.835,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
+  const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm,f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
       if(F){const A=.038*ch,cy=1.215+((SHP.bustLift||1)-1)*.045,vy=Math.exp(-(((y-cy)/(y>cy?.066*(SHP.bustUpper||1):.03*(SHP.bustLower||1)))**2)),bw=.047*(SHP.bustWidth||1),bs=.07*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs));
         a-=A*.3*(SHP.cleavage||1)*Math.exp(-((x/.012)**2))*Math.exp(-(((y-cy)/.05)**2))*(bridge?0:1);if(bridge)a=Math.max(a,A*vy*.8*Math.exp(-((x/.075)**2)))}
       else{const A=.014*ch,cy=1.25+((SHP.bustLift||1)-1)*.04,vy=Math.exp(-(((y-cy)/(y>cy?.05*(SHP.bustUpper||1):.022*(SHP.bustLower||1)))**2)),bw=.058*(SHP.bustWidth||1),bs=.075*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs))-.003*(SHP.cleavage??1)*Math.exp(-((x/.01)**2))*sstep(1.17,1.2,y)*sstep(1.37,1.33,y)*(bridge?0:1)}
       a+=.005*(B(x,y,.06,1.4,.06,.014)+B(x,y,-.06,1.4,.06,.014));z+=a*cz;if((SHP.bustAngle||1)!==1)x+=a*cz*Math.sign(x)*.7*((SHP.bustAngle||1)-1)}
     else{// two separate glutes: fuller low down, a crisp fold underneath, a cleft between (fabric bridges it)
-      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.85:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{if(y>=cy){const t=(y-cy)/(F?.078:.066),rr=Math.max(0,Math.min(2,SHP.gluteRound??1));return Math.exp(-Math.pow(t,2+.7*rr))}const t=Math.min(1,(cy-y)/((F?.085:.07)*(SHP.gluteUnder||1))),rr=Math.max(0,Math.min(2,SHP.gluteRound??1)),k=Math.max(.45,1.35-.45*rr),c0=Math.pow(Math.max(0,1-t*t),k),c=c0*c0*(3-2*c0)*.35+c0*.65;return c*(1-.12*rr*(1-c))})();
+      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));if(y>=cy){const t=(y-cy)/(F?.085:.07);return Math.exp(-Math.pow(t,2+.5*rr))}const t=(cy-y)/((F?.07:.06)*(SHP.gluteUnder||1));return Math.exp(-t*t*(1.15-.12*(rr-1)))})();
       const ax=Math.abs(x),cleft=A*.55*Math.exp(-((x/.026)**2))*sstep(.975,.9,y)*sstep(.77,.8,y)*(bridge?.15:1),dimp=.004*Math.exp(-(((ax-.115)/.03)**2)-((y-.92)/.04)**2);
       const a=A*(lobe(x-cx0)+lobe(x+cx0))*vy-cleft-dimp*(F?1:.6)-(bridge?0:.0035*Math.exp(-((x/.012)**2))*sstep(.97,1.02,y)*sstep(1.43,1.37,y))+.009*(B(x,y,.075,1.3,.05,.06)+B(x,y,-.075,1.3,.05,.06));z-=a*-cz}
     if(NODES.length){const dp=cz>0?f:b,dd=nodeDisp(NODES,'torso','',y,th,(w+dp)/2);if(dd){const nx=sx/w,nz=cz/dp,l=Math.hypot(nx,nz)||1;x+=dd*nx/l;z+=dd*nz/l}}
     if(bridge&&y<.95){const ly=y-.86,R=thighR(ly);if(R>.01)for(const sg of[-1,1]){const dx=x-sg*HX,dz=z/.95,d=Math.hypot(dx,dz),need=R+.0015;if(d<need&&d>1e-4&&dx*sg>-R*.35){x=sg*HX+dx/d*need;z=dz/d*need*.95}}}return[x,y,z]};
-  const tube=(prof,fl,part,side)=>{const A=prof.slice().reverse().map(([y,r])=>[y,r,r,r]);return(y,th)=>{let r=profAt(A,y)[0];if(part==='thigh'){const dB=Math.abs(angW(th-Math.PI)),wb=Math.exp(-dB*dB/.7);r+=wb*(F?(-.0042*Math.exp(-(((y+.066)/.02)**2))+.0065*Math.exp(-(((y+.105)/.045)**2))):(-.003*Math.exp(-(((y+.072)/.018)**2))+.004*Math.exp(-(((y+.11)/.04)**2))))*(SHP.glutes||1)}
+  const tube=(prof,fl,part,side)=>{const A=prof.slice().reverse().map(([y,r])=>[y,r,r,r]);return(y,th)=>{let r=profAt(A,y)[0];if(part==='thigh'){const dB=Math.abs(angW(th-Math.PI)),wb=Math.exp(-dB*dB/.7);r+=wb*(F?(-.0025*Math.exp(-(((y+.07)/.02)**2))+.0095*Math.exp(-(((y+.095)/.042)**2))):(-.003*Math.exp(-(((y+.072)/.018)**2))+.004*Math.exp(-(((y+.11)/.04)**2))))*(SHP.glutes||1)}
     if(part)r=Math.max(.003,r+nodeDisp(NODES,part,side,y,th,r));return[r*Math.sin(th),y,r*Math.cos(th)*fl]}};
   return{torsoAt,tube,SHP,F,P,NODES,PF,B}}
 function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thigh,shin}:[swim,street]}
@@ -1896,7 +1898,7 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
     for(const sg of segs)if(sg.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg),sg.length*2,.0017,5,false),mat);body.add(tb);o_straps.push(tb)}}
   const swimSpec={k:SP0.swim==='bikini'?'bikini':SP0.swim==='one'?'one':'',pat:SP0.pat||'solid',acc:SP0.acc||'#ffffff'},tsp={fem,sk,isStaff,suit,sc,pc,shape:BD,swim:swimSpec,cut:CUT,P:PT,bands:BANDS,stripeShirt:(name||'').length%3===0};
   const texSwim=paintSkinTex({...tsp,street:false}),texStreet=isStaff?texSwim:paintSkinTex({...tsp,street:true});
-  const bodyMat=new T.MeshToonMaterial({map:texSwim,gradientMap:gradSoft,toneMapped:false,skinning:true});
+  const bodyMat=new T.MeshToonMaterial({map:texSwim,gradientMap:gradSoft,toneMapped:false,skinning:true});inkify(bodyMat);
   const DEF=isStaff?0:Math.max(0,Math.min(1,+SP0.def||0)),DG=SP0.defg||{};if(DEF>.01&&Object.values({abs:1,chest:1,arms:1,legs:1,back:1,...DG}).some(Boolean)){bodyMat.bumpMap=defTex({...tsp,defg:DG});bodyMat.bumpScale=DEF*DEFK}
   if(!fem&&!isStaff&&CUT.string){const yd=CUT.rise-.02,f=profAt(PT,yd)[1]*(1+(shapeW(BD,yd)-1)*.5)+.004+CUT.thk;for(const sd of[-1,1]){const d=part(body,CYL,swimSpec.acc||'#ffffff',sd*.011,yd-.025,f,.0035,.05,.0035,false);d.rotation.z=sd*.12;o_straps.push(d)}}
   const skel=new T.Skeleton(bones);const bm=new T.SkinnedMesh(SB.geo,bodyMat);bm.castShadow=true;bm.receiveShadow=true;bm.frustumCulled=false;g.add(bm);
@@ -1994,12 +1996,12 @@ const SECT=[['Basics',[['n','Name','text'],['role','Role','select',[['guest','Gu
 const gp=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o),spth=(o,p,v)=>{const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v};
 async function openAdmin(){document.getElementById('start').classList.remove('on');newGame(0);state.paused=true;P.hide={room:ROOMS[0]};for(const c of[P,...staff,...guests])if(c.m)c.m.g.visible=false;
   editorShow(true);document.body.classList.add('admin');let list=null,src='built-in';
-  let suits=null;try{const d=JSON.parse(localStorage.getItem('tributary.adminDraft')||'null');const L=Array.isArray(d)?d:d&&d.characters;if(L&&L.length){list=L;suits=d.suits||null;src='draft on this device'}}catch(e){}
+  let suits=null;try{const d=JSON.parse(localStorage.getItem('tributary.adminDraft2')||'null');const L=Array.isArray(d)?d:d&&d.characters;if(L&&L.length){list=L;suits=d.suits||null;src='draft on this device'}}catch(e){}
   if(!list){try{const r=await fetch('characters.json',{cache:'no-store'});if(r.ok){const j=await r.json();const L=Array.isArray(j)?j:j&&j.characters;if(L&&L.length){list=L;src='website'}if(j&&Array.isArray(j.suits))suits=j.suits}}catch(e){}}
   if(!list)list=defaultSpecs();ADM={suits:suits||[],list:list.map(fillSpec).map(c=>c.role==='staff'?c:{...c,cut:fullCut(c)}),i:0,out:'swim',src,dirty:src==='draft on this device',c:{x:765,y:905,n:'preview',dressed:'swim',hat:false}};
   PREVIEW.c=ADM.c;PREVIEW.d=2.5;PREVIEW.look=vh>vw?.55:.95;camYaw=0;camPitch=.1;drawAdmin();admPreview()}
 let admT=0;function admPreview(){clearTimeout(admT);admT=setTimeout(()=>{const sp=ADM.list[ADM.i];rebuildChar(ADM.c,sp,sp.role==='staff');ADM.c.dressed=ADM.out;admMarkers()},60)}
-function admChanged(){ADM.dirty=true;SUITS=ADM.suits;try{localStorage.setItem('tributary.adminDraft',JSON.stringify({characters:ADM.list,suits:ADM.suits}))}catch(e){}admStatus('Unsaved changes (kept on this device)');admPreview()}
+function admChanged(){ADM.dirty=true;SUITS=ADM.suits;try{localStorage.setItem('tributary.adminDraft2',JSON.stringify({characters:ADM.list,suits:ADM.suits}))}catch(e){}admStatus('Unsaved changes (kept on this device)');admPreview()}
 function admStatus(t,bad){const e=document.getElementById('admStat');if(e){e.textContent=t;e.className=bad?'bad':''}}
 function drawAdmin(){const el=document.getElementById('adm'),sp=ADM.list[ADM.i];el.classList.add('on');
   const field=([p,l,k,a,b])=>{const v=gp(sp,p);if(k==='range')return`<label class="sl">${l}<input type="range" data-p="${p}" min="${a}" max="${b}" step=".01" value="${v}"><output>${(+v).toFixed(2)}</output></label>`;
@@ -2009,7 +2011,7 @@ function drawAdmin(){const el=document.getElementById('adm'),sp=ADM.list[ADM.i];
     if(k==='textarea')return`<label class="fl">${l}<textarea data-p="${p}" rows="4">${esc(v||'')}</textarea></label>`;
     return`<label class="fl">${l}<input type="text" data-p="${p}" value="${esc(v)}"></label>`};
   el.innerHTML=`<div class="arow"><button type="button" id="mapOpen" class="btn">Edit the spa map</button></div><div class="ah"><b>Character editor</b><select id="admSel">${ADM.list.map((c,i)=>`<option value="${i}"${i===ADM.i?' selected':''}>${esc(c.n)}${c.role==='staff'?' (staff)':''}</option>`).join('')}</select></div>
-   <div class="arow"><button type="button" id="admNew">New</button><button type="button" id="admDup">Duplicate</button><button type="button" id="admDel">Delete</button><button type="button" id="admOut">Show ${ADM.out==='swim'?'street clothes':'swimwear'}</button></div>
+   <div class="arow"><button type="button" id="admNew">New</button><button type="button" id="admDup">Duplicate</button><button type="button" id="admDel">Delete</button><button type="button" id="admOut">Show ${ADM.out==='swim'?'street clothes':'swimwear'}</button><button type="button" id="admReset">Reset all to defaults</button></div>
    ${SECT.map(([t,fs],i)=>`<details${i<2?' open':''}><summary>${t}</summary>${t==='Body'?btypeHTML(sp):''}${fs.map(field).join('')}</details>`+(i===1?shapeHTML(sp):'')+(i===3?suitHTML(sp):'')).join('')}
    <div class="afoot"><button type="button" class="btn" id="admSave">Save to website</button><button type="button" id="admDl">Download file</button><button type="button" id="admRev">Discard draft</button></div>
    <p id="admStat"></p>
@@ -2024,10 +2026,11 @@ function drawAdmin(){const el=document.getElementById('adm'),sp=ADM.list[ADM.i];
   wireSuit(el,sp);wireShape(el,sp);for(const b of el.querySelectorAll('[data-btype]'))b.onclick=()=>{applyBType(sp,+b.dataset.btype);drawAdmin();admChanged()};
   document.getElementById('admNew').onclick=()=>{let k=1;while(ADM.list.some(c=>c.n==='New guest '+k))k++;ADM.list.push(fillSpec({n:'New guest '+k,role:'guest'}));ADM.i=ADM.list.length-1;drawAdmin();admChanged()};
   document.getElementById('admDup').onclick=()=>{const c=JSON.parse(JSON.stringify(sp));let k=2;while(ADM.list.some(x=>x.n===sp.n+' '+k))k++;c.n=sp.n+' '+k;c.role=sp.role==='staff'?'guest':sp.role;ADM.list.push(c);ADM.i=ADM.list.length-1;drawAdmin();admChanged()};
+  document.getElementById('admReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset everyone';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset all to defaults'}},3000);return}ADM.list=defaultSpecs().map(fillSpec).map(c=>c.role==='staff'?c:{...c,cut:fullCut(c)});ADM.i=0;drawAdmin();admChanged();admStatus('Everyone is back to the built-in defaults. Press Save to website to make it live.')};
   document.getElementById('admDel').onclick=()=>{if(ADM.list.length<2||sp.role==='staff'){admStatus('Staff and the last guest can\'t be deleted.',1);return}if(!confirmDel(sp.n))return;ADM.list.splice(ADM.i,1);ADM.i=Math.max(0,ADM.i-1);drawAdmin();admChanged()};
   document.getElementById('admOut').onclick=()=>{ADM.out=ADM.out==='swim'?'street':'swim';ADM.c.dressed=ADM.out;drawAdmin()};
   document.getElementById('admDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([admJSON()],{type:'application/json'}));a.download='characters.json';a.click()};
-  document.getElementById('admRev').onclick=()=>{try{localStorage.removeItem('tributary.adminDraft')}catch(e){}location.reload()};
+  document.getElementById('admRev').onclick=()=>{try{localStorage.removeItem('tributary.adminDraft2')}catch(e){}location.reload()};
   document.getElementById('admSave').onclick=admSave;document.getElementById('mapOpen').onclick=openMapEd;document.getElementById('admTokTest').onclick=admTest;
   const tk=document.getElementById('admTok');try{tk.value=localStorage.getItem('tributary.gh')||''}catch(e){}
   document.getElementById('admTokSave').onclick=()=>{try{localStorage.setItem('tributary.gh',cleanTok(tk.value));admStatus('Key saved on this device.')}catch(e){admStatus('Could not save the key in this browser.',1)}};
@@ -2265,7 +2268,7 @@ async function admSave(){const tok=admTok();
     const body={message:'Update Tributary characters from the admin editor',content:btoa(unescape(encodeURIComponent(admJSON()))),branch:'main'};if(sha)body.sha=sha;
     const r=await ghFetch(api,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}
       throw new Error(r.status===403||r.status===404?'GitHub refused the save ('+r.status+(m?': '+m:'')+'). The key needs Contents set to "Read and write": on GitHub, edit the key → Repository permissions → Contents → Read and write → Update.':r.status===409?'The file changed on GitHub while you were editing. Tap Save again.':'GitHub said '+r.status+(m?': '+m:''))}
-    ADM.dirty=false;try{localStorage.removeItem('tributary.adminDraft')}catch(e){}admStatus('Saved! Everyone sees the changes after the site rebuilds (about 1–2 minutes).')}
+    ADM.dirty=false;try{localStorage.removeItem('tributary.adminDraft2')}catch(e){}admStatus('Saved! Everyone sees the changes after the site rebuilds (about 1–2 minutes).')}
   catch(e){admStatus(String(e.message||e),1)}}
 
 // ================= spa map editor (admin) =================
