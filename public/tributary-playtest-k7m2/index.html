@@ -1218,7 +1218,7 @@ const hemi=new T.HemisphereLight(lin('#fff8ee'),lin('#8c7a66'),0.45);scene.add(h
 const sun=new T.DirectionalLight(lin('#fff0d8'),1.1);sun.castShadow=true;sun.shadow.mapSize.set(PERF.fast?1024:2048,PERF.fast?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});scene.add(sun,sun.target);
 const mkGrad=a=>{const t=new T.DataTexture(new Uint8Array(a.flatMap(v=>[v,v,v])),a.length,1,T.RGBFormat);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t};
-const gradSoft=mkGrad([150,200,232,250]);
+const gradSoft=mkGrad([150,200,232,250]),gradDoll=mkGrad([135,190,240]);
 const smats={};const soft=c=>smats[c]||(smats[c]=new T.MeshToonMaterial({color:lin(c),gradientMap:gradSoft,toneMapped:false}));
 const outlineM=new T.MeshBasicMaterial({color:lin('#2a2230'),side:T.BackSide,toneMapped:false});
 const BOX=new T.BoxGeometry(1,1,1),SPH=new T.SphereGeometry(1,18,14),CYL=new T.CylinderGeometry(1,1,1,20),CONE=new T.ConeGeometry(1,1,10),TAPER=new T.CylinderGeometry(1,.78,1,14);
@@ -1600,8 +1600,8 @@ function shapeSampler(o){
       else{const A=.014*ch,cy=1.25+((SHP.bustLift||1)-1)*.04,vy=Math.exp(-(((y-cy)/(y>cy?.05*(SHP.bustUpper||1):.022*(SHP.bustLower||1)))**2)),bw=.058*(SHP.bustWidth||1),bs=.075*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs))-.003*(SHP.cleavage??1)*Math.exp(-((x/.01)**2))*sstep(1.17,1.2,y)*sstep(1.37,1.33,y)*(bridge?0:1)}
       a+=.005*(B(x,y,.06,1.4,.06,.014)+B(x,y,-.06,1.4,.06,.014));z+=a*cz;if((SHP.bustAngle||1)!==1)x+=a*cz*Math.sign(x)*.7*((SHP.bustAngle||1)-1)}
     else{// two separate glutes: fuller low down, a crisp fold underneath, a cleft between (fabric bridges it)
-      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));if(y>=cy){const t=(y-cy)/(F?.085:.07);return Math.exp(-Math.pow(t,2+.5*rr))}const t=(cy-y)/((F?.07:.06)*(SHP.gluteUnder||1));return Math.exp(-t*t*(1.15-.12*(rr-1)))})();
-      const ax=Math.abs(x),cleft=A*.55*Math.exp(-((x/.026)**2))*sstep(.975,.9,y)*sstep(.77,.8,y)*(bridge?.15:1),dimp=.004*Math.exp(-(((ax-.115)/.03)**2)-((y-.92)/.04)**2);
+      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));if(y>=cy){const t=(y-cy)/(F?.085:.07);return Math.exp(-Math.pow(t,2+.5*rr))}const ax0=Math.abs(x),cyx=cy+(F?.026:.02)*Math.min(1.3,((ax0-cx0)/(sxg*1.15))**2),t=Math.max(0,(cyx-y))/((F?.07:.06)*(SHP.gluteUnder||1));return y>=cyx?1:Math.exp(-t*t*(1.25-.12*(rr-1)))})();
+      const ax=Math.abs(x),cleft=A*(.55+.25*sstep(.84,.77,y))*Math.exp(-((x/(.026+.016*sstep(.85,.765,y)))**2))*sstep(.975,.9,y)*sstep(.745,.785,y)*(bridge?.15:1),dimp=.004*Math.exp(-(((ax-.115)/.03)**2)-((y-.92)/.04)**2);
       const a=A*(lobe(x-cx0)+lobe(x+cx0))*vy-cleft-dimp*(F?1:.6)-(bridge?0:.0035*Math.exp(-((x/.012)**2))*sstep(.97,1.02,y)*sstep(1.43,1.37,y))+.009*(B(x,y,.075,1.3,.05,.06)+B(x,y,-.075,1.3,.05,.06));z-=a*-cz}
     if(NODES.length){const dp=cz>0?f:b,dd=nodeDisp(NODES,'torso','',y,th,(w+dp)/2);if(dd){const nx=sx/w,nz=cz/dp,l=Math.hypot(nx,nz)||1;x+=dd*nx/l;z+=dd*nz/l}}
     if(bridge&&y<.95){const ly=y-.86,R=thighR(ly);if(R>.01)for(const sg of[-1,1]){const dx=x-sg*HX,dz=z/.95,d=Math.hypot(dx,dz),need=R+.0015;if(d<need&&d>1e-4&&dx*sg>-R*.35){x=sg*HX+dx/d*need;z=dz/d*need*.95}}}return[x,y,z]};
@@ -1680,12 +1680,14 @@ function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thig
   const oidx=[];for(let k=0;k<idx.length;k+=3){if(hideArr[idx[k]]&&hideArr[idx[k+1]]&&hideArr[idx[k+2]])continue;oidx.push(idx[k],idx[k+1],idx[k+2])}geoO.setIndex(oidx);
   return{geo,geoO,shell,gar,meta:{k:MK,s:MS,y:MY,t:MT}}}
 const shadeHex=(h,k)=>{const c=hx(h);return'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0')).join('')};
-let knitT=null;function KNIT(){if(knitT)return knitT;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),im=g.createImageData(64,64);
-  for(let y=0;y<64;y++)for(let x=0;x<64;x++){const v=128+40*Math.sin(x/64*Math.PI*2*16)*(.7+.3*Math.sin(y/64*Math.PI*2*32)),i=(y*64+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
-  g.putImageData(im,0,0);knitT=new T.CanvasTexture(cv);knitT.wrapS=knitT.wrapT=T.RepeatWrapping;knitT.repeat.set(6,6);return knitT}
+// a chunky knit stitch: columns of little V loops (value -1..1)
+function KNITV(u,v){const fu=u-Math.floor(u),fv=v-Math.floor(v),sx=fu<.5?fu*2:(1-fu)*2,d=Math.abs(fv-(1-sx)*.55-.2);return Math.cos(Math.min(1,d/.32)*Math.PI)*.8-.2*Math.cos(fu*Math.PI*2)}
+let knitT=null;function KNIT(){if(knitT)return knitT;const N=PERF.fast?256:512,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),im=g.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=128+95*KNITV(x/N*48,y/N*48),i=(y*N+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=Math.max(0,Math.min(255,v));im.data[i+3]=255}
+  g.putImageData(im,0,0);knitT=new T.CanvasTexture(cv);knitT.wrapS=knitT.wrapT=T.RepeatWrapping;return knitT}
 function garTex(sw,C,suit){const W=PERF.fast?128:256,H=PERF.fast?128:256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),D=img.data,base=hx(suit),acc=hx(sw.acc||'#ffffff'),pat=sw.pat==='trim'?'solid':sw.pat;
   for(let py=0;py<H;py++){const v=1-(py+.5)/H,tor=v>=.3,y=tor?.72+(v-.3)/.7*.7:-.47+v/.28*.56;for(let px=0;px<W;px++){const th=(px+.5)/W*Math.PI*2,s=th*(tor?.15:.07);let c=patCol(pat,s/C.ps,(tor?y:y+.86)/C.ps,th,base,acc);
-    const i=(py*W+px)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}}
+    const kf=1+.09*KNITV(px/W*48,py/H*48);c=[c[0]*kf,c[1]*kf,c[2]*kf];const i=(py*W+px)*4;D[i]=Math.min(255,c[0]);D[i+1]=Math.min(255,c[1]);D[i+2]=Math.min(255,c[2]);D[i+3]=255}}
   g.putImageData(img,0,0);const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;return t}
 function shortsTex(sw,C,suit){const W=PERF.fast?64:128,H=PERF.fast?32:64,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),D=img.data,base=hx(suit),acc=hx(sw.acc||'#ffffff'),Ls=C.len,top=.03;
   for(let py=0;py<H;py++){const v=1-(py+.5)/H,y=-Ls+v*(top+Ls);for(let px=0;px<W;px++){const th=(px+.5)/W*Math.PI*2;let c=patCol(sw.pat,th*.15/C.ps,(y+.86)/C.ps,th,base,acc);if(y<-Ls+.012)c=C.trim?acc:shade(base,.85);const i=(py*W+px)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}}
@@ -1776,7 +1778,7 @@ const CUTP={
   racer:['Sporty racer',{topHi:1.36,neck:'scoop',strap:'wide',back:1.2,leg:.045,len:0,loose:0}],boyleg:['Boyleg',{topHi:1.32,neck:'scoop',strap:'wide',back:1.3,leg:0,len:.08,loose:0}]},
  men:{square:['Square-cut',{rise:.96,len:.05,loose:0,band:1,string:1}],trunks:['Trunks',{rise:.975,len:.11,loose:0,band:1,string:1}],
   swim:['Swim shorts',{rise:.98,len:.17,loose:1,flare:.35,band:1,string:1}],board:['Board shorts',{rise:.985,len:.3,loose:1,flare:.55,band:1,string:1}],jammer:['Jammers',{rise:.975,len:.36,loose:0,band:1,string:0}]}};
-const CUT0={thk:.006,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,rise:.905,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
+const CUT0={thk:.0095,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,rise:.905,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
 // the approved cast, with a spread of cuts
 const CASTCUT={Aiko:['tri','classic'],Hana:['bandeau','high'],Mei:['halter','cut'],Minji:['sport','boy'],Priya:['scoopb'],Yuki:['classic'],Gwen:['racer'],Grace:['vneck'],Lucia:['boyleg'],
  Daniel:['board'],Theo:['swim'],Leo:['trunks'],Sam:['jammer'],Marco:['square'],Kai:['board'],Jonah:['trunks'],YOU:['trunks']};
@@ -1907,9 +1909,9 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
   const skel=new T.Skeleton(bones);const bm=new T.SkinnedMesh(SB.geo,bodyMat);bm.castShadow=true;bm.receiveShadow=true;bm.frustumCulled=false;g.add(bm);
   const bo=new T.SkinnedMesh(SB.geoO,SKINO);bo.frustumCulled=false;g.add(bo);g.updateMatrixWorld(true);bm.bind(skel);bo.bind(skel,bm.bindMatrix);outs.push(bo);
   if(SB.gar){const trimC=CUT.trim||swimSpec.pat==='trim'?swimSpec.acc:shadeHex(suit,fem?.8:CUT.band?.74:.84);
-    const gm=new T.SkinnedMesh(SB.gar.geo,[new T.MeshToonMaterial({map:garTex(swimSpec,CUT,suit),bumpMap:KNIT(),bumpScale:.012,gradientMap:gradSoft,toneMapped:false,skinning:true,side:T.DoubleSide}),new T.MeshToonMaterial({color:trimC,bumpMap:KNIT(),bumpScale:.01,gradientMap:gradSoft,toneMapped:false,skinning:true,side:T.DoubleSide})]);
+    const gm=new T.SkinnedMesh(SB.gar.geo,[new T.MeshToonMaterial({map:garTex(swimSpec,CUT,suit),bumpMap:KNIT(),bumpScale:.028,gradientMap:gradDoll,toneMapped:false,skinning:true,side:T.DoubleSide}),new T.MeshToonMaterial({color:trimC,bumpMap:KNIT(),bumpScale:.02,gradientMap:gradDoll,toneMapped:false,skinning:true,side:T.DoubleSide})]);
     gm.castShadow=true;gm.frustumCulled=false;g.add(gm);const go=new T.SkinnedMesh(SB.gar.geoO,SKINO);go.frustumCulled=false;g.add(go);g.updateMatrixWorld(true);gm.bind(skel,bm.bindMatrix);go.bind(skel,bm.bindMatrix);outs.push(go);o_straps.push(gm,go)}
-  if(SB.shell){const sm=new T.SkinnedMesh(SB.shell.geo,new T.MeshToonMaterial({map:shortsTex(swimSpec,CUT,suit),gradientMap:gradSoft,toneMapped:false,skinning:true,side:T.DoubleSide}));sm.castShadow=true;sm.frustumCulled=false;g.add(sm);
+  if(SB.shell){const sm=new T.SkinnedMesh(SB.shell.geo,new T.MeshToonMaterial({map:shortsTex(swimSpec,CUT,suit),bumpMap:KNIT(),bumpScale:.028,gradientMap:gradDoll,toneMapped:false,skinning:true,side:T.DoubleSide}));sm.castShadow=true;sm.frustumCulled=false;g.add(sm);
     const so=new T.SkinnedMesh(SB.shell.geoO,SKINO);so.frustumCulled=false;g.add(so);g.updateMatrixWorld(true);sm.bind(skel,bm.bindMatrix);so.bind(skel,bm.bindMatrix);outs.push(so);o_straps.push(sm,so)}body.scale.setScalar(BD.height||1);
   const head=new T.Group();head.position.set(0,1.61,0);head.scale.setScalar(1.04*(HD.size||1));body.add(head);
   part(head,headGeoFor(fem,HD),sk,0,0,0,.115,.13,.12,true,headMat(sk));
