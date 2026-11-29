@@ -1606,8 +1606,10 @@ function shapeSampler(o){
     if(y<.85&&z<0){const hw=(F?.052:.044)*sstep(.85,.765,y)+.006,ax=Math.abs(x);if(ax<hw){const q=1-(ax/hw)**2;z*=1-(bridge?.3:.88)*q*sstep(.85,.78,y)}}
     // the front of the lower torso (crotch) ends higher than the glutes, so from behind the glutes form the bottom of the body
     if(y<.818&&z>0){const k=Math.max(0,Math.min(1,sstep(.758,.818,y))),c0=Math.max(0,Math.cos(th));z*=Math.pow(k,1.25);x*=1-(1-k)*.3*c0}
+    // nothing hangs between the legs: the middle of the lowest rows lifts into an arch at the crotch
+    let yo=y;if(y<.81){const ax=Math.abs(x),yl=.808-.055*Math.min(1,(ax/(F?.046:.04))**2);if(yl>y){yo=yl;const k=(yl-y)/.05;x*=1-.15*Math.min(1,k)}}
     if(NODES.length){const dp=cz>0?f:b,dd=nodeDisp(NODES,'torso','',y,th,(w+dp)/2);if(dd){const nx=sx/w,nz=cz/dp,l=Math.hypot(nx,nz)||1;x+=dd*nx/l;z+=dd*nz/l}}
-    if(bridge&&y<.95){const ly=y-.86,R=thighR(ly);if(R>.01)for(const sg of[-1,1]){const dx=x-sg*HX,dz=z/.95,d=Math.hypot(dx,dz),need=R+.0015;if(d<need&&d>1e-4&&dx*sg>-R*.35){x=sg*HX+dx/d*need;z=dz/d*need*.95}}}return[x,y,z]};
+    if(bridge&&y<.95){const ly=y-.86,R=thighR(ly);if(R>.01)for(const sg of[-1,1]){const dx=x-sg*HX,dz=z/.95,d=Math.hypot(dx,dz),need=R+.0015;if(d<need&&d>1e-4&&dx*sg>-R*.35){x=sg*HX+dx/d*need;z=dz/d*need*.95}}}return[x,yo,z]};
   const tube=(prof,fl,part,side)=>{const A=prof.slice().reverse().map(([y,r])=>[y,r,r,r]);return(y,th)=>{let r=profAt(A,y)[0];if(part==='thigh'){const dB=Math.abs(angW(th-Math.PI)),wb=Math.exp(-dB*dB/.7);r+=wb*(F?(-.0025*Math.exp(-(((y+.07)/.02)**2))+.0095*Math.exp(-(((y+.095)/.042)**2))):(-.003*Math.exp(-(((y+.072)/.018)**2))+.004*Math.exp(-(((y+.11)/.04)**2))))*(SHP.glutes||1)}
     if(part)r=Math.max(.003,r+nodeDisp(NODES,part,side,y,th,r));return[r*Math.sin(th),y,r*Math.cos(th)*fl]}};
   return{torsoAt,tube,SHP,F,P,NODES,PF,B}}
@@ -1902,7 +1904,7 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
     // the line between the glutes: outline colour on skin; a darker shade of the fabric where the suit dips into it; it carries on under the body about 3/4 of the way to the front
     const add=(pt,cov)=>{if(prevC!==null&&cov!==prevC)segs.push({cov,pts:[segs[segs.length-1].pts.slice(-1)[0]].filter(Boolean)});prevC=cov;const S0=segs[segs.length-1];S0.cov=cov;S0.pts.push(pt)};
     for(let y=.952;y>=.79;y-=.006){const cov=y>lo+.006&&y<hi-.006,p=SS.torsoAt(y,Math.PI,cov);add(new T.Vector3(p[0],y,p[2]-(cov?CUT.thk+.0012:.0012)),cov)}
-    {const covU=!!bot&&lo<.8,yb=.79,pb=SS.torsoAt(yb,Math.PI,covU),pf=SS.torsoAt(yb,0,covU),zb=pb[2]-(covU?CUT.thk:0),zf=pf[2];const surfY=z=>{for(let y=.756;y<=yb;y+=.0015){const q=SS.torsoAt(y,z<0?Math.PI:0,covU)[2];if(z<0?q<=z:q>=z)return y}return yb};for(let i=1;i<=12;i++){const t=i/12*.75,z=zb+(zf-zb)*t,y=surfY(z);add(new T.Vector3(0,y-(covU?CUT.thk:.0012)-.0006,z),covU)}}
+    {const covU=!!bot&&lo<.8,yb=.79,pb=SS.torsoAt(yb,Math.PI,covU),pf=SS.torsoAt(yb,0,covU),zb=pb[2]-(covU?CUT.thk:0),zf=pf[2];const surfY=z=>{for(let y=.756;y<=yb;y+=.0015){const q=SS.torsoAt(y,z<0?Math.PI:0,covU);if(z<0?q[2]<=z:q[2]>=z)return q[1]}return yb};for(let i=1;i<=12;i++){const t=i/12*.75,z=zb+(zf-zb)*t,y=surfY(z);add(new T.Vector3(0,y-(covU?CUT.thk:.0012)-.0006,z),covU)}}
     for(const sg of segs)if(sg.pts.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg.pts),sg.pts.length*2,.0017,5,false),sg.cov?fabM:inkM);body.add(tb);o_straps.push(tb)}}
   const swimSpec={k:SP0.swim==='bikini'?'bikini':SP0.swim==='one'?'one':'',pat:SP0.pat||'solid',acc:SP0.acc||'#ffffff'},tsp={fem,sk,isStaff,suit,sc,pc,shape:BD,swim:swimSpec,cut:CUT,P:PT,bands:BANDS,stripeShirt:(name||'').length%3===0};
   const texSwim=paintSkinTex({...tsp,street:false}),texStreet=isStaff?texSwim:paintSkinTex({...tsp,street:true});
