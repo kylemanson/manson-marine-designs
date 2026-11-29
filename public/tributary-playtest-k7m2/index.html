@@ -1496,7 +1496,9 @@ function headDeform(g,fem=true,hd={}){const JW=(fem?.4:.26)*(hd.jaw||1),CK=.045*
 const SKINM=new T.MeshToonMaterial({vertexColors:true,gradientMap:gradSoft,toneMapped:false,skinning:true});
 const SKINO=new T.MeshBasicMaterial({color:lin('#2a2230'),side:T.BackSide,toneMapped:false,skinning:true});
 const BLEND={up:{t:y=>.95*sstep(-.15,.03,y),cy:1.2,k:.85},thigh:{t:y=>.7*sstep(-.06,.07,y),cy:1.0,k:.5}};
-const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:y=>y>-.04,shin:y=>y>.012};
+const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:(y,x,z)=>y>-.04||(y>-.11&&z>.002),shin:y=>y>.012,torso:(y,x,z)=>y<.85&&z>.002};
+// no contour ink where the front of the leg flows into the torso
+const NOINK={thigh:(y,x,z)=>y>-.12&&z>-.004,torso:(y,x,z)=>y<.86&&z>-.004};
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const TPROF={m:[[.755,.004,.004,.004],[.77,.09,.06,.065],[.8,.148,.092,.104],[.86,.162,.099,.118],[.93,.155,.1,.108],[1.0,.145,.103,.096],[1.07,.143,.107,.093],[1.14,.158,.115,.099],[1.21,.175,.121,.104],[1.28,.186,.119,.105],[1.34,.188,.105,.099],[1.39,.16,.08,.08],[1.43,.108,.06,.061],[1.465,.058,.048,.048],[1.51,.047,.044,.044],[1.535,.03,.03,.03],[1.545,.004,.004,.004]],
              f:[[.755,.004,.004,.004],[.77,.095,.06,.068],[.8,.17,.094,.124],[.86,.193,.102,.146],[.93,.18,.098,.13],[1.0,.145,.09,.097],[1.06,.12,.085,.082],[1.12,.126,.09,.084],[1.19,.137,.097,.088],[1.26,.143,.096,.089],[1.32,.148,.088,.086],[1.355,.14,.076,.076],[1.385,.108,.058,.06],[1.41,.064,.043,.045],[1.435,.039,.034,.035],[1.5,.035,.033,.033],[1.53,.026,.026,.026],[1.545,.004,.004,.004]]};
@@ -1589,11 +1591,11 @@ function defTex(o){const W=PERF.fast?128:256,H=PERF.fast?256:512,cv=document.cre
       const c=Math.max(0,Math.min(255,128+h*90)),i=(py*W+px)*4;D[i]=D[i+1]=D[i+2]=c;D[i+3]=255}}
   g.putImageData(img,0,0);const t=new T.CanvasTexture(cv);t.wrapS=T.RepeatWrapping;return t}
 // contour ink on skin: where the surface turns away from the camera (a glute or chest seen at an angle) a thin drawn line appears, in the same colour as the outlines
-function inkify(mat){mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float fw=fwidth(ndv)*1.5+.035;float ink=1.0-smoothstep(.15,.15+fw,ndv);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92);}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink'}
+function inkify(mat){mat.onBeforeCompile=sh=>{sh.vertexShader='attribute float aNoInk;\nvarying float vNoInk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNoInk=aNoInk;');sh.fragmentShader='varying float vNoInk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float fw=fwidth(ndv)*1.5+.035;float ink=1.0-smoothstep(.15,.15+fw,ndv);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92*(1.0-vNoInk));}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink2'}
 function shapeSampler(o){
   const SHP=o.shape||{},F=o.fem,P=o.P||TPROF[F?'f':'m'],NODES=o.nodes||[],PF=o.prof||{},B=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
   let HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8);const THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
-  const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm,f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
+  let hipAdd=0;const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm+hipAdd*(y<.84?1:Math.exp(-(((y-.84)/.075)**2))),f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
       if(F){const A=.038*ch,cy=1.215+((SHP.bustLift||1)-1)*.045,bw=.047*(SHP.bustWidth||1),bs=.07*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2)),rB=bs*.92,
           vy=y>=cy?Math.exp(-(((y-cy)/(.066*(SHP.bustUpper||1)))**2)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),yb=cy-rB*.62*(SHP.bustLower||1)*Math.sqrt(Math.max(0,1-(dx/rB)**2)),e=Math.max(0,Math.min(1,(y-yb+.002)/.024));return Math.sqrt(1-(1-e)*(1-e))})();a=A*vy*(lo(x-bs)+lo(x+bs));
@@ -1614,10 +1616,11 @@ function shapeSampler(o){
     if(bridge&&y<.95){const ly=y-.86,R=thighR(ly);if(R>.01)for(const sg of[-1,1]){const dx=x-sg*HX,dz=z/.95,d=Math.hypot(dx,dz),need=R+.0015;if(d<need&&d>1e-4&&dx*sg>-R*.35){x=sg*HX+dx/d*need;z=dz/d*need*.95}}}return[x,yo,z]};
   const tube=(prof,fl,part,side)=>{const A=prof.slice().reverse().map(([y,r])=>[y,r,r,r]);return(y,th)=>{let r=profAt(A,y)[0];if(part==='thigh'){const dB=Math.abs(angW(th-Math.PI)),wb=Math.exp(-dB*dB/.7);r+=wb*(F?(-.0025*Math.exp(-(((y+.07)/.02)**2))+.0095*Math.exp(-(((y+.095)/.042)**2))):(-.003*Math.exp(-(((y+.072)/.018)**2))+.004*Math.exp(-(((y+.11)/.04)**2))))*(SHP.glutes||1)}
     if(part)r=Math.max(.003,r+nodeDisp(NODES,part,side,y,th,r));return[r*Math.sin(th),y,r*Math.cos(th)*fl]}};
-  if(F){const wh=torsoAt(.83,Math.PI/2)[0];HX=Math.max(.088,Math.min(.13,wh-thighR(-.03)*.97))}
+  // women: the thighs meet the hips with no ridge, and there is always a gap between the legs (the hips widen for fuller legs)
+  if(F){const wh=torsoAt(.83,Math.PI/2)[0],hm=Math.max(.088,Math.min(.13,wh-thighR(-.03)*.97));let rm=0;for(let ly=-.06;ly>=-.4;ly-=.01)rm=Math.max(rm,thighR(ly));const hg=Math.min(.16,rm+.011);HX=Math.max(hm,hg);hipAdd=Math.max(0,HX+thighR(-.03)*.97-wh)}
   return{torsoAt,tube,SHP,F,P,NODES,PF,B,HX,thighR}}
 function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thigh,shin}:[swim,street]}
-  const pos=[],nor=[],si=[],sw=[],uvs=[],idx=[];const hideArr=[];const N3=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3();
+  const pos=[],nor=[],si=[],sw=[],uvs=[],idx=[];const hideArr=[],noInk=[];const N3=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3();
   const MK=[],MS=[],MY=[],MT=[];
   const add=(rows,seg,at,M,wfn,fns,kind,side='')=>{const base=pos.length/3,g=new T.BufferGeometry(),lp=[],ly=[];
     for(const r of rows)for(let i=0;i<=seg;i++){const th=i/seg*Math.PI*2;lp.push(...at(r.y,th));ly.push(r.yc)}
@@ -1627,7 +1630,7 @@ function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thig
     // weld the seam column so normals are smooth all the way round
     const na=g.attributes.normal;for(let r=0;r<rows.length;r++){const a=r*(seg+1),b=a+seg;const x=na.getX(a)+na.getX(b),y=na.getY(a)+na.getY(b),z=na.getZ(a)+na.getZ(b),l=Math.hypot(x,y,z)||1;na.setXYZ(a,x/l,y/l,z/l);na.setXYZ(b,x/l,y/l,z/l)}
     N3.getNormalMatrix(M);for(let k=0;k<lp.length/3;k++){const lx=lp[k*3],lyy=lp[k*3+1],lz=lp[k*3+2];v.set(lx,lyy,lz).applyMatrix4(M);pos.push(v.x,v.y,v.z);n.set(na.getX(k),na.getY(k),na.getZ(k)).applyMatrix3(N3).normalize();
-      const bl=BLEND[kind];if(bl){const t=bl.t(lyy);if(t>0){const R=new T.Vector3(v.x,(v.y-bl.cy)*bl.k,v.z*1.1).normalize();n.lerp(R,t).normalize()}}nor.push(n.x,n.y,n.z);hideArr.push(OHIDE[kind]?OHIDE[kind](lyy):false);
+      const bl=BLEND[kind];if(bl){const t=bl.t(lyy);if(t>0){const R=new T.Vector3(v.x,(v.y-bl.cy)*bl.k,v.z*1.1).normalize();n.lerp(R,t).normalize()}}nor.push(n.x,n.y,n.z);hideArr.push(OHIDE[kind]?OHIDE[kind](lyy,lx,lz):false);noInk.push(NOINK[kind]&&NOINK[kind](lyy,lx,lz)?1:0);
       const W=wfn(lx,lyy,v);let tot=0;for(const w of W)tot+=w[1];const W4=[...W,[0,0],[0,0],[0,0]].slice(0,4);for(const w of W4){si.push(w[0]);sw.push(w[1]/tot)}
       const R=UVREG[kind];uvs.push((k%(seg+1))/seg,R[0]+(lyy-R[2])/(R[3]-R[2])*(R[1]-R[0]));MK.push(kind);MS.push(side);MY.push(ly[k]);MT.push((k%(seg+1))/seg*Math.PI*2)}
     for(const i of id)idx.push(i+base)};
@@ -1682,7 +1685,7 @@ function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thig
       gg.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));gg.setAttribute('skinWeight',new T.Float32BufferAttribute(SW2,4));gg.setAttribute('uv',new T.Float32BufferAttribute(UV,2));gg.setIndex(off?ID.filter((q,k)=>{const t=k-k%3;return!(YY[ID[t]]>top-.03&&YY[ID[t+1]]>top-.03&&YY[ID[t+2]]>top-.03)}):ID);return gg};
     shell={geo:mk(0),geoO:mk(.0065),len:Ls}}
   const geo=new T.BufferGeometry(),siA=new T.Uint16BufferAttribute(si,4),swA=new T.Float32BufferAttribute(sw,4);
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('skinIndex',siA);geo.setAttribute('skinWeight',swA);
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('skinIndex',siA);geo.setAttribute('skinWeight',swA);geo.setAttribute('aNoInk',new T.Float32BufferAttribute(noInk,1));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geo.setIndex(idx);
   const op=new Float32Array(pos.length);for(let k=0;k<pos.length;k++)op[k]=pos[k]+nor[k]*.0075;const geoO=new T.BufferGeometry();geoO.setAttribute('position',new T.BufferAttribute(op,3));geoO.setAttribute('skinIndex',siA);geoO.setAttribute('skinWeight',swA);
   const oidx=[];for(let k=0;k<idx.length;k+=3){if(hideArr[idx[k]]&&hideArr[idx[k+1]]&&hideArr[idx[k+2]])continue;oidx.push(idx[k],idx[k+1],idx[k+2])}geoO.setIndex(oidx);
