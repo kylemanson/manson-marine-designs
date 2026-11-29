@@ -1592,7 +1592,7 @@ function defTex(o){const W=PERF.fast?128:256,H=PERF.fast?256:512,cv=document.cre
 function inkify(mat){mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float fw=fwidth(ndv)*1.5+.035;float ink=1.0-smoothstep(.15,.15+fw,ndv);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92);}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink'}
 function shapeSampler(o){
   const SHP=o.shape||{},F=o.fem,P=o.P||TPROF[F?'f':'m'],NODES=o.nodes||[],PF=o.prof||{},B=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
-  const HX=(F?.097:.088)*(1+((SHP.hips||1)-1)*.8),THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
+  const HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8),THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
   const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm,f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
       if(F){const A=.038*ch,cy=1.215+((SHP.bustLift||1)-1)*.045,vy=Math.exp(-(((y-cy)/(y>cy?.066*(SHP.bustUpper||1):.03*(SHP.bustLower||1)))**2)),bw=.047*(SHP.bustWidth||1),bs=.07*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs));
@@ -1857,7 +1857,7 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
   const leg=sx=>{const hip=new T.Bone();hip.position.set(sx,.86,0);body.add(hip);const knee=new T.Bone();knee.position.set(0,-.42,0);hip.add(knee);
     const ft=new T.Group();ft.position.set(0,-.418,0);knee.add(ft);const f1=part(ft,SPH,isStaff?shoe:sk,0,.0,.048,.034*lw,.022,.085),f2=part(ft,SPH,isStaff?shoe:sk,0,.006,-.006,.031*lw,.026,.04,false);
     return{hip,knee,feet:[f1,f2]}};
-  const hx2=(fem?.097:.088)*(1+(BD.hips-1)*.8);const LL=leg(-hx2),LR=leg(hx2);
+  const hx2=(fem?.106:.088)*(1+(BD.hips-1)*.8);const LL=leg(-hx2),LR=leg(hx2);
   const arm=sx=>{const sh=new T.Bone();sh.position.set(sx,fem?1.335:1.345,0);body.add(sh);sh.rotation.z=sx>0?.1:-.1;
     const sl=part(sh,TAPER,isStaff?suit:'#fbfbf8',0,-.11,0,isStaff?.066:.08,isStaff?.22:.25,isStaff?.066:.08,true,isStaff?null:robeMat);sl.visible=false;sh.userData.sleeve=sl;
     const el=new T.Bone();el.position.set(0,-.29,0);sh.add(el);const hand=new T.Group();hand.position.set(0,-.268,0);el.add(hand);
@@ -1893,9 +1893,12 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
           const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.0028,5,false),tieM);body.add(tb);straps.push(tb)}
         if(C.sides==='tie'){const q=SSb.torsoAt(ys[0],Math.PI/2,true);bow(new T.Vector3(sd*(q[0]+CUT.thk+.006),ys[0],q[2]),new T.Vector3(sd,0,0))}}}
     o_straps.push(...straps)}
-  if(!isStaff){const SS=shapeSampler({shape:BD,fem,P:PT,nodes:SP0.nodes}),bot=BANDS.T.find(b=>b.key==='bot'||b.key==='one'||b.key==='men'),lo=bot?bot.lo(Math.PI):9,hi=bot?bot.hi(Math.PI,0):-9,segs=[[]],mat=new T.MeshBasicMaterial({color:'#2a2230'});let prevC=null;
-    for(let y=.805;y<=.952;y+=.006){const cov=y>lo+.006&&y<hi-.006,p=SS.torsoAt(y,Math.PI,cov);if(prevC!==null&&cov!==prevC)segs.push([]);prevC=cov;segs[segs.length-1].push(new T.Vector3(p[0],y,p[2]-(cov?CUT.thk+.0012:.0012)))}
-    for(const sg of segs)if(sg.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg),sg.length*2,.0017,5,false),mat);body.add(tb);o_straps.push(tb)}}
+  if(!isStaff){const SS=shapeSampler({shape:BD,fem,P:PT,nodes:SP0.nodes}),bot=BANDS.T.find(b=>b.key==='bot'||b.key==='one'||b.key==='men'),lo=bot?bot.lo(Math.PI):9,hi=bot?bot.hi(Math.PI,0):-9,segs=[{cov:null,pts:[]}],inkM=new T.MeshBasicMaterial({color:lin('#2a2230'),toneMapped:false}),fabM=new T.MeshBasicMaterial({color:lin(suit).multiplyScalar(.5),toneMapped:false});let prevC=null;
+    // the line between the glutes: outline colour on skin; a darker shade of the fabric where the suit dips into it; it carries on under the body about 3/4 of the way to the front
+    const add=(pt,cov)=>{if(prevC!==null&&cov!==prevC)segs.push({cov,pts:[segs[segs.length-1].pts.slice(-1)[0]].filter(Boolean)});prevC=cov;const S0=segs[segs.length-1];S0.cov=cov;S0.pts.push(pt)};
+    for(let y=.952;y>=.79;y-=.006){const cov=y>lo+.006&&y<hi-.006,p=SS.torsoAt(y,Math.PI,cov);add(new T.Vector3(p[0],y,p[2]-(cov?CUT.thk+.0012:.0012)),cov)}
+    {const covU=!!bot&&lo<.8,yb=.79,pb=SS.torsoAt(yb,Math.PI,covU),pf=SS.torsoAt(yb,0,covU),zb=pb[2]-(covU?CUT.thk:0),zf=pf[2];const surfY=z=>{for(let y=.756;y<=yb;y+=.0015){const q=SS.torsoAt(y,z<0?Math.PI:0,covU)[2];if(z<0?q<=z:q>=z)return y}return yb};for(let i=1;i<=12;i++){const t=i/12*.75,z=zb+(zf-zb)*t,y=surfY(z);add(new T.Vector3(0,y-(covU?CUT.thk:.0012)-.0006,z),covU)}}
+    for(const sg of segs)if(sg.pts.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg.pts),sg.pts.length*2,.0017,5,false),sg.cov?fabM:inkM);body.add(tb);o_straps.push(tb)}}
   const swimSpec={k:SP0.swim==='bikini'?'bikini':SP0.swim==='one'?'one':'',pat:SP0.pat||'solid',acc:SP0.acc||'#ffffff'},tsp={fem,sk,isStaff,suit,sc,pc,shape:BD,swim:swimSpec,cut:CUT,P:PT,bands:BANDS,stripeShirt:(name||'').length%3===0};
   const texSwim=paintSkinTex({...tsp,street:false}),texStreet=isStaff?texSwim:paintSkinTex({...tsp,street:true});
   const bodyMat=new T.MeshToonMaterial({map:texSwim,gradientMap:gradSoft,toneMapped:false,skinning:true});inkify(bodyMat);
@@ -2074,7 +2077,7 @@ function drawSlice(c){const g=c.getContext('2d'),sp=ADM.list[ADM.i],f=sp.sex==='
   for(const d of ADM.cvDots){g.fillStyle=Math.abs(d.get()-1)>.005?'#e07a3c':'#1E5A8A';g.beginPath();g.arc(d.x,d.y,7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
   ADM.cvMap={sc};ADM.slc={y,cx,cy,sc,S,S0,pt};drawCvNodes(g)}
 // side slice: a profile cut straight through the body at a distance from the centre line (torso and thighs)
-function secRows(sp,X0){const f=sp.sex==='f',S=edS(sp),B=sp.body,hx=(f?.097:.088)*(1+(B.hips-1)*.8),LG=B.legs||1,pf=sp.prof||{};
+function secRows(sp,X0){const f=sp.sex==='f',S=edS(sp),B=sp.body,hx=(f?.106:.088)*(1+(B.hips-1)*.8),LG=B.legs||1,pf=sp.prof||{};
   const TH=(f?effL(LIMB0.thighF,pf.thigh):effL(LIMB0.thighM,pf.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*LG*(B.thigh||1)]),tq=S.tube(TH,.95,'thigh','R'),rows=[];
   const cross=(fn,ths,part,ly,y,xo)=>{const out=[];let prev=null;for(const t of ths){const p=fn(t),x=p[0]+xo-X0;if(prev&&(prev.x<=0)!==(x<=0)){const k=prev.x/(prev.x-x);out.push({z:prev.z+(p[2]-prev.z)*k,th:prev.t+(t-prev.t)*k,part,ly,y})}prev={x,z:p[2],t}}return out};
   const TT=[...Array(121).keys()].map(k=>k/120*Math.PI*2);
