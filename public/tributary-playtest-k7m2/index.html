@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0F2A40;font:15px/1.4 
 #ia.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#ia .iah{display:flex;align-items:baseline;gap:8px}#ia .iah b{font:800 15px Nunito,sans-serif}#ia .iah span{font-size:12px;color:#B9D9EE}#ia p{margin:4px 0 6px;font-size:13px;line-height:1.35}#ia p:empty{display:none}
 #iaB{display:grid;grid-template-columns:1fr 1fr;gap:6px}#iaB button{min-height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:800 13px Nunito,sans-serif;padding:6px 8px;cursor:pointer}#iaB button:hover{background:rgba(255,255,255,.3)}#iaB button.risky{background:rgba(190,60,40,.75)}#iaB button.main{background:rgba(59,143,208,.9)}
 #iaBar{height:3px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}#iaBar i{display:block;height:100%;width:100%;background:#8CC8EE;transform-origin:left}
-#goal{cursor:pointer;pointer-events:auto}
+#goal{cursor:pointer;pointer-events:auto!important;touch-action:manipulation}
 #dizzy{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at center,rgba(255,240,220,0) 35%,rgba(120,60,40,.55) 100%);transition:opacity .4s}
 #menu{position:fixed;z-index:5;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:min(70vw,260px);transition:opacity .3s;pointer-events:none}#menu .mopt{pointer-events:auto;min-height:36px;padding:6px 12px 6px 6px;font-size:13px;border-radius:18px}#menu .mopt:not(:first-child){min-height:32px;font-size:12px;opacity:.92}#menu .mk{width:20px;height:20px;font-size:11px;border-radius:10px}#menu.side{align-items:flex-start}#menu.side .mopt{background:rgba(15,42,64,.42)}#menu.side .mopt.risky{background:rgba(160,52,38,.45)}#menu.side::after{display:none}#menu::after{content:'';width:0;height:0;border:7px solid transparent;border-top-color:rgba(15,42,64,.6);margin-top:-2px}
 #menu.fade{opacity:0;pointer-events:none}#menu .mopt{background:rgba(15,42,64,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,.18)}#menu .mopt.risky{background:rgba(160,52,38,.6)}
@@ -310,7 +310,7 @@ BARR,[690,505,28,60],[700,672,28,32],
 [790,305,110,120],[900,305,120,345],
 [753,453,34,34],[753,543,34,34],[800,445,4,140],
 [230,862,150,40],[945,862,44,44],
-[592,596,14,100],[711,583,10,10],[24,700,30,30],[186,700,30,30],[316,700,30,30],[456,700,30,30],[1040,330,30,30],
+[592,596,14,100],[711,583,10,10],[8,590,8,100],[24,700,30,30],[186,700,30,30],[316,700,30,30],[456,700,30,30],[1040,330,30,30],
 ...ROOMS.flatMap(({y0:y})=>[[232,y+4,110,22],[235,y+72,110,18],[8,y+94,4,46],[62,y+94,4,46],[116,y+94,4,46],[170,y+94,4,46]]),
 ...tubs.map(t=>[t.x-8,t.y-8,t.w+16,t.h+16]),...seats.filter(s=>s.r).map(s=>s.r)
 ];
@@ -329,7 +329,7 @@ const acts=[
    {k:'wc',n:'Washroom',x:R0.wc.x,y:R0.wc.y,tx:168,ty:y+40,room:R0},{k:'change',n:'Change',x:R0.cx,y:R0.cy,tx:R0.cx,ty:y+81,room:R0}]}),
  {k:'desk',n:'Front desk',x:625,y:140,tx:625,ty:96},
  {k:'bucket',n:'Sauna bucket',x:840,y:612,tx:812,ty:612},
- {k:'rinse',n:'Rinse shower',x:690,y:600,tx:716,ty:590,hx:701,hy:594},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
+ {k:'rinse',n:'Rinse shower',x:690,y:600,tx:716,ty:590,hx:701,hy:594},{k:'rinse',n:'Plunge shower',x:44,y:614,tx:12,ty:614,hx:29,hy:612},{k:'rinse',n:'Plunge shower',x:44,y:666,tx:12,ty:666,hx:29,hy:664},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
  ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t}))
 ];
 {const c={};for(const a of acts){const b=a.k+':'+a.n;c[b]=(c[b]||0)+1;a.id=b+':'+c[b]}}
@@ -475,7 +475,7 @@ function getOptions(){OPT_AT=null;
     if(o.length)return o;
     return[opt('Robe rack',()=>toast(P.robeHung||P.towelHung?'Your things are on the other rack.':'Nothing of yours here. The desk rack and the hallway have robes and towels.'))]}
   if(a.k==='rinse'){if(P.dressed==='street')return[opt('Rinse shower',()=>toast('You\'d soak your street clothes. Change into swimwear first.'))];
-    if(P.robe)return[opt('Hang your robe on the rack first',()=>toast('Robes go on the racks just west of here. Then rinse.'),{b:'ROBE'})];
+    if(P.robe)return[opt('Hang your robe on the hook and rinse off',()=>{P.robe=0;P.robeArm=1;P.face=faceTo(a.tx,a.ty);P.act={k:'rinse',t:0,d:3.6,a}},{b:'RINSE'})];
     return[opt(P.sweaty?'Quick rinse before the plunge':'Rinse off under the shower',()=>{P.face=faceTo(a.tx,a.ty);P.act={k:'rinse',t:0,d:3.6,a}},{b:'RINSE'})]}
   if(a.k==='tub'&&(P.towel||P.robeArm)&&!P.robe)return[opt('Hang your things on the rack first',()=>{toast('Towels and robes go on the racks just east of the plunges.');P.path=null},{b:'RACK'}),opt('Jump in holding your towel',()=>{P.towel=0;P.robeArm=0;witness('jump into the plunge holding a towel');toast('Your towel is soaked. That\'s one for the laundry.','bad');startTub('in',a.tub)},{risky:1})];
   if(a.k==='tub'&&P.robe)return[opt('Hang your robe first',()=>{toast('Robes go on the racks just east of the plunges.');P.path=null},{b:'ROBE'}),opt('Jump in wearing the robe',()=>{P.robe=0;witness('plunge in a robe');toast('Splash! Your robe is soaked. Staff won\'t love that.','bad');startTub('in',a.tub)},{risky:1})];
@@ -560,7 +560,7 @@ function actEffect(k,A={}){const rk=(A.r||0)+1;
   if(k==='hangT'){P.towel=0;P.towelHung=rk;toast(P.robe?'Towel on the hook. Hang the robe too before the sauna.':'Towel on the hook. Grab it after to dry off.','good')}
   if(k==='takeT'){P.towel=1;P.towelHung=0}
   if(k==='takeDry'){P.towel=1;P.towelHung=0;P.act=null;P.act={k:'dry',t:0,d:2.4,r:A.r};return}
-  if(k==='rinse'){P.wet=1;P.sweaty=0;P.clean=1;P.heatT=Math.max(0,(P.heatT||0)-4);toast('Rinsed off. Now the plunge!','good')}
+  if(k==='rinse'){P.wet=1;P.sweaty=0;P.clean=1;P.heatT=Math.max(0,(P.heatT||0)-4);toast(P.phase==='heated'?'Rinsed off. Now the plunge!':'Fresh and clean. Sauna time!','good')}
   if(k==='dry'){P.wet=0;P.health=Math.min(100,P.health+1);toast('All dry. Ahh.','good')}
   if(k==='unhang'){P.robe=1;P.robeHung=0;toast('Robe back on. Cosy.','good')}
   if(k==='change'){P.dressed=P.dressed==='street'?'swim':'street';if(P.dressed==='street'){P.robe=0;P.robeArm=0;P.towel=0;P.wet=0}else if(P.robeArm){P.robeArm=0;P.robe=1}toast(P.dressed==='swim'?(P.robe?'Changed into swimwear and your robe. Towel over your arm.':'Changed into swimwear. Sauna time!'):'Back in street clothes.','good')}
@@ -1319,8 +1319,12 @@ boxM(door,0,1.0,30*S,.05,2.0,60*S,glass);boxM(door,0,1.98,30*S,.07,.06,60*S,ceda
 // a free-standing rinse shower by the plunges (post, arm, rain head, drain)
 {const g=new T.Group();scene.add(g);cylM(g,716*S,1.05,588*S,.025,2.1,steel);const arm=cylM(g,708.5*S,2.08,591*S,.016,.32,steel);arm.rotation.z=Math.PI/2;arm.rotation.y=-.35;cylM(g,701*S,2.03,594*S,.11,.025,steel);cylM(g,716*S,1.2,588*S,.035,.06,steel);
   const dr=new T.Mesh(new T.CircleGeometry(.28,24),std('#c9d6dc',.3));dr.rotation.x=-Math.PI/2;dr.position.set(700*S,.012,596*S);dr.receiveShadow=true;g.add(dr)}
-const SHW=(()=>{const g=new T.Group();scene.add(g);g.visible=false;const wm=new T.MeshBasicMaterial({color:'#9fd3ee',transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide});const c=new T.Mesh(new T.CylinderGeometry(.09,.26,1,16,1,true),wm);g.add(c);
-  const dm=new T.MeshBasicMaterial({color:'#b5e0f5',transparent:true,opacity:.95,depthWrite:false});const drops=[];for(let i=0;i<60;i++){const d=new T.Mesh(SPH,dm);d.scale.set(.009,.06,.009);g.add(d);drops.push({d,ph:Math.random(),a:Math.random()*6.283,r:Math.sqrt(Math.random())})}g.userData={c,drops};return g})();
+{const g=new T.Group();scene.add(g);const tl=std('#dfe8ec',.35);box(8,590,8,100,2.25,tl);box(8,588,9,4,2.27,steel);box(8,690,9,4,2.27,steel);
+  for(const y of[612,664]){const arm=cylM(g,22*S,2.08,y*S,.016,.3,steel);arm.rotation.z=Math.PI/2;cylM(g,29*S,2.04,y*S,.12,.025,steel);cylM(g,12*S,1.15,y*S,.035,.08,steel).rotation.z=Math.PI/2;
+    const dr=new T.Mesh(new T.CircleGeometry(.3,24),std('#c3d1d7',.25));dr.rotation.x=-Math.PI/2;dr.position.set(30*S,.012,y*S);dr.receiveShadow=true;g.add(dr)}
+  const sg=label('SHOWER',.55,'#ffffff','rgba(30,90,138,.85)');sg.position.set(14*S,2.45,639*S);scene.add(sg)}
+const SHW=(()=>{const g=new T.Group();scene.add(g);g.visible=false;const wm=new T.MeshBasicMaterial({color:'#8fcdf0',transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide});const c=new T.Mesh(new T.CylinderGeometry(.1,.3,1,18,1,true),wm);g.add(c);
+  const dm=new T.MeshBasicMaterial({color:'#b5e0f5',transparent:true,opacity:.95,depthWrite:false});const drops=[];for(let i=0;i<110;i++){const d=new T.Mesh(SPH,dm);d.scale.set(.011,.09,.011);g.add(d);drops.push({d,ph:Math.random(),a:Math.random()*6.283,r:Math.sqrt(Math.random())})}g.userData={c,drops};return g})();
 const PUD=[];{const pm=new T.MeshStandardMaterial({color:lin('#bcd6df'),transparent:true,opacity:.42,roughness:.03,metalness:.1,envMapIntensity:2,depthWrite:false});for(let i=0;i<14;i++){const d=new T.Mesh(new T.CircleGeometry(1,20),pm.clone());d.rotation.x=-Math.PI/2;d.visible=false;d.userData={r:0,key:null,idle:0};scene.add(d);PUD.push(d)}}
 function puddleTick(c,dt){const spot=c.seat||(c===P&&P.sit)||null;if(!spot||(c.sweat||0)<.6){c.dripT=Math.max(0,(c.dripT||0)-dt);return}c.dripT=(c.dripT||0)+dt*TF/60;if(c.dripT<4)return;
   let p=PUD.find(q=>q.userData.key===spot);if(!p){p=PUD.find(q=>!q.visible)||PUD.reduce((a,b)=>a.userData.r<b.userData.r?a:b);const fx=spot.sx-spot.x,fy=spot.sy-spot.y,fl=Math.hypot(fx,fy)||1;p.position.set((spot.x+fx/fl*12)*S,(spot.zone==='sauna'?spot.surf:0)+.004,(spot.y+fy/fl*12)*S);p.userData={r:.03,key:spot,idle:0};p.visible=true}
@@ -2522,7 +2526,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
   {let sh=null;if(P&&state&&state.on){if(P.act&&P.act.k==='rinse'&&P.act.a){const a=P.act.a;P.x+=(a.hx-1-P.x)*Math.min(1,dt*3);P.y+=(a.hy+8-P.y)*Math.min(1,dt*3)}
     if(P.act&&P.act.k==='rinse'&&P.act.a)sh={x:P.act.a.hx,y:P.act.a.hy,h:2.0};else if(P.use&&/Shampoo|scrub/.test(P.use.a.n)&&P.use.t>.25)sh={x:P.use.a.tx,y:P.use.a.ty+14,h:2.03}}
     SHW.visible=!!sh;if(sh){SHW.position.set(sh.x*S,sh.h,sh.y*S);const U=SHW.userData,H=sh.h;U.c.scale.y=H;U.c.position.y=-H/2;for(const D of U.drops){const f=(t*1.9+D.ph)%1,y=-f*H;D.d.position.set(Math.sin(D.a)*D.r*(.08+.16*f),y,Math.cos(D.a)*D.r*(.08+.16*f))}
-      if(Math.random()<dt*18)spray(P.m.g.position.x,.9+Math.random()*.6,P.m.g.position.z,'#dff2fc',1,.9,.3)}}
+      if(Math.random()<dt*30)spray(P.m.g.position.x,.9+Math.random()*.7,P.m.g.position.z,'#dff2fc',2,1,.35);if(Math.random()<dt*20)spray(sh.x*S+(Math.random()-.5)*.4,.03,sh.y*S+(Math.random()-.5)*.4,'#e8f6ff',2,.7,.6)}}
   if(P&&P.use&&P.use.a.k==='komb'&&P.use.g&&P.use.t>.5&&state.on){const a=P.use.a;spray(a.tx*S,1.32,(a.ty+5)*S,Math.random()<.3?'#f5d08a':'#e6a94a',3,1.9,1.2)}
   for(const st of STALLS){st.cur+=((st.closed?1:0)-st.cur)*Math.min(1,dt*7);const M=st.mesh;if(!M)continue;const k=.16+.84*st.cur;M.folds.forEach((f,i)=>{f.position.x=(i+.5)*M.w/7*k;f.scale.x=M.w/7*1.15*k+.004;f.rotation.y=(i%2?.35:-.35)*(1.6-.6*st.cur)})}
   doorA+=((state&&state.doorOpen?-1.3:0)-doorA)*Math.min(1,dt*10);door.rotation.y=doorA;
@@ -2532,7 +2536,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
       if(m.ex){m.carryT.visible=c.carry==='towels'||c.carry==='kit';if(m.carryT.visible){const tk=c.task,n=tk&&tk.phase==='stock'?Math.ceil(4*(tk.r.max-tk.r.stock)/tk.r.max):4;m.carryT.children.forEach((t,i)=>t.visible=i<n)}m.carryK.visible=c.carry==='kombucha';m.ex.visible=!!c.chase&&c.stun<=0;m.st.visible=c.stun>0;if(c.stun>0)m.g.rotation.y+=dt*6;
         m.ring.visible=state.on&&c.stun<=0&&(!!c.chase||annoyed(c)&&P.sus>30);m.ring.material.color.set(c.chase?'#e0533a':'#f0a830');m.ring.position.set(m.g.position.x,.03,m.g.position.z)}}
     hookRobe.forEach((r,i)=>r.visible=P.robeHung===i+1);hookTowel.forEach((t,i)=>t.visible=P.towelHung===i+1);
-    {const sw=P.dressed!=='street',dr=P.m.drape,dry=P.act&&P.act.k==='dry';P.m.robe.visible=sw&&!!P.robe;P.m.AL.sh.userData.sleeve.visible=P.m.AR.sh.userData.sleeve.visible=sw&&!!P.robe;P.m.towel.visible=!!dry;if(dr){const t=!!P.towel&&!dry,r=!!P.robeArm&&!P.hide;dr.g.visible=(t||r)&&!P.tub&&!P.anim&&!(state&&state.faint);dr.towel.visible=t;dr.robe.visible=r;dr.towel.position.y=r?.012:.01;dr.towel.scale.setScalar(r?.92:1)}}
+    {const sw=P.dressed!=='street',dr=P.m.drape,dry=P.act&&P.act.k==='dry';P.m.robe.visible=sw&&!!P.robe;P.m.AL.sh.userData.sleeve.visible=P.m.AR.sh.userData.sleeve.visible=sw&&!!P.robe;P.m.towel.visible=!!dry;if(dr){const t=!!P.towel&&!dry,r=!!P.robeArm&&!P.hide;dr.g.visible=(t||r)&&!P.tub&&!P.anim&&!(state&&state.faint)&&!(P.act&&P.act.k==='rinse');dr.towel.visible=t;dr.robe.visible=r;dr.towel.position.y=r?.012:.01;dr.towel.scale.setScalar(r?.92:1)}}
     const V=VIEWS[view],k=(vh>vw?1.25:1)*(V.fixed?1:zoom);
     const oth=state&&state.on?(state.fightS||(state.ia&&state.ia.c)||chatC||(inc&&inc.kind==='hit'&&dist(inc.c,P)<160&&inc.c)||null):null;SIDE.k+=((oth&&!V.fixed?1:0)-SIDE.k)*Math.min(1,dt*3.2);if(oth){SIDE.o=oth}
     if(!PREVIEW.on){const hideO=SIDE.k>.5&&oth;for(const q of[...staff,...guests])if(q.m&&q.m.tag){const v=!hideO||q===oth;if(q.m.tag.visible!==v)q.m.tag.visible=v}}
