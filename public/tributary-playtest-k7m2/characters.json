@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-11-30T19:45:50.963Z",
+ "updated": "2026-11-30T19:46:51.637Z",
  "characters": [
   {
    "n": "Aiko",
@@ -465,11 +465,11 @@
     "strap": "thin",
     "back": 1.25,
     "knot": 0,
-    "rise": 0.96,
+    "rise": 0.975,
     "leg": 0.04,
-    "len": 0.05,
+    "len": 0.11,
     "loose": 0,
-    "flare": 0.4,
+    "flare": 0.35,
     "band": 1,
     "string": 1,
     "ps": 1,
