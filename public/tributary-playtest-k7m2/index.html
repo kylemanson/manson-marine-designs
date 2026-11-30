@@ -292,6 +292,8 @@ if(!walls.some(w=>w[0]>540&&w[0]<580&&w[2]<=14&&w[3]>120))walls.push([560,255,10
 // the staff room's east side is solid: close the gap by the sauna, and the sauna's glass stops where the staff room ends
 if(!walls.some(w=>w[0]>=718&&w[0]<=736&&w[1]<=436&&w[1]+w[3]>=454&&w[4]!=='saunaglass'))walls.push([725,433,10,24,'plaster']);
 for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='saunaglass'&&w[0]>=720&&w[0]<=740&&w[1]<450&&w[1]+w[3]>460){const top=Math.max(w[1],255);walls.splice(i,1,...(w[1]<255?[[w[0],w[1],w[2],255-w[1],'saunaglass']]:[]),[w[0],top,w[2],460-top,'cedar'],[w[0],460,w[2],w[1]+w[3]-460,'saunaglass'])}}
+// the sauna's balcony wall gets windows: a glass band above the top-bench backrest, and a full-height pane at the south end past the benches
+for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='cedar'&&w[0]>=1012&&w[0]<=1028&&w[2]<=12&&w[1]<=320&&w[1]+w[3]>=690){const x=w[0],t=w[2],y0=w[1],y1=w[1]+w[3];walls.splice(i,1,[x,y0,t,330-y0,'cedar'],[x,330,t,95,'sauwin'],[x,425,t,15,'cedar'],[x,440,t,95,'sauwin'],[x,535,t,15,'cedar'],[x,550,t,95,'sauwin'],[x,645,t,12,'cedar'],[x,657,t,36,'saunaglass'],[x,693,t,y1-693,'cedar']);break}}
 // onsen: a raised stone hot pool on the balcony behind the sauna
 const ONS={x:1075,y:315,w:110,h:190,rim:14,top:.5,water:.44};
 MAP0.tubs=[[100,600],[220,600],[340,600],[460,600]];MAP0.bar=[615,465];
@@ -302,7 +304,7 @@ const TSTEPS=[];{const row=tubs.slice().sort((a,b)=>a.x-b.x);row.forEach((t,k)=>
   for(let k=0;k<row.length-1;k++){const a=row[k],b=row[k+1],x0=a.ix+a.iw+8,x1=b.ix-8;if(Math.abs(a.y-b.y)<12&&x1-x0>=18&&x1-x0<80)TSTEPS.push({x:x0,y:Math.min(a.y,b.y)-6,w:x1-x0,a,b})}
   for(const t of tubs){const st=TSTEPS.find(q=>q.a===t)||TSTEPS.find(q=>q.b===t);if(st){t.step=st;t.ax=st.x+st.w/2;t.ay=st.y-20;t.side=st.a===t?1:-1}}
   // two cedar-barrel cold plunges on the balcony beside the onsen, stepped into from the walkway
-  for(const [cx,cy,tp] of[[1105,550,7],[1105,612,4]])tubs.push({i:tubs.length,round:1,cx,cy,x:cx-45,y:cy-45,w:90,h:90,ix:cx-28,iw:56,ax:cx-50,ay:cy,base:tp,temp:tp});
+  for(const [cx,cy,tp] of[[1155,552,7],[1155,616,4]])tubs.push({i:tubs.length,round:1,cx,cy,x:cx-45,y:cy-45,w:90,h:90,ix:cx-28,iw:56,ax:cx-50,ay:cy,base:tp,temp:tp});
   for(const t of tubs)t.rect=t.round?[t.cx-30,t.cy-30,60,60]:[t.ix-8,t.y-8,t.iw+16,t.h+16]}
 const angDiff=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 const SW=-Math.PI/2,SE=Math.PI/2,SN=Math.PI,SS=0,TIERH=[0,.45,.85,1.25];
@@ -327,7 +329,7 @@ seats.forEach(s=>{s.surf=s.h+(s.zone==='sauna'?.044:s.bench?.004:s.t==='lounge'?
 const BARR=[BAR[0],BAR[1],110,30],MTABLES=[[48,22],[138,22],[228,22],[318,22]];
 const furn=[
 BARR,[690,505,28,60],[700,672,28,32],
-[420,6,100,22],[536,262,24,62],[536,394,24,62],[396,350,20,34],[396,290,8,52],[538,326,22,60],[600,262,60,26],[693,350,30,80],[598,398,64,28],[585,468,22,44],
+[420,6,100,22],[536,262,24,62],[536,394,24,62],[396,350,20,34],[396,290,8,52],[538,326,22,60],[600,262,60,26],[693,350,30,80],[598,398,64,28],[667,431,24,22],
 [790,305,110,120],[900,305,120,345],
 [753,453,34,34],[753,543,34,34],[800,445,4,140],
 [230,862,150,40],[945,862,44,44],
@@ -353,7 +355,7 @@ const acts=[
  {k:'bucket',n:'Sauna bucket',x:840,y:612,tx:812,ty:612},
  {k:'rinse',n:'Shower',x:120,y:492,tx:120,ty:466,hx:120,hy:481},{k:'rinse',n:'Shower',x:240,y:492,tx:240,ty:466,hx:240,hy:481},{k:'rinse',n:'Shower',x:360,y:492,tx:360,ty:466,hx:360,hy:481},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
  ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t})),
-{k:'keg',n:'Spare kombucha kegs',x:596,y:530,tx:596,ty:490},
+{k:'keg',n:'Spare kombucha kegs',x:679,y:441,tx:652,ty:441},
  ...MTABLES.map(([x,y],i)=>({k:'massage',n:'Massage table',x:i?x-24:x+58,y:y+60,tx:x+17,ty:y+48,tbl:[x+17,y+92]}))
 ];
 {const c={};for(const a of acts){const b=a.k+':'+a.n;c[b]=(c[b]||0)+1;a.id=b+':'+c[b]}}
@@ -366,7 +368,7 @@ function hitWall(x,y,r){for(const w of solids){const cx=Math.max(w[0],Math.min(x
 function moveAssist(c,dx,dy){const ox=c.x,oy=c.y,want=Math.hypot(dx,dy);moveC(c,dx,dy);if(Math.hypot(c.x-ox,c.y-oy)>want*.7)return;c.x=ox;c.y=oy;const r=c.r||11;
   for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const ca=Math.cos(a),sa=Math.sin(a),rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;if(!hitWall(ox+rx,oy+ry,r)&&!hitWall(ox+rx*3,oy+ry*3,r)){c.x=ox+rx*.85;c.y=oy+ry*.85;return}}moveC(c,dx,dy)}
 function moveC(c,dx,dy){const r=c.r||11;if(hitWall(c.x,c.y,r-3)){c.x+=dx;c.y+=dy;return}if(!hitWall(c.x+dx,c.y,r))c.x+=dx;if(!hitWall(c.x,c.y+dy,r))c.y+=dy}
-const opaque=walls.filter(w=>!['glass','saunaglass','desk','fence'].includes(w[4]));
+const opaque=walls.filter(w=>!['glass','saunaglass','desk','fence','sauwin'].includes(w[4]));
 function los(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/10);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;for(const w of opaque)if(x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3])return false}return true}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -399,9 +401,11 @@ const rpick=a=>a[Math.floor(Math.random()*a.length)];
 const EXC=['Excuse me','Sorry, just squeezing by','Pardon me','Behind you','Excuse me, sorry'],EXR=['No worries','Oh, sorry!','Go ahead'];
 function excuseMe(c,o){const now=performance.now()/1000;if(now-(c.excT||-99)<14)return;c.excT=now;if(Math.random()<.75)say(c,rpick(EXC));if(o!==P&&Math.random()<.35&&now-(o.excT||-99)>6){o.excT=now;setTimeout(()=>say(o,rpick(EXR)),700)}}
 function follow(c,sp,dt){if(!c.path||!c.path.length)return true;const p=c.path[0],dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
-  if(d<4){c.path.shift();return!c.path.length}const m=Math.min(d,sp*dt),ox=c.x,oy=c.y;
+  if(d<4){c.path.shift();return!c.path.length}const m=Math.min(d,sp*dt),ox=c.x,oy=c.y;if(c.ghostT>0)c.ghostT-=dt;
   // people don't walk through each other: if someone is just ahead, ease past on the side away from them (and say excuse me now and then)
-  if(c!==P&&P&&guests&&!c.tour&&!c.chase&&!c.react&&!c.aid){const fx=dx/d,fy=dy/d;let blk=null,bd=28,bl=0;for(const o of[P,...guests,...staff]){if(o===c||!o.m||!o.m.g.visible||o.hide||o.tub||o.seat||o.aid||o.massage||(o===P&&(P.sit||P.tub||P.anim||P.onStr)))continue;const ox=o.x-c.x,oy=o.y-c.y,al=ox*fx+oy*fy;if(al<3||al>bd)continue;const lat=-ox*fy+oy*fx;if(Math.abs(lat)<17){bd=al;blk=o;bl=lat}}
+  if(c!==P&&P&&guests&&!c.tour&&!c.chase&&!c.react&&!c.aid&&!(c.ghostT>0)){const fx=dx/d,fy=dy/d;let blk=null,bd=28,bl=0;for(const o of[P,...guests,...staff]){if(o===c||!o.m||!o.m.g.visible||o.hide||o.tub||o.seat||o.aid||o.massage||(o===P&&(P.sit||P.tub||P.anim||P.onStr)))continue;const ox=o.x-c.x,oy=o.y-c.y,al=ox*fx+oy*fy;if(al<3||al>bd)continue;const lat=-ox*fy+oy*fx;if(Math.abs(lat)<17){bd=al;blk=o;bl=lat}}
+    // someone has been in the way for a while (a narrow walkway, a person standing still): squeeze past them instead of dancing on the spot
+    if(blk){c.blkT=(c.blkT||0)+dt;if(c.blkT>1.6){c.blkT=0;c.ghostT=1.4;excuseMe(c,blk);blk=null}}else c.blkT=Math.max(0,(c.blkT||0)-dt*.5);
     if(blk&&!(blk===P&&dist(c,c.path[c.path.length-1])<40)){const sd=bl>2?-1:1;moveC(c,(-fy)*sd*m*.9+fx*m*.35,fx*sd*m*.9+fy*m*.35);excuseMe(c,blk);c.sideT=(c.sideT||0)+dt;if(c.sideT>.4){c.sideT=0;if(!walkable(c,c.path[0]))c.path=findPath(c,c.path[c.path.length-1])}return false}}
   moveC(c,dx/d*m,dy/d*m);
   if(Math.abs(c.x-ox)+Math.abs(c.y-oy)<m*.2){c.stuck=(c.stuck||0)+dt;if(c.stuck>.8){c.stuck=0;const g=c.path[c.path.length-1];c.path=findPath(c,g);if(!c.path.length)return true}}else c.stuck=0;return false}
@@ -427,7 +431,7 @@ function newGame(entry){
   staff=[
     {n:'Mika',x:625,y:55,r:12,patrol:[[625,55]],i:0,role:'desk',stun:0,chase:0,speed:60},
     {n:'Ren',x:460,y:200,r:12,patrol:[[460,190],[460,400],[460,505],[650,525],[640,585],[250,560],[250,505]],i:0,stun:0,chase:0,speed:65},
-    {n:'Sora',x:630,y:720,r:12,patrol:[[630,710],[630,800],[820,800],[470,800],[640,600],[860,240]],i:0,stun:0,chase:0,speed:62}
+    {n:'Sora',x:630,y:720,r:12,patrol:[[630,710],[630,800],[820,800],[1060,690],[470,800],[640,600],[860,240]],i:0,stun:0,chase:0,speed:62}
   ];
   seats.forEach(s=>{s.by=null;s.claim=null});tubs.forEach(t=>{t.by=null;t.temp=t.base});acts.forEach(a=>{a.by=null});if(typeof KEGS!=='undefined'){KEGS.n=3;refreshKegs();for(const k of LOOSE)scene.remove(k.m);LOOSE.length=0}
   guests=[];
@@ -471,7 +475,7 @@ function climbTick(c,dt){const C=c.climb;if(!C)return;if(C.pts.length<2){c.climb
   const f=C.f,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)},u=dh>=0?ss(.12,.85,f):ss(0,.62,f),hk=dh>=0?ss(0,.62,f):ss(.32,.95,f);
   C.vx=a.x+(b.x-a.x)*u;C.vy=a.y+(b.y-a.y)*u;C.vh=a.h+dh*hk+(dh<0?.03*Math.sin(Math.PI*f):0);C.dh=dh;if(Math.hypot(b.x-a.x,b.y-a.y)>.5)C.yaw=Math.atan2(b.x-a.x,b.y-a.y)}
 function sitAt(s){if(s.zone!=='sauna'&&s.zone!=='onsen'){P.sit=s;s.by=P;P.x=s.x;P.y=s.y;return}
-  P.pendSeat=null;s.claim=P;startClimb(P,climbPath(s,{x:P.x,y:P.y}),()=>{if(s.claim===P)s.claim=null;if(s.by&&s.by!==P){toast('Someone beat you to that spot.');startClimb(P,climbPath(s,{x:P.x,y:P.y}).reverse(),null);return}P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.tier===3)toast('Top bench: the hottest spot. Heat builds faster up here.');if(s.zone==='onsen'){P.onsT=0;if(!P.clean){P.clean=1;const w=seenBy();if(w)P.sus=Math.min(100,P.sus+5);toast('Into the onsen without showering first? That\'s a big no-no. Rinse before you soak.','bad')}else toast('Ahh. Hot spring water, about 40°C. Soak and let the sauna-plunge rounds settle in.','good')}})}
+  P.pendSeat=null;s.claim=P;startClimb(P,climbPath(s,{x:P.x,y:P.y}),()=>{if(s.claim===P)s.claim=null;if(s.by&&s.by!==P){toast('Someone beat you to that spot.');startClimb(P,climbPath(s,{x:P.x,y:P.y}).reverse(),null);return}P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.zone==='sauna'){if(P.towel)toast(s.tier===3?'You spread your towel on the top bench: the hottest spot.':'You spread your towel and sit on it.','good');else{SAU.anger=Math.min(100,SAU.anger+6);const g=guests.find(q=>q.seat&&q.seat.zone==='sauna'&&dist(q,P)<160);if(g){setExpr(g,'a',2.5);bubble(g,rpick(['No towel? Gross.','You\'re supposed to sit on a towel...','Towel under you, please.']),{d:2.6});remember(g,'the player sat on the sauna bench without a towel')}const w=seenBy();if(w)P.sus=Math.min(100,P.sus+4);toast('Sauna etiquette: always sit on a towel. Bring one in next time.','bad')}}if(s.tier===3&&!P.towel)toast('Top bench: the hottest spot. Heat builds faster up here.');if(s.zone==='onsen'){P.onsT=0;if(!P.clean){P.clean=1;const w=seenBy();if(w)P.sus=Math.min(100,P.sus+5);toast('Into the onsen without showering first? That\'s a big no-no. Rinse before you soak.','bad')}else toast('Ahh. Hot spring water, about 40°C. Soak and let the sauna-plunge rounds settle in.','good')}})}
 // tapping a highlighted seat: walk to the foot of the benches, then climb up and sit
 function pickSeat(s){if(s.by||(s.claim&&s.claim!==P)||P.climb)return;P.use=null;if(P.pendSeat&&P.pendSeat.claim===P)P.pendSeat.claim=null;s.claim=P;P.pendSeat=s;const tg={x:s.sx,y:s.sy};
   if(Math.hypot(P.x-tg.x,P.y-tg.y)<12){sitAt(s);return}P.auto={c:tg,act:null,path:findPath(P,tg),t:0,fn:()=>{if(!s.by)sitAt(s);else{s.claim=null;P.pendSeat=null}}};P.path=P.auto.path}
@@ -667,6 +671,15 @@ function checkRestock(){
 // spare kegs by the plunge-room wall: take one home, or throw it (at someone)
 const KEGS={n:3,m:[]},LOOSE=[],FLY=[];function refreshKegs(){KEGS.m.forEach((k,i)=>k.visible=i<KEGS.n)}
 function kegMesh(){const g=new T.Group(),km=new T.MeshStandardMaterial({color:lin('#c3c9cd'),metalness:.75,roughness:.28});const b=new T.Mesh(new T.CylinderGeometry(.17,.17,.42,18),km);g.add(b);for(const yy of[-.17,.17]){const r=new T.Mesh(new T.TorusGeometry(.172,.012,6,20),km);r.rotation.x=Math.PI/2;r.position.y=yy;g.add(r)}const c=new T.Mesh(new T.CylinderGeometry(.03,.03,.05,8),new T.MeshStandardMaterial({color:'#222'}));c.position.y=.23;g.add(c);g.traverse(q=>{if(q.isMesh)q.castShadow=true});return g}
+// a towel spread on the sauna bench under anyone sitting there (the player only if they brought one); it unfolds as they sit
+const BTOWC=['#ffffff','#f3efe6','#cfe5f2','#efe3d2','#dfe9df','#f2dfe3'];
+function btowTick(c,m,seat,dt){const on=!!(seat&&seat.zone==='sauna'&&(c!==P||P.towel)&&!staff.includes(c));
+  if(!on){c.btT=0;if(m.btow)m.btow.visible=false;return}
+  if(!m.btow){const col=c===P?'#8CC8EE':BTOWC[[...(c.n||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BTOWC.length],mt=new T.MeshStandardMaterial({color:lin(col),roughness:1}),g=new T.Group();
+    const a=new T.Mesh(BOX,mt);a.scale.set(.44,.012,.6);a.position.set(0,.006,.08);a.receiveShadow=true;g.add(a);
+    const sm=new T.MeshStandardMaterial({color:lin(col),roughness:1});sm.color.multiplyScalar(.82);for(const z of[-.19,.35]){const b=new T.Mesh(BOX,sm);b.scale.set(.445,.013,.03);b.position.set(0,.0065,z);g.add(b)}
+    g.userData.fold=a;scene.add(g);m.btow=g}
+  c.btT=Math.min(1,(c.btT||0)+dt/.6);const g=m.btow,u=c.btT;g.visible=true;g.position.set(seat.x*S,seat.surf-.004,seat.y*S);g.rotation.y=seat.rot;g.scale.set(.6+.4*u,1,.35+.65*u)}
 function dropKeg(){P.hold=null;const x=P.x+Math.sin(P.face||0)*18,y=P.y+Math.cos(P.face||0)*18,m=kegMesh();m.position.set(x*S,.21,y*S);scene.add(m);LOOSE.push({x,y,m});toast('You set the keg down.')}
 function throwKeg(tg){P.hold=null;P.face=Math.atan2(tg.x-P.x,tg.y-P.y);P.act={k:'throw',t:0,d:.5};const m=kegMesh();scene.add(m);FLY.push({m,x0:P.x,y0:P.y,tg,x1:tg.x,y1:tg.y,t:-.18,d:.5})}
 function flyTick(dt){for(let i=FLY.length-1;i>=0;i--){const f=FLY[i];f.t+=dt;if(f.t<0){f.m.visible=false;continue}f.m.visible=true;const u=Math.min(1,f.t/f.d);f.x1=f.tg.x;f.y1=f.tg.y;const x=f.x0+(f.x1-f.x0)*u,y=f.y0+(f.y1-f.y0)*u;f.m.position.set(x*S,1.4+u*.2-1.6*u*u+(1-u)*0,y*S);f.m.rotation.x+=dt*9;
@@ -676,7 +689,8 @@ const freeStaff=(near)=>{let b=null,bd=1e9;for(const s of staff){if(s.role==='de
 function callTherapist(a,cl=P){const s=freeStaff({x:a.tbl[0],y:a.tbl[1]});if(!s){const M=cl===P?P.act:cl.massage;if(M){M.wait=0;M.d=8}if(cl===P)toast('No therapist is free right now, so you just rest on the table for a bit.');return}
   s.job=null;s.svc={k:'massage',ph:'go',client:cl,tbl:a.tbl,spot:{x:a.tbl[0]+(a.tbl[0]>300?-40:40),y:a.tbl[1]-48}};s.path=findPath(s,s.svc.spot);if(cl===P)toast(`${s.n} is on the way to give you a massage.`)}
 function iceSplash(t){const cx=(t.x+45)*S,cz=(t.y+45)*S;spray(cx,.95,cz,'#f4fbff',18,1.1,1.2);spray(cx,.85,cz,'#bfe6f2',14,.8,1);if(typeof splash==='function')splash(t)}
-function svcTick(s,dt){const v=s.svc;
+function svcTick(s,dt){const v=s.svc;v.age=(v.age||0)+dt;if(v.k==='ice'&&v.ph!=='dump'&&v.age>75){s.svc=null;s.carry=null;s.path=null;return}// never stuck forever on a run
+
   if(v.k==='ice'){if(v.ph==='fetch'){if(!s.path)s.path=findPath(s,LINEN);if(follow(s,s.speed*1.1,dt)){v.ph='go';s.carry='ice';s.path=findPath(s,{x:v.t.ax,y:v.t.ay})}}
     else if(v.ph==='go'){if(follow(s,s.speed,dt)){v.ph='dump';v.tt=0}}
     else{v.tt+=dt;s.face=Math.atan2(v.t.x+45-s.x,v.t.y+45-s.y);if(v.tt>.9&&!v.done){v.done=1;s.carry=null;v.t.temp=v.t.base-1;iceSplash(v.t);if(dist(P,s)<320)toast(`${s.n} tips a bucket of ice into the ${Math.round(v.t.base)}°C plunge.`)}if(v.tt>1.9){s.svc=null;s.path=null}}}
@@ -849,7 +863,7 @@ function combatTick(dt){
       if(A.t>=M.d)c.atk=null}}
   // body collisions: push apart, bumps (friendly flirt or a hard smack when sprinting)
   const L=[P,...staff,...guests.filter(g=>!g.seat&&!g.massage)].filter(c=>!(c===P&&(P.sit||P.tub||P.anim||P.onStr||(state.faint&&state.faint.hp!=='down')))&&!c.aid);
-  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],d=dist(a,b);if(d>22||d<.01)continue;if(a!==P&&b!==P&&((a.stuck||0)>.6||(b.stuck||0)>.6||(a.seat||b.seat)))continue;const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d,p=(22-d)/2,sx=-ny*p*.8,sy=nx*p*.8;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],d=dist(a,b);if(d>22||d<.01)continue;if(a.ghostT>0||b.ghostT>0)continue;if(a!==P&&b!==P&&((a.stuck||0)>.6||(b.stuck||0)>.6||(a.seat||b.seat)))continue;const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d,p=(22-d)/2,sx=-ny*p*.8,sy=nx*p*.8;
     moveC(a,-nx*p-sx,-ny*p-sy);moveC(b,nx*p+sx,ny*p+sy);// a sideways step so people slide past each other
     if(a===P||b===P){const o=a===P?b:a,ux=(o.x-P.x)/d,uy=(o.y-P.y)/d,head=P.mv>0&&d<17&&Math.sin(P.dir||0)*ux+Math.cos(P.dir||0)*uy>.8;if(head&&!(o.bumpT>state.t)){o.bumpT=state.t+2.5;bump(o)}}}
   if(state.koT){state.koT-=dt;if(state.koT<=0){state.koT=0;dragOut(state.fightS)}}
@@ -1194,7 +1208,7 @@ function update(dt){
      for(const g of occ)if(!(g.roomYell>state.t)){g.roomYell=state.t+7;g.face=Math.atan2(P.x-g.x,P.y-g.y);setExpr(g,'a',4);say(g,["Excuse me! Wrong room!",`Hey! This is the ${R0.sex==='f'?"women's":"men's"} room!`,"Um, get out!"][Math.floor(Math.random()*3)]);remember(g,"the player walked into the women's change room")}
      if(P.sus>=100)alarm()}else if(!R0)P.warn.room=0}
   {const inS2=inSauna(P)&&!P.hide;if(inS2&&!P.wasInS&&P.dressed!=='street'&&!P.clean){P.clean=1;toast('Straight in from outside without a shower? Rinse off before the sauna so you don\'t stink it up.','bad');const occ=guests.filter(g=>g.seat&&g.seat.zone==='sauna');if(occ.length){SAU.anger=Math.min(100,SAU.anger+10);const g=occ[occ.length-1];setExpr(g,'a',3);bubble(g,['Did they even shower?','Ugh, rinse first...'][Math.floor(Math.random()*2)],{d:2.6});remember(g,'the player came into the sauna without showering')}}
-   if(inS2&&!P.wasInS&&P.dressed!=='street'&&(P.towel||P.robe||P.robeArm)){const occ=guests.filter(g=>g.seat&&g.seat.zone==='sauna');toast(`${P.robe?'Robes':'Towels'} stay on the racks outside. Hang your things up before the sauna.`,'bad');if(occ.length){SAU.anger=Math.min(100,SAU.anger+12);const g=occ[0];bubble(g,'psst... towels go on the rack.',{d:2.6});remember(g,'the player brought their towel into the sauna')}}
+   if(inS2&&!P.wasInS&&P.dressed!=='street'&&(P.robe||P.robeArm)){const occ=guests.filter(g=>g.seat&&g.seat.zone==='sauna');toast('Robes stay on the racks outside. Hang it up before the sauna (bring just your towel).','bad');if(occ.length){SAU.anger=Math.min(100,SAU.anger+12);const g=occ[0];bubble(g,'psst... robes go on the rack.',{d:2.6});remember(g,'the player wore their robe into the sauna')}}
    if(!inS2&&P.wasInS&&(P.heatT||0)>8)P.sweaty=1;P.wasInS=inS2}
   if(inSauna(P)&&P.dressed==='street'&&guests.some(g=>g.seat&&g.seat.zone==='sauna')){P.sus=Math.min(100,P.sus+3*dt);SAU.anger+=4*dt;if(!P.warn.clothes){P.warn.clothes=1;toast('Guests stare: you\'re in the sauna in street clothes!','bad')}}
   if(chatC){const c=chatC;if(dist(P,c)>150||c.fight||c.chase||!(c.m&&c.m.g.parent)){closeChat()}else if(P.talkGo){if(m>.15)P.talkGo=null;else{const G0=P.talkGo;G0.t+=dt;const ox=P.x,oy=P.y;if(follow(P,105,dt)||dist(P,c)<40||G0.t>5){P.talkGo=null;faceAt(c)}else{P.dir=Math.atan2(P.x-ox,P.y-oy);P.mv=105}}}}
@@ -1272,10 +1286,11 @@ function stepNow(){if(P.leaving||P.dressed==='street'||!P.paid||clockH()>state.e
   if(P.tub)return{t:'Cold plunge: 1–3 min, then climb out'};
   if(ph==='sauna'||inS&&ph!=='heated')return{t:'Sauna: stay 10–15 min, then cool off'};
   const rack=nearestAct('hooks',a=>!P.robeHung&&!P.towelHung||(a.rack||0)+1===(P.robeHung||P.towelHung));
-  if((ph==='idle'||ph==='rest'&&!P.wet)&&(P.robe||P.robeArm||P.towel)&&!P.sit)return{t:`Hang your ${P.robe||P.robeArm?'robe':'towel'} on the rack`,x:rack.x,y:rack.y,act:rack};
+  if((ph==='idle'||ph==='rest'&&!P.wet)&&(P.robe||P.robeArm)&&!P.sit)return{t:'Hang your robe on the rack (keep your towel)',x:rack.x,y:rack.y,act:rack};
+  if(ph==='idle'&&!P.towel&&!inS&&P.clean){if(P.towelHung){const r=acts.find(a=>a.k==='hooks'&&(a.rack||0)+1===P.towelHung);return{t:'Grab your towel to sit on in the sauna',x:r.x,y:r.y,act:r}}const tw=nearestAct('towel',a=>RES[a.res].stock>0)||nearestAct('towel');return{t:'Grab a towel to sit on in the sauna',x:tw.x,y:tw.y,act:tw}}
   if(!P.clean)return{t:'Rinse off at the shower before the sauna',x:nearestAct('rinse').x,y:nearestAct('rinse').y,act:nearestAct('rinse')};
   if(ph==='idle'){const st=seats.filter(q=>q.zone==='sauna'&&!q.by&&!q.claim).sort((a,b)=>a.tier-b.tier)[0];return st?{t:'Sauna: find a bench (10–15 min)',x:st.sx,y:st.sy,seat:st}:{t:'Sauna: 10–15 min',x:760,y:640}}
-  if(ph==='heated'){if(P.sweaty){const r=nearestAct('rinse');return{t:'Quick rinse, then the cold plunge',x:r.x,y:r.y,act:r}}const tb=nearestAct('tub',a=>!a.tub.by);return tb?{t:'Cold plunge within 5 min',x:tb.x,y:tb.y,act:tb}:{t:'Cold plunge: wait for a free one'}}
+  if(ph==='heated'){if(P.towel&&!inS)return{t:'Hang your towel on the rack, then plunge',x:rack.x,y:rack.y,act:rack};if(P.sweaty){const r=nearestAct('rinse');return{t:'Quick rinse, then the cold plunge',x:r.x,y:r.y,act:r}}const tb=nearestAct('tub',a=>!a.tub.by);return tb?{t:'Cold plunge within 5 min',x:tb.x,y:tb.y,act:tb}:{t:'Cold plunge: wait for a free one'}}
   if(ph==='rest'){if(P.wet&&P.towelHung&&!P.towel){const r=acts.find(a=>a.k==='hooks'&&(a.rack||0)+1===P.towelHung);return{t:'Grab your towel and dry off',x:r.x,y:r.y,act:r}}if(P.sit)return{t:'Rest 10 min, then another round'};const st=seats.filter(q=>q.zone!=='sauna'&&!q.bench&&!q.by&&!q.claim).sort((a,b)=>Math.hypot(a.sx-P.x,a.sy-P.y)-Math.hypot(b.sx-P.x,b.sy-P.y))[0];return st?{t:'Rest 10 min on a lounger or chair',x:st.sx,y:st.sy,seat:st}:{t:'Rest 10 min'}}
   return null}
 function goStep(){const g=goalNow();if(!g||g.x==null||!state.on||state.paused||P.act||P.use||P.chg||P.anim||P.auto)return;if(dist(P,g)<14&&!g.seat&&!g.act)return;standUp();const tg=g.seat?{x:g.seat.sx,y:g.seat.sy}:{x:g.x,y:g.y};
@@ -1395,6 +1410,7 @@ const gnd=new T.Mesh(new T.PlaneGeometry(320,140),pbr('grass','#4f6b3d','#5b7446
 const WH=2.4;
 const wallMeshes=[];
 for(const w of walls){const len=Math.max(w[2],w[3])*S;let h=WH,mat;
+  if(w[4]==='sauwin'){const cd=cedar(len/1.4,1);box(w[0],w[1],w[2],w[3],1.45,cd);box(w[0],w[1],w[2],w[3],WH-2.25,cedar(len/1.4,.3),2.25);box(w[0]-1,w[1],w[2]+2,w[3],.05,cedar(1,1),1.43);box(w[0],w[1],w[2],w[3],.8,glass,1.45);for(const yy of[w[1],w[1]+w[3]-3])box(w[0]-1,yy,w[2]+2,3,.8,cedar(1,1),1.45);continue}
   switch(w[4]){
     case'fence':h=1;mat=pbr('slats','#8a6440','#4e3620',len/1.4,1,.8);break;
     case'cedar':mat=cedar(len/1.4,2);break;
@@ -1574,7 +1590,7 @@ const ONSTEAM=[];{const g=new T.Group();scene.add(g);const st=std('#8f8b84',.92)
   for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.4}));m.userData={x:(x+rim+10+Math.random()*(w-2*rim-20))*S,z:(y+rim+10+Math.random()*(h-2*rim-20))*S,p:Math.random()};m.renderOrder=4;g.add(m);ONSTEAM.push(m)}}
 function onsenTick(dt){for(const m of ONSTEAM){const u=m.userData;u.p=(u.p+dt*.18)%1;const k=u.p;m.position.set(u.x+Math.sin(k*6+u.z)*.08,ONS.water+.05+k*1.1,u.z);const sc=.35+k*.9;m.scale.set(sc,sc,1);m.material.opacity=.38*Math.sin(Math.PI*k)}}
 // spare kegs stacked by the plunge-room wall
-for(const [x,y,h] of[[590,478,.21],[602,478,.21],[596,478,.63]]){const k=kegMesh();k.position.set(x*S,h,y*S);scene.add(k);KEGS.m.push(k)}refreshKegs();
+for(const [x,y,h] of[[673,441,.21],[685,441,.21],[679,441,.63]]){const k=kegMesh();k.position.set(x*S,h,y*S);scene.add(k);KEGS.m.push(k)}refreshKegs();
 // wooden change-room doors with a sign; they swing open when someone comes close
 const DOORS=[];for(const R0 of ROOMS){const x=390,dy0=R0.door.y;let a=dy0,b=dy0;while(a>dy0-80&&!hitWall(x,a-2,1))a-=2;while(b<dy0+80&&!hitWall(x,b+2,1))b+=2;if(b-a<30)continue;const L=(b-a)*S,g=new T.Group();g.position.set(395*S,0,a*S);scene.add(g);
   const pnl=new T.Mesh(BOX,pbr('slats','#b5895a','#6e4a2a',1,2,.6));pnl.scale.set(.045,2.08,L-.02);pnl.position.set(0,1.05,L/2);pnl.castShadow=true;g.add(pnl);
@@ -2532,7 +2548,7 @@ async function admSave(){const tok=admTok();
   catch(e){admStatus(String(e.message||e),1)}}
 
 // ================= spa map editor (admin) =================
-const MPATH='public/tributary-playtest-k7m2/map.json',MATS=[['plaster','Plaster wall'],['cedar','Cedar wall'],['tile','Tile wall'],['glass','Glass wall'],['saunaglass','Sauna glass'],['fence','Low fence'],['desk','Desk counter']];
+const MPATH='public/tributary-playtest-k7m2/map.json',MATS=[['plaster','Plaster wall'],['cedar','Cedar wall'],['tile','Tile wall'],['glass','Glass wall'],['saunaglass','Sauna glass'],['sauwin','Sauna window band'],['fence','Low fence'],['desk','Desk counter']];
 const MATC={plaster:'#e2dbd0',cedar:'#b07a4a',tile:'#c9d4d8',glass:'rgba(110,190,230,.75)',saunaglass:'rgba(120,200,190,.8)',fence:'#8a6440',desk:'#a0703f',gym:'#a7aeb2'};
 let ME=null;
 function mapLive(){return{walls:JSON.parse(JSON.stringify(walls)),tubs:tubs.filter(t=>!t.round).map(t=>[t.x,t.y]),seats:seats.filter(edSeat).map(q=>({x:q.x,y:q.y,t:q.t,rot:+q.rot.toFixed(4)})),plants:JSON.parse(JSON.stringify(plants)),labels:JSON.parse(JSON.stringify(labels)),
@@ -2768,7 +2784,7 @@ function pose(c,m,dt){
       Object.assign(T,f<.5?{fall:-1.5+.95*p1,y:.13-.05*p1,hL:-1.5*p1,hR:-1.2*p1,kL:1.9*p1,kR:1.6*p1,sL:-.4,sR:-.4,eL:-.1,eR:-.1,armZ:.5,tilt:.3*p1}:{fall:-.55*(1-p2),y:.08*(1-p2),hL:-1.5*(1-p2),hR:-1.2*(1-p2),kL:1.9*(1-p2),kR:1.6*(1-p2),sL:-.6+.4*p2,sR:-.4,eL:-.6,eR:-.3,armZ:.3,tilt:.3*(1-p2)})}}
   if(isP){
     if(P.hold&&!P.act&&!A&&!cs&&!inFight){T.sR=-.45;T.eR=-1.25}
-    if((P.towel||P.robeArm)&&P.dressed!=='street'||P.robeArm){if(!A&&!cs&&!inFight&&!tub&&!anim){T.sL=seat?-.6:-.32;T.eL=seat?-1.0:-1.32;T.armZ=Math.min(T.armZ,.06)}}
+    if(((P.towel&&!(seat&&seat.zone==='sauna'))||P.robeArm)&&P.dressed!=='street'||P.robeArm){if(!A&&!cs&&!inFight&&!tub&&!anim){T.sL=seat?-.6:-.32;T.eL=seat?-1.0:-1.32;T.armZ=Math.min(T.armZ,.06)}}
     if(P.use){const k=Math.sin(Math.min(1,P.use.t/(P.use.dur||P.use.a.d))*Math.PI);T.sR=-.4-.9*k;T.eR=-.6+.3*k;if(P.use.a.k!=='komb'){T.sL=T.sR;T.eL=T.eR}T.tilt=.12*k
       if(P.use.a.k==='komb'&&P.use.g){const f=Math.min(1,P.use.t/.5),j=Math.sin(tm*14)*.04;Object.assign(T,{tilt:.05,bend:.92*f,headX:-.8*f+j,headY:.1*Math.sin(tm*3),sR:-1.75*f,eR:-.35,sL:-.5*f,eL:-.9,hL:-.25*f,hR:-.25*f,kL:.32*f,kR:.32*f,armZ:.18})}}
     {const shw=(P.act&&P.act.k==='rinse')||(P.use&&/Shampoo|scrub/.test(P.use.a.n));if(shw){const w=Math.sin(tm*8),w2=Math.sin(tm*8+1.7),ph2=Math.floor(tm*.7)%3;
@@ -2791,10 +2807,10 @@ function pose(c,m,dt){
   const K=A?420:cs?260:inFight?200:130,D=A?34:cs?24:inFight?22:15;m.cur??={};m.vel??={};
   for(const j of JOINTS){let cur=m.cur[j]??T[j],vel=m.vel[j]??0;if(j==='y'&&(moving||jumpA)){cur=T[j];vel=0}else{const steps=Math.max(1,Math.ceil(dt/.016)),h=dt/steps;for(let i=0;i<steps;i++){vel+=((T[j]-cur)*K-vel*D)*h;cur+=vel*h}}m.cur[j]=cur;m.vel[j]=vel}const C=m.cur;
   let yaw=m.yaw;if(!m.ex&&c.stun>0){m.spin=(m.spin||0)+dt*8;yaw+=m.spin}
-  const bd=C.bend||0;m.LL.hip.rotation.x=C.hL-bd;m.LR.hip.rotation.x=C.hR-bd;// a hip hinge: the torso folds forward, the legs stay under youm.LL.hip.rotation.z=C.zL||0;m.LR.hip.rotation.z=C.zR||0;m.LL.knee.rotation.x=C.kL;m.LR.knee.rotation.x=C.kR;
+  const bd=C.bend||0;m.LL.hip.rotation.x=C.hL-bd;m.LR.hip.rotation.x=C.hR-bd;/* a hip hinge: the torso folds forward, the legs stay under you */m.LL.hip.rotation.z=C.zL||0;m.LR.hip.rotation.z=C.zR||0;m.LL.knee.rotation.x=C.kL;m.LR.knee.rotation.x=C.kR;
   m.AL.sh.rotation.x=C.sL;m.AR.sh.rotation.x=C.sR;m.AL.el.rotation.x=C.eL;m.AR.el.rotation.x=C.eR;m.AL.sh.rotation.z=-.1-C.armZ;m.AR.sh.rotation.z=.1+C.armZ;
   m.body.rotation.x=C.tilt+bd;m.body.rotation.z=C.sway;if(m.drape&&m.drape.g.visible)m.drape.g.rotation.x=-(C.sL+C.eL+C.tilt+bd+C.fall);m.head.rotation.set(C.headX,C.headY,C.headZ);
-  m.g.rotation.set(C.fall,yaw,0);m.g.position.set(x,C.y,z);if(c.airV||c.airY>0){c.airV=(c.airV||0)-13*dt;c.airY=Math.max(0,(c.airY||0)+c.airV*dt);if(c.airY<=0){c.airV=0;c.airY=0}else{m.g.position.y+=c.airY;m.g.rotation.x+=-.5*Math.min(1,c.airY*2)}}{const sh2=c.shiver||0;if(sh2>.25&&!A&&!cs){const a=.012*sh2;m.g.position.x+=Math.sin(tm*61)*a;m.g.position.z+=Math.sin(tm*53+2)*a;m.g.rotation.z=Math.sin(tm*57)*.035*sh2}}if(Math.abs(bd)>.001){const hh=.86*(m.pick.H||1),dz=hh*(Math.sin(C.tilt)-Math.sin(C.tilt+bd)),dy=hh*(Math.cos(C.tilt)-Math.cos(C.tilt+bd));m.g.position.x+=Math.sin(yaw)*dz;m.g.position.z+=Math.cos(yaw)*dz;m.g.position.y+=dy}
+  btowTick(c,m,seat,dt);m.g.rotation.set(C.fall,yaw,0);m.g.position.set(x,C.y,z);if(c.airV||c.airY>0){c.airV=(c.airV||0)-13*dt;c.airY=Math.max(0,(c.airY||0)+c.airV*dt);if(c.airY<=0){c.airV=0;c.airY=0}else{m.g.position.y+=c.airY;m.g.rotation.x+=-.5*Math.min(1,c.airY*2)}}{const sh2=c.shiver||0;if(sh2>.25&&!A&&!cs){const a=.012*sh2;m.g.position.x+=Math.sin(tm*61)*a;m.g.position.z+=Math.sin(tm*53+2)*a;m.g.rotation.z=Math.sin(tm*57)*.035*sh2}}if(Math.abs(bd)>.001){const hh=.86*(m.pick.H||1),dz=hh*(Math.sin(C.tilt)-Math.sin(C.tilt+bd)),dy=hh*(Math.cos(C.tilt)-Math.cos(C.tilt+bd));m.g.position.x+=Math.sin(yaw)*dz;m.g.position.z+=Math.cos(yaw)*dz;m.g.position.y+=dy}
   const street=(isP?P.dressed:c.dressed)==='street';if(m.streetOn!==street&&m.setStreet){m.streetOn=street;m.setStreet(street)}
   if(m.slips&&m.slips.length){const has=isP?!!P.slip:true,on=!street&&has&&!inSauna(c)&&!tub&&!(isP?P.tub:c.tub)&&!c.climb&&!(seat&&seat.zone==='onsen');
     if(m.slipOn!==on){const was=m.slipOn;m.slipOn=on;for(const q of m.slips)q.visible=on;const pk=m.parkSlip;if(pk){if(!pk.parent)scene.add(pk);if(on||street||!has)pk.visible=false;else if(was&&m.slipPos){pk.position.copy(m.slipPos);pk.rotation.y=m.slipYaw;pk.visible=true}}}
@@ -2831,7 +2847,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
       if(m.ex){m.carryT.visible=c.carry==='towels'||c.carry==='kit';if(m.carryT.visible){const tk=c.task,n=tk&&tk.phase==='stock'?Math.ceil(4*(tk.r.max-tk.r.stock)/tk.r.max):4;m.carryT.children.forEach((t,i)=>t.visible=t.userData.robe?c.carry==='kit':i<(c.carry==='kit'?1:n));m.carryT.position.set(0,c.handOut?-.12:0,c.handOut?.2:0)}m.carryK.visible=c.carry==='kombucha';m.ex.visible=!!c.chase&&c.stun<=0;m.st.visible=c.stun>0;if(c.stun>0)m.g.rotation.y+=dt*6;
         m.ring.visible=state.on&&c.stun<=0&&(!!c.chase||annoyed(c)&&P.sus>30);m.ring.material.color.set(c.chase?'#e0533a':'#f0a830');m.ring.position.set(m.g.position.x,.03,m.g.position.z)}}
     hookRobe.forEach((r,i)=>r.visible=P.robeHung===i+1);hookTowel.forEach((t,i)=>t.visible=P.towelHung===i+1);
-    {const sw=P.dressed!=='street',dr=P.m.drape,dry=P.act&&P.act.k==='dry';P.m.robe.visible=sw&&!!P.robe;P.m.AL.sh.userData.sleeve.visible=P.m.AR.sh.userData.sleeve.visible=sw&&!!P.robe;P.m.towel.visible=!!dry;if(dr){const t=!!P.towel&&!dry,r=!!P.robeArm&&!P.hide;dr.g.visible=(t||r)&&!P.tub&&!P.anim&&!(state&&state.faint)&&!(P.act&&P.act.k==='rinse');dr.towel.visible=t;dr.robe.visible=r;dr.towel.position.y=r?.012:.01;dr.towel.scale.setScalar(r?.92:1)}}
+    {const sw=P.dressed!=='street',dr=P.m.drape,dry=P.act&&P.act.k==='dry';P.m.robe.visible=sw&&!!P.robe;P.m.AL.sh.userData.sleeve.visible=P.m.AR.sh.userData.sleeve.visible=sw&&!!P.robe;P.m.towel.visible=!!dry;if(dr){const t=!!P.towel&&!dry&&!(P.sit&&P.sit.zone==='sauna'),r=!!P.robeArm&&!P.hide;dr.g.visible=(t||r)&&!P.tub&&!P.anim&&!(state&&state.faint)&&!(P.act&&P.act.k==='rinse');dr.towel.visible=t;dr.robe.visible=r;dr.towel.position.y=r?.012:.01;dr.towel.scale.setScalar(r?.92:1)}}
     const V=VIEWS[view],k=(vh>vw?1.25:1)*(V.fixed?1:zoom);
     const oth=state&&state.on?(state.fightS||(state.ia&&state.ia.c)||chatC||(inc&&inc.kind==='hit'&&dist(inc.c,P)<160&&inc.c)||null):null;SIDE.k+=((oth&&!V.fixed?1:0)-SIDE.k)*Math.min(1,dt*3.2);if(oth){SIDE.o=oth}
     if(!PREVIEW.on){const hideO=SIDE.k>.5&&oth;for(const q of[...staff,...guests])if(q.m&&q.m.tag){const v=!hideO||q===oth;if(q.m.tag.visible!==v)q.m.tag.visible=v}}
