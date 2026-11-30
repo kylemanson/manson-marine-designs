@@ -1686,9 +1686,11 @@ function shapeSampler(o){
   let HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8);const THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
   let hipAdd=0;const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm+hipAdd*(y<.84?1:Math.exp(-(((y-.84)/.075)**2)))-(F?.009*(SHP.hipDip||0)*Math.exp(-(((y-.835)/.028)**2)):0),f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
-      if(F){const A=.038*ch,bk=Math.max(.85,1+.42*(ch-1)),cy=1.215+((SHP.bustLift||1)-1)*.045-Math.max(0,ch-1)*.022,bw=.047*(SHP.bustWidth||1)*Math.max(.9,1+.22*(ch-1)),bs=.07*(SHP.bustSpread||1),qh=2*Math.max(.6,Math.min(1.6,SHP.bustProj||1)),pu=2*Math.max(.55,Math.min(1.6,SHP.bustTop||1)),lo=xx=>Math.exp(-Math.pow(Math.abs(xx/bw),qh)),rB=bs*.92,
-          vy=y>=cy?Math.exp(-Math.pow((y-cy)/(.066*bk*(SHP.bustUpper||1)),pu)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),yb=cy-rB*.62*bk*(SHP.bustLower||1)*Math.sqrt(Math.max(0,1-(dx/rB)**2)),e=Math.max(0,Math.min(1,(y-yb+.002)/(.024*bk)));return Math.sqrt(1-(1-e)*(1-e))})();a=A*vy*(lo(x-bs)+lo(x+bs));
-        a-=A*(.5+.25*sstep(cy+.01,cy-.04,y))*(SHP.cleavage||1)*Math.exp(-((x/(.013+.008*sstep(cy,cy-.05,y)))**2))*sstep(cy+.09,cy+.03,y)*sstep(cy-.075,cy-.035,y)*(bridge?0:1);if(bridge)a=Math.max(a,A*vy*.8*Math.exp(-((x/.075)**2)))}
+      if(F){const pp=SHP.push||0,A=.038*ch*(1+.05*pp),bk=Math.max(.85,1+.42*(ch-1)),cy=1.215+((SHP.bustLift||1)-1)*.045-Math.max(0,ch-1)*.022*(1-.5*pp)+.014*pp,bw=.047*(SHP.bustWidth||1)*Math.max(.9,1+.22*(ch-1)),bs=.07*(SHP.bustSpread||1)*(1-.08*pp),qh=2*Math.max(.6,Math.min(1.6,SHP.bustProj||1)),pu=2*Math.max(.55,Math.min(1.6,SHP.bustTop||1))*(1+.35*pp),lo=xx=>Math.exp(-Math.pow(Math.abs(xx/bw),qh)),rB=bs*.92,
+          vy=y>=cy?Math.exp(-Math.pow((y-cy)/(.066*bk*(1+.12*pp)*(SHP.bustUpper||1)),pu)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),Dl=Math.sqrt((rB*.62*bk*(SHP.bustLower||1)*(1-.15*pp)*Math.sqrt(Math.max(0,1-(dx/rB)**2)))**2+.012**2),yb=cy-Dl,
+            // the underside curves back up toward the chest from the fullest point to the fold (a quarter ellipse), instead of dropping straight down like a mound
+            e=Math.max(0,Math.min(1,(y-yb)/Dl)),ee=(e+.04)/1.04,v0=Math.sqrt(1-(1-.04/1.04)**2);return y<yb?0:Math.max(0,(Math.sqrt(1-(1-ee)*(1-ee))-v0)/(1-v0))})();a=A*vy*(lo(x-bs)+lo(x+bs));
+        a-=A*(.5+.25*sstep(cy+.01,cy-.04,y))*(SHP.cleavage||1)*Math.exp(-((x/(.013+.008*sstep(cy,cy-.05,y)))**2))*sstep(cy+.06,cy+.02,y)*sstep(cy-.075,cy-.035,y)*(bridge?0:1);if(bridge)a=Math.max(a,A*vy*.8*Math.exp(-((x/.075)**2)))}
       else{const A=.014*ch,cy=1.25+((SHP.bustLift||1)-1)*.04,vy=Math.exp(-(((y-cy)/(y>cy?.05*(SHP.bustUpper||1):.022*(SHP.bustLower||1)))**2)),bw=.058*(SHP.bustWidth||1),bs=.075*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs))-.003*(SHP.cleavage??1)*Math.exp(-((x/.01)**2))*sstep(1.17,1.2,y)*sstep(1.37,1.33,y)*(bridge?0:1)}
       a+=.005*(B(x,y,.06,1.4,.06,.014)+B(x,y,-.06,1.4,.06,.014));z+=a*cz;if((SHP.bustAngle||1)!==1)x+=a*cz*Math.sign(x)*.7*((SHP.bustAngle||1)-1)}
     else{// two separate glutes: fuller low down, a crisp fold underneath, a cleft between (fabric bridges it)
@@ -1954,7 +1956,7 @@ function makeHat(){const pts=[[.158,0],[.158,.012],[.152,.05],[.138,.1],[.112,.1
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;HATM=new T.MeshStandardMaterial({map:t,roughness:1,color:lin('#c4c4c0')})}
 
 function makeChar(suit,hair,sk,isStaff,name,spec){
-  const SP0=spec||specFor(name);if(!isStaff)suit=SP0.suit;hair=SP0.hair;sk=SP0.skin;const BD=SP0.body,HD=SP0.head,CUT=fullCut(SP0),PT=effT(SP0.sex==='f',SP0.prof);
+  const SP0=spec||specFor(name);if(!isStaff)suit=SP0.suit;hair=SP0.hair;sk=SP0.skin;const BD={...SP0.body,push:pushFor(SP0)},HD=SP0.head,CUT=fullCut(SP0),PT=effT(SP0.sex==='f',SP0.prof);
   // bigger busts reach lower: the front of a bikini top drops with them so it still covers
   if(SP0.sex==='f'){const ch2=(BD.chest||1)*(BD.bust||1),bk=Math.max(.85,1+.42*(ch2-1)),dr=Math.max(0,ch2-1)*.022+.07*(BD.bustSpread||1)*.92*.62*(BD.bustLower||1)*Math.max(0,bk-1);if(dr>.002)CUT.topDrop=dr}
   const BANDS=suitBands(SP0.sex==='f',CUT,SP0.swim);
@@ -2020,8 +2022,8 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
     {const covU=!!bot&&lo<.8,yb=.79,pb=SS.torsoAt(yb,Math.PI,covU),pf=SS.torsoAt(yb,0,covU),zb=pb[2]-(covU?CUT.thk:0),zf=pf[2];const surfY=z=>{for(let y=.756;y<=yb;y+=.0015){const q=SS.torsoAt(y,z<0?Math.PI:0,covU);if(z<0?q[2]<=z:q[2]>=z)return q[1]}return yb};for(let i=1;i<=12;i++){const t=i/12*.75,z=zb+(zf-zb)*t,y=surfY(z);add(new T.Vector3(0,y-(covU?CUT.thk:.0012)-.0006,z),covU)}}
     for(const sg of segs)if(sg.pts.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg.pts),sg.pts.length*2,.0017,5,false),sg.cov?fabM:inkM);body.add(tb);o_straps.push(tb)}
     // the line between the breasts, drawn like the glute line on skin; a top bridges the gap, so no line where it covers
-    if(fem){const tp=BANDS.T.find(b=>b.key==='top'||b.key==='one'),tlo=tp?tp.lo(0):9,thi=tp?tp.hi(0,0):-9,bcy=1.215+((BD.bustLift||1)-1)*.045,cs=[{cov:null,pts:[]}];let pc=null;
-      for(let y=bcy+.06;y>=bcy-.012;y-=.004){const cov=y>tlo+.004&&y<thi-.004,p=SS.torsoAt(y,0,cov);if(pc!==null&&cov!==pc)cs.push({cov,pts:[cs[cs.length-1].pts.slice(-1)[0]].filter(Boolean)});pc=cov;const c0=cs[cs.length-1];c0.cov=cov;c0.pts.push(new T.Vector3(p[0],y,p[2]+(cov?CUT.thk+.0012:.0012)))}
+    if(fem){const tp=BANDS.T.find(b=>b.key==='top'||b.key==='one'),tlo=tp?tp.lo(0):9,thi=tp?tp.hi(0,0):-9,pp=BD.push||0,ch3=(BD.chest||1)*(BD.bust||1),bcy=1.215+((BD.bustLift||1)-1)*.045-Math.max(0,ch3-1)*.022*(1-.5*pp)+.014*pp,cs=[{cov:null,pts:[]}];let pc=null;
+      for(let y=bcy+.022;y>=Math.max(bcy-.03,tlo<5?tlo+.002:0);y-=.004){const cov=y>tlo+.004&&y<thi-.004,p=SS.torsoAt(y,0,cov);if(pc!==null&&cov!==pc)cs.push({cov,pts:[cs[cs.length-1].pts.slice(-1)[0]].filter(Boolean)});pc=cov;const c0=cs[cs.length-1];c0.cov=cov;c0.pts.push(new T.Vector3(p[0],y,p[2]+(cov?CUT.thk+.0012:.0012)))}
       for(const sg of cs)if(sg.pts.length>2&&!sg.cov){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg.pts),sg.pts.length*2,.0016,5,false),inkM);body.add(tb);o_straps.push(tb)}}}
   const swimSpec={k:SP0.swim==='bikini'?'bikini':SP0.swim==='one'?'one':'',pat:SP0.pat||'solid',acc:SP0.acc||'#ffffff'},tsp={fem,sk,isStaff,suit,sc,pc,shape:BD,swim:swimSpec,cut:CUT,P:PT,bands:BANDS,stripeShirt:(name||'').length%3===0};
   const texSwim=paintSkinTex({...tsp,street:false}),texStreet=isStaff?texSwim:paintSkinTex({...tsp,street:true});
@@ -2188,7 +2190,9 @@ function shapeHTML(sp){if(!ADM.cv)ADM.cv={view:'front',soft:.5};if(ADM.ni==null)
    ${[['abs','Abs and waist'],['chest','Chest and collarbones'],['arms','Arms'],['legs','Legs'],['back','Back']].map(([k,l])=>`<label class="fl ck"><input type="checkbox" data-p="defg.${k}"${sp.defg&&sp.defg[k]===0||sp.defg&&sp.defg[k]===false?'':' checked'}> ${l}</label>`).join('')}
    <p class="small">Soft cartoon shading that follows the light. Shows less under street clothes.</p></details>`}
 // top-down slice: the body's cross-section at one control height, with width / front / back handles
-function edS(sp,withNodes=true){const f=sp.sex==='f';return shapeSampler({shape:sp.body,fem:f,P:effT(f,sp.prof),nodes:withNodes?sp.nodes:[]})}
+// push-up support from bikini tops (strapless and tankini a little less)
+function pushFor(sp){if(sp.sex!=='f'||sp.swim!=='bikini')return 0;const C=fullCut(sp);return C.topLo<1.05?.5:C.strap==='none'?.6:1}
+function edS(sp,withNodes=true){const f=sp.sex==='f';return shapeSampler({shape:{...sp.body,push:pushFor(sp)},fem:f,P:effT(f,sp.prof),nodes:withNodes?sp.nodes:[]})}
 function drawSlice(c){const g=c.getContext('2d'),sp=ADM.list[ADM.i],f=sp.sex==='f',T0=TPROF[f?'f':'m'],i=ADM.cv.slice,pf=sp.prof||(sp.prof={}),W=c.width,H=c.height,cx=W/2,cy=H/2,sc=(W/2-30)/.2,y=T0[i][0];
   const S=edS(sp),S0=edS(sp,false),pt=(Q,t)=>{const p=Q.torsoAt(y,t);return[p[0],p[2]]};
   const fac=k=>((pf.torso||[])[i]||[1,1,1])[k],setF=(j,k,v)=>{pf.torso=pf.torso||T0.map(()=>[1,1,1]);pf.torso[j]=(pf.torso[j]||[1,1,1]).slice();pf.torso[j][k]=v},getF=(j,k)=>((pf.torso||[])[j]||[1,1,1])[k];
