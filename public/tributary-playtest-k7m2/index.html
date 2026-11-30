@@ -184,7 +184,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
 <button id="aibtn" type="button">AI: Basic</button>
 <div id="fps"></div>
 <div id="ai" role="dialog" aria-label="NPC brain settings"><div class="chh"><b>Paused</b><span></span></div>
- <div class="pbtns"><button type="button" id="aiclose">Resume</button><button type="button" id="camcycle">Camera: Follow</button><button type="button" id="quitbtn">Leave the spa</button></div>
+ <div class="pbtns"><button type="button" id="aiclose">Resume</button><button type="button" id="camcycle">Camera: Follow</button><button type="button" id="sndbtn">Sound: On</button><button type="button" id="quitbtn">Leave the spa</button></div>
  <p class="ph">NPC brains</p>
  <label class="aopt"><input type="radio" name="brain" value="basic"><span><b>Basic</b> Built-in lines and rules. Instant, works on every device.</span></label>
  <label class="aopt"><input type="radio" name="brain" value="smart"><span><b>Smart</b> A small AI that runs on this device. Free and private. Needs a recent browser with WebGPU.</span></label>
@@ -303,7 +303,8 @@ for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='saunaglass'&&w[0]
 // the north-east corner becomes an outdoor deck with a wood-fired sauna: glass closes it off from the lobby, the side balcony is 2 m wider, and the outer fence moves out
 {const kill=w=>(w[0]>=1185&&w[0]<=1200&&w[2]<=10)||(w[4]==='glass'&&w[0]>=1025&&w[0]<=1035&&w[1]>=290&&w[1]<=300&&w[3]<=12)||(w[1]>=990&&w[3]<=10&&w[2]>900);
   for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(kill(w)){walls.splice(i,1);continue}if(w[1]<=2&&w[3]<=8&&w[0]<1005&&w[0]+w[2]>1005)w[2]=1005-w[0]}
-  walls.push([0,994,1300,6,'fence'],[1294,0,6,1000,'fence'],[1005,0,289,6,'fence'],[995,135,10,165,'glass'],
+  const addW=(...L)=>{for(const w of L)if(!walls.some(q=>q[0]===w[0]&&q[1]===w[1]&&q[2]===w[2]&&q[3]===w[3]))walls.push(w)};
+  addW([0,994,1300,6,'fence'],[1294,0,6,1000,'fence'],[1005,0,289,6,'fence'],[995,135,10,165,'glass'],
     // the outdoor sauna: an old-style Finnish log cabin almost the full width of the deck, door in the front facing the balcony
     [1035,20,230,10,'log'],[1035,20,10,180,'log'],[1255,20,10,180,'log'],[1035,190,115,10,'log'],[1190,190,75,10,'log']);
 }
@@ -350,21 +351,21 @@ for(let i=seats.length-1;i>=0;i--){const q=seats[i];if(q.x>1000&&q.y<300&&q.zone
 const BARR=[BAR[0],BAR[1],110,30],MTABLES=[[48,22],[138,22],[228,22],[318,22]];
 const furn=[
 BARR,[690,505,28,60],[700,672,28,32],
-[420,6,100,22],[536,262,24,62],[536,394,24,62],[396,350,20,34],[396,290,8,52],[538,326,22,60],[600,262,60,26],[693,350,30,80],[598,398,64,28],[667,431,24,22],[1031,566,12,104],
+[420,6,100,22],[536,262,24,62],[536,394,24,62],[396,350,20,34],[396,290,8,52],[538,326,22,60],[600,262,60,26],[693,350,30,80],[598,398,64,28],[697,432,26,22],[1031,566,12,104],
 [790,305,110,120],[900,305,120,345],
 [753,453,34,34],[753,543,34,34],[800,445,4,140],
 [230,862,150,40],[945,862,44,44],
-[592,596,14,100],[24,700,30,30],[ONS.x,ONS.y,ONS.w,ONS.h],...MTABLES.map(([x,y])=>[x,y,34,96]),[186,700,30,30],[316,700,30,30],[456,700,30,30],[1040,330,30,30],
+[592,596,14,100],[24,700,30,30],[ONS.x,ONS.y,ONS.w,ONS.h],...MTABLES.map(([x,y])=>[x,y,34,96]),[186,700,30,30],[316,700,30,30],[456,700,30,30],
 ...ROOMS.flatMap(({y0:y})=>[[232,y+4,110,22],[235,y+72,110,18],[8,y+94,4,46],[62,y+94,4,46],[116,y+94,4,46],[170,y+94,4,46]]),
 ...tubs.map(t=>t.rect),...TSTEPS.map(q=>[q.x,q.y,q.w,56]),...seats.filter(s=>s.r).map(s=>s.r)
 ];
-for(let i=furn.length-1;i>=0;i--){const f=furn[i];if(f[0]>1000&&f[1]<300)furn.splice(i,1)}furn.push([1098,30,157,82],[1048,150,40,38],[1269,212,22,28],[1286,261,8,6],[1286,293,8,6],[1040,206,80,26],[1205,212,56,28],[1089,156,18,18]);
+for(let i=furn.length-1;i>=0;i--){const f=furn[i];if(f[0]>1000&&f[1]<300)furn.splice(i,1)}furn.push([1098,30,157,82],[1048,150,40,38],[1269,212,22,28],[1040,206,80,26],[1205,212,56,28],[1089,156,18,18]);
 const solids=[...walls.map(w=>w.slice(0,4)),...furn];
-const plants=[[39,715],[201,715],[331,715],[471,715],[1055,345],[1060,60],[1130,95]];
+const plants=[[39,715],[201,715],[331,715],[471,715],[1060,60],[1130,95]];
 const labels=[[190,80,'STAFF ONLY'],[290,215,"MEN'S"],[290,365,"WOMEN'S"],[625,150,'FRONT DESK'],[880,60,'ENTRANCE'],[560,360,'HALLWAY'],[850,520,'SAUNA'],[1110,520,'BALCONY'],[300,560,'COLD PLUNGES'],[670,445,'KOMBUCHA'],[300,935,'FIRE PIT'],[760,975,'PATIO']];
 MAP0.plants=JSON.parse(JSON.stringify(plants));MAP0.labels=JSON.parse(JSON.stringify(labels));if(MAPD&&Array.isArray(MAPD.plants)){plants.length=0;plants.push(...MAPD.plants)}if(MAPD&&Array.isArray(MAPD.labels)){labels.length=0;labels.push(...MAPD.labels)}
-for(let i=plants.length-1;i>=0;i--){const q=plants[i];if(q[0]>1000&&q[1]<300)plants.splice(i,1)}plants.push([1022,20],[1020,280]);
-{const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]<390&&l[1]<150);if(so){so[2]='MASSAGE';so[0]=190}else if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([190,80,'MASSAGE']);if(!labels.some(l=>l[2]==='STAFF ONLY'&&l[0]>560))labels.push([645,355,'STAFF ONLY']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
+for(let i=plants.length-1;i>=0;i--){const q=plants[i];if(q[0]>1000&&q[1]<300||q[0]>1025&&q[0]<1090&&q[1]>320&&q[1]<470)plants.splice(i,1)}plants.push([1022,20],[1020,280]);
+{const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]<390&&l[1]<150);if(so){so[2]='MASSAGE';so[0]=190}else if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([190,80,'MASSAGE']);if(!labels.some(l=>l[2]==='STAFF ONLY'&&l[0]>560))labels.push([645,355,'STAFF ONLY']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);for(const l of labels)if(l[2]==='ONSEN'){l[0]=ONS.x+ONS.w/2;l[1]=ONS.y+ONS.h/2}if(!labels.some(l=>l[2]==='WOOD SAUNA'))labels.push([1150,110,'WOOD SAUNA']);if(!labels.some(l=>l[2]==='YOGA'))labels.push([1245,895,'YOGA']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
 const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[512,356],shelf:[549,356]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},towC:{n:'towels',stock:8,max:8,low:2,stand:[1280,258],shelf:[1280,226]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
 const LINEN={x:640,y:300};
 const acts=[
@@ -377,14 +378,14 @@ const acts=[
  {k:'desk',n:'Front desk',x:625,y:140,tx:625,ty:96},
  {k:'bucket',n:'Sauna bucket',x:840,y:612,tx:812,ty:612,st:{x:770,y0:478,y1:554}},
  {k:'bucket',n:'Sauna bucket',x:1120,y:160,tx:1098,ty:165,st:{x:1068,y0:158,y1:176},out:1},{k:'oil',n:'Essential oil',x:1232,y:160,tx:1252,ty:160,p:2,d:.8,out:1},
- {k:'rinse',n:'Outdoor shower',x:1252,y:264,tx:1290,ty:264,hx:1276,hy:264,ux:1274,uy:264,face:Math.PI/2,out:1},{k:'rinse',n:'Outdoor shower',x:1252,y:296,tx:1290,ty:296,hx:1276,hy:296,ux:1274,uy:296,face:Math.PI/2,out:1},
+ {k:'rinse',n:'Outdoor shower',x:1068,y:370,tx:1030,ty:370,hx:1044,hy:370,ux:1047,uy:370,face:Math.PI/2,out:1},{k:'rinse',n:'Outdoor shower',x:1068,y:440,tx:1030,ty:440,hx:1044,hy:440,ux:1047,uy:440,face:Math.PI/2,out:1},
  {k:'towel',n:'Towels',x:1280,y:258,tx:1280,ty:226,res:'towC',p:3,d:.8},
  {k:'axe',n:'Chopping block',x:1132,y:258,tx:1132,ty:238},
  {k:'komb',n:'Kombucha cart',x:1233,y:254,tx:1233,ty:226,res:'komb',p:5,d:1.4,cart:1},
  {k:'yoga',n:'Yoga mat',x:1222,y:850,tx:1222,ty:800},{k:'yoga',n:'Yoga mat',x:1268,y:850,tx:1268,ty:800},{k:'yoga',n:'Yoga mat',x:1222,y:945,tx:1222,ty:895},{k:'yoga',n:'Yoga mat',x:1268,y:945,tx:1268,ty:895},
  {k:'rinse',n:'Shower',x:120,y:492,tx:120,ty:466,hx:120,hy:481},{k:'rinse',n:'Shower',x:240,y:492,tx:240,ty:466,hx:240,hy:481},{k:'rinse',n:'Shower',x:360,y:492,tx:360,ty:466,hx:360,hy:481},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Balcony robe rack',x:1062,y:599,tx:1038,ty:599,rack:2},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
  ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t})),
-{k:'keg',n:'Spare kombucha kegs',x:652,y:441,tx:679,ty:441},
+{k:'keg',n:'Spare kombucha kegs',x:676,y:440,tx:709,ty:443},
  ...MTABLES.map(([x,y],i)=>({k:'massage',n:'Massage table',x:i?x-24:x+58,y:y+60,tx:x+17,ty:y+48,tbl:[x+17,y+92]}))
 ];
 {const c={};for(const a of acts){const b=a.k+':'+a.n;c[b]=(c[b]||0)+1;a.id=b+':'+c[b]}}
@@ -428,7 +429,7 @@ function findPath(a,b){
 }
 const rpick=a=>a[Math.floor(Math.random()*a.length)];
 const EXC=['Excuse me','Sorry, just squeezing by','Pardon me','Behind you','Excuse me, sorry'],EXR=['No worries','Oh, sorry!','Go ahead'];
-function excuseMe(c,o){const now=performance.now()/1000;if(now-(c.excT||-99)<14)return;c.excT=now;if(Math.random()<.75)say(c,rpick(EXC));if(o!==P&&Math.random()<.35&&now-(o.excT||-99)>6){o.excT=now;setTimeout(()=>say(o,rpick(EXR)),700)}}
+function excuseMe(c,o){const now=performance.now()/1000;if(now-(c.excT||-99)<14)return;c.excT=now;if(inSauna(c))return;if(Math.random()<.75)say(c,rpick(EXC));if(o!==P&&Math.random()<.35&&now-(o.excT||-99)>6){o.excT=now;setTimeout(()=>say(o,rpick(EXR)),700)}}
 function follow(c,sp,dt){if(!c.path||!c.path.length)return true;const p=c.path[0],dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
   if(d<4){c.path.shift();return!c.path.length}const m=Math.min(d,sp*dt),ox=c.x,oy=c.y;if(c.ghostT>0)c.ghostT-=dt;
   // people don't walk through each other: if someone is just ahead, ease past on the side away from them (and say excuse me now and then)
@@ -493,7 +494,7 @@ function aimUiTick(){const ct=canThrow();if(!ct&&AIM.on)aimOff();aimB.style.disp
 
 // ---------- UI helpers ----------
 const tEl=document.getElementById('toasts');
-function toast(msg,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=msg;tEl.prepend(d);while(tEl.children.length>3)tEl.lastChild.remove();setTimeout(()=>d.remove(),3200)}
+function toast(msg,cls=''){for(const e of tEl.children)if(e.textContent===msg)return;const d=document.createElement('div');d.className='toast '+cls;d.textContent=msg;tEl.prepend(d);while(tEl.children.length>3)tEl.lastChild.remove();setTimeout(()=>d.remove(),3200)}
 function zoneOf(c){const x=c.x,y=c.y;if(inSauna2(c))return'osauna';if(c.x>SAUNA.x0-5&&x<SAUNA.x1&&y>SAUNA.y0&&y<SAUNA.y1)return'sauna';
   if(x>1025||y>745||x>1000&&y<305)return'outside';if(x<385&&y<155)return'massage';if(x<390)return y<305?'changeM':'changeW';if(x>565&&x<730&&y>255&&y<455)return'staffroom';
   if(y>455)return'plunge';if(x>390&&x<565&&y>255)return'hall';return'lobby'}
@@ -516,7 +517,7 @@ function pickSeat(s){if(s.by||(s.claim&&s.claim!==P)||P.climb)return;if(!P.towel
   if(Math.hypot(P.x-tg.x,P.y-tg.y)<12){sitAt(s);return}P.auto={c:tg,act:null,path:findPath(P,tg),t:0,fn:()=>{if(!s.by)sitAt(s);else{s.claim=null;P.pendSeat=null}}};P.path=P.auto.path}
 const faceTo=(x,y)=>Math.atan2(x-P.x,y-P.y);
 function tubKF(t){const cx=t.x+45,cy=t.y+45;if(t.round)return[[t.ax,t.ay,0],[cx-36,cy,.42],[cx-27,cy,.98],[cx-12,cy,.5],[cx,cy,-.55]];if(t.step){const st=t.step,rx=t.side>0?t.ix+t.iw+4:t.ix-4;return[[t.ax,t.ay,0],[t.ax,st.y+10,.3],[t.ax,st.y+34,.6],[rx,t.y+40,.95],[rx-t.side*14,t.y+42,.4],[cx,cy,-.55]]}return[[t.ax,t.ay,0],[t.ax,t.y-17,.3],[t.ax,t.y-4,.9],[t.ax,t.y+18,.35],[cx,cy,-.55]]}
-function startTub(k,t){standUp();P.use=null;P.act=null;if(k!=='out'&&P.sweaty)setTimeout(plungeNoRinse,k==='cannon'?900:1300);P.anim={k,t:0,d:k==='cannon'?.9:1.6,tub:t};if(k!=='out'){P.pTime=0;P.visit.tubPaid=0}}
+function startTub(k,t){if(k!=='out')setTimeout(()=>sndOne('splash',k==='cannon'?1.5:.9),k==='cannon'?700:900);standUp();P.use=null;P.act=null;if(k!=='out'&&P.sweaty)setTimeout(plungeNoRinse,k==='cannon'?900:1300);P.anim={k,t:0,d:k==='cannon'?.9:1.6,tub:t};if(k!=='out'){P.pTime=0;P.visit.tubPaid=0}}
 function plungeNoRinse(){if(!state.on)return;P.sweaty=0;toast('Straight from the sauna into the plunge without a rinse is frowned upon. Quick shower first next time.','bad');
   const w=seenBy();if(w){say(w,'Quick rinse before the plunge next time, please!');P.sus=Math.min(100,P.sus+5)}
   const g=guests.find(g=>!g.fight&&dist(g,P)<240&&los(g,P));if(g){setExpr(g,'a',3);bubble(g,['Ew, rinse off first!','Um... shower first?','Seriously? Sweaty, straight in?'][Math.floor(Math.random()*3)],{d:2.6});remember(g,'the player jumped into the plunge sweaty without rinsing');g.like=(g.like||0)-6}}
@@ -659,9 +660,9 @@ function askRefill(s,r){s.path=null;s.task={r,phase:'fetch',t:0};r.claimed=s;s.p
 function actEffect(k,A={}){const rk=(A.r||0)+1;
   if(k==='bonk'){const tg=A.tg;if(tg&&dist(tg,P)<62&&!tg.hide){smallHit(tg,Math.atan2(tg.x-P.x,tg.y-P.y),P.hold?P.hold.k:'ladle','bonk')}else fx(P,'whiff','miss');return}
   STEAMAT=A.out?[stoveOut]:null;
-  if(k==='pour'){SAU.pourCd=2;SAU.t=Math.min(105,SAU.t+5);steam(SAU.aroma>0);
+  if(k==='pour'){sndOne('hiss');SAU.pourCd=2;SAU.t=Math.min(105,SAU.t+5);steam(SAU.aroma>0);
     if(SAU.aroma>0){SAU.aroma--;P.aromaRound=1;toast(`Löyly! Eucalyptus steam fills the sauna. ${Math.round(saunaT(P))}°C`,'good')}else toast(A.out?`Löyly! A hard, dry sting of heat off the wood-fired stones. ${Math.round(saunaT(P))}°C`:`Hiss! Steam rolls off the stones. Sauna ${Math.round(SAU.t)}°C`)}
-  if(k==='dump'){SAU.pourCd=3;SAU.t=Math.min(110,SAU.t+15);steam(SAU.aroma>0);steam(SAU.aroma>0,true);{const st=A.st||{x:STOVES[1][0],y1:STOVES[1][1]};spray(st.x*S,1.3,st.y1*S,'#dff2fc',26,1.6,1.4)}SAU.aroma=0;if(guests.some(g=>g.seat&&g.seat.zone==='sauna')){SAU.anger=Math.min(100,SAU.anger+60);toast(`WHOOSH! A wall of steam. ${Math.round(SAU.t)}°C. The other guests are furious!`,'bad')}else toast(`WHOOSH! ${Math.round(SAU.t)}°C. Brutal.`,'bad')}
+  if(k==='dump'){sndOne('whoosh');sndOne('hiss',1.4);SAU.pourCd=3;SAU.t=Math.min(110,SAU.t+15);steam(SAU.aroma>0);steam(SAU.aroma>0,true);{const st=A.st||{x:STOVES[1][0],y1:STOVES[1][1]};spray(st.x*S,1.3,st.y1*S,'#dff2fc',26,1.6,1.4)}SAU.aroma=0;if(guests.some(g=>g.seat&&g.seat.zone==='sauna')){SAU.anger=Math.min(100,SAU.anger+60);toast(`WHOOSH! A wall of steam. ${Math.round(SAU.t)}°C. The other guests are furious!`,'bad')}else toast(`WHOOSH! ${Math.round(SAU.t)}°C. Brutal.`,'bad')}
   if(k==='oil'){P.hold=null;SAU.aroma=4;toast('Eucalyptus oil added to the bucket. The next pours will smell amazing.','good')}
   if(k==='hang'){P.robe=0;P.robeHung=rk;toast('Robe on the hook.'+(P.towel?' Keep your towel to sit on in the sauna.':''),'good')}
   if(k==='hangArm'){P.robeArm=0;P.robeHung=rk;toast('Robe on the hook.','good')}
@@ -670,7 +671,7 @@ function actEffect(k,A={}){const rk=(A.r||0)+1;
   if(k==='takeDry'){P.towel=1;P.towelHung=0;P.act=null;P.act={k:'dry',t:0,d:5,r:A.r};return}
   if(k==='rinse'){P.wet=1;P.sweaty=0;P.clean=1;P.heatT=Math.max(0,(P.heatT||0)-4);toast(P.phase==='heated'?'Rinsed off. Now the plunge!':'Fresh and clean. Sauna time!','good')}
   if(k==='massage'){P.health=Math.min(100,P.health+12);svcUse('Massage',14,false,1.2)}
-  if(k==='chop'){OUTB.b=Math.min(14,OUTB.b+7);toast(`You split a few logs and feed them to the stove. The wood sauna is roaring: ${Math.round(saunaT({x:1150,y:100}))}°C`,'good')}
+  if(k==='chop'){sndOne('chop');OUTB.b=Math.min(14,OUTB.b+7);toast(`You split a few logs and feed them to the stove. The wood sauna is roaring: ${Math.round(saunaT({x:1150,y:100}))}°C`,'good')}
   if(k==='yoga'){P.pts+=4;fx(P,'+$4','miss');P.health=Math.min(100,P.health+8);toast('Stretched out. You feel loose and calm.','good')}
   if(k==='dry'){P.wet=0;P.health=Math.min(100,P.health+1);toast('All dry. Ahh.','good')}
   if(k==='unhang'){P.robe=1;P.robeHung=0;toast('Robe back on. Cosy.','good')}
@@ -755,7 +756,7 @@ function throwAim(){if(!AIM.on||!canThrow())return;const pt=aimProbe(),tg=AIM.ho
 function throwAt(pt){const k=P.hold.k;P.hold=null;P.face=Math.atan2(pt.x-P.x,pt.y-P.y);P.act={k:'throw',t:0,d:k==='keg'?.5:.45,small:k!=='keg'};const m=itemMesh(k);scene.add(m);const d=Math.hypot(pt.x-P.x,pt.y-P.y);FLY.push({m,k,x0:P.x,y0:P.y,tg:null,x1:pt.x,y1:pt.y,t:-.15,d:Math.max(.25,Math.min(.7,d/420))})}
 function swing(){if(!P.hold||!['ladle','axe'].includes(P.hold.k)||P.act||P.sit||P.tub)return;let tg=null,bd=78;const fw=P.m?P.m.g.rotation.y:P.face;for(const c of[...guests,...staff]){if(!c.m||!c.m.g.visible||c.hide)continue;const d=dist(c,P),a=Math.abs(angDiff(fw,Math.atan2(c.x-P.x,c.y-P.y)));const dd=d+(a>1.1?25:0);if(dd<bd){bd=dd;tg=c}}if(tg)bonk(tg);else{P.act={k:'bonk',t:0,d:.55,tg:null}}}
 function throwItem(tg){const k=P.hold.k;if(k==='keg'){throwKeg(tg);return}P.hold=null;P.face=Math.atan2(tg.x-P.x,tg.y-P.y);P.act={k:'throw',t:0,d:.45,small:1};const m=itemMesh(k);scene.add(m);FLY.push({m,k,x0:P.x,y0:P.y,tg,x1:tg.x,y1:tg.y,t:-.15,d:.32})}
-function smallHit(tg,ang,k,how){const isS=staff.includes(tg);if(k==='axe'){knock(tg,ang,230,true);fx(tg,'THWACK!','pow');shake=.25;remember(tg,'the player hit you with the axe handle');witness('hit '+tg.n+' with an axe',tg);tg.like=(tg.like||0)-12;tg.mad=Math.min(100,(tg.mad||0)+60);P.sus=Math.min(100,P.sus+(isS?100:50));if(P.sus>=100)alarm();setTimeout(()=>say(tg,isS?'That\'s it. You\'re OUT.':rpick(['AH! Did you just hit me with an AXE?!','Are you out of your MIND?!'])),450);return}knock(tg,ang,how==='bonk'?150:k==='kombucha'?110:140,false);fx(tg,k==='kombucha'?'SPLASH!':'BONK!','pow');shake=.12;tg.mad=Math.min(100,(tg.mad||0)+30);
+function smallHit(tg,ang,k,how){sndOne(k==='kombucha'&&how!=='bonk'?'splash':'thud',.7);const isS=staff.includes(tg);if(k==='axe'){knock(tg,ang,230,true);fx(tg,'THWACK!','pow');shake=.25;remember(tg,'the player hit you with the axe handle');witness('hit '+tg.n+' with an axe',tg);tg.like=(tg.like||0)-12;tg.mad=Math.min(100,(tg.mad||0)+60);P.sus=Math.min(100,P.sus+(isS?100:50));if(P.sus>=100)alarm();setTimeout(()=>say(tg,isS?'That\'s it. You\'re OUT.':rpick(['AH! Did you just hit me with an AXE?!','Are you out of your MIND?!'])),450);return}knock(tg,ang,how==='bonk'?150:k==='kombucha'?110:140,false);fx(tg,k==='kombucha'?'SPLASH!':'BONK!','pow');shake=.12;tg.mad=Math.min(100,(tg.mad||0)+30);
   if(k==='kombucha')spray(tg.x*S,1.5,tg.y*S,'#e0b45a',14,1.2,.9);
   const what=how==='bonk'?'bonk you with the sauna ladle':`throw a ${HOLDN[k]} at you`;remember(tg,'the player '+(how==='bonk'?'bonked you with the sauna ladle':'threw a '+HOLDN[k]+' at you'));witness((how==='bonk'?'bonk ':'throw a '+HOLDN[k]+' at ')+tg.n+(how==='bonk'?' with the ladle':''),tg);tg.like=(tg.like||0)-6;
   P.sus=Math.min(100,P.sus+(isS?(how==='bonk'?70:55):(how==='bonk'?30:22)));if(P.sus>=100)alarm();
@@ -814,7 +815,7 @@ function body(dt){
   if(ph==='idle'){if(inS){P.phase='sauna';P.sTime=0;P.sDose=0}else if(tub&&!P.warn.pl){P.warn.pl=1;toast('The plunge works best right after a 10–15 min sauna round.')}}
   else if(ph==='sauna'){if(!inS){
       if(dm<5){P.phase='idle';toast(`Only ${fmt(P.sTime)} in the sauna. Aim for 10–15 min of heat.`)}
-      else{const gr=dm<10?'short':dm<=15?'ideal':dm<=20?'long':'over';P.grades.s=gr;P.phase='heated';P.leaveT=0;P.sessions=(P.sessions||0)+1;
+      else{const gr=dm<10?'short':dm<=15?'ideal':dm<=20?'long':'over';P.grades.s=gr;P.phase='heated';P.leaveT=0;P.sessions=(P.sessions||0)+1;sndOne('chime');
         toast({ideal:`${fmt(P.sTime)} in the heat: ideal! Cold plunge within 5 minutes.`,short:`${fmt(P.sTime)}: a bit short (10–15 min is ideal). Plunge next.`,long:`${fmt(P.sTime)}: a long round. Plunge next.`,over:`${fmt(P.sTime)}: way too long. Cool off carefully.`}[gr],gr==='ideal'?'good':'')}}}
   else if(ph==='heated'){P.leaveT+=g;if(inS)P.phase='sauna';else if(tub){P.phase='plunge';P.pTime=0}else if(P.leaveT>300){P.health+=P.grades.s==='ideal'?4:2;P.grades={};P.phase='idle';toast('You cooled off without plunging. Small benefit.')}}
   else if(ph==='plunge'){if(!P.tub){const gr=pm<.5?'dip':pm<1?'short':pm<=3?'ideal':pm<=5?'long':'over';P.grades.p=gr;P.phase='rest';P.rTime=0;
@@ -1042,8 +1043,8 @@ function routineStep(g,dt){
       if(g.sub==='go'){const fr=acts.filter(q=>q.k==='massage'&&!q.by);if(!fr.length){g.phase='rest';return}const q=fr[Math.floor(Math.random()*fr.length)];q.by=g;g.msA=q;goTo(g,q.x,q.y);g.sub='walk';g.walkT=0;return}
       if(g.sub==='walk'){g.walkT+=dt;if(!g.path)goTo(g,a.x,a.y);if(follow(g,48,dt)&&dist(g,a)<16||g.walkT>40){g.path=null;g.x=a.tbl[0];g.y=a.tbl[1];g.face=Math.PI;g.massage={on:1,t:0,d:999,wait:1,a};callTherapist(a,g);g.sub='on'}return}
       if(g.sub==='on'){const M=g.massage;if(!M){g.phase='rest';g.sub='go';return}M.t+=dt;if(M.wait&&M.t>22){M.wait=0;M.d=M.t+.5}if(M.t>=M.d){g.massage=null;a.by=null;g.msA=null;g.x=a.x;g.y=a.y;g.phase='rest';g.sub='go'}}break}
-    case'komb':{if(g.sub==='go'){goTo(g,640+BDX+Math.random()*30,520+BDY);g.sub='walk';return}
-      if(g.sub==='walk'){if(follow(g,45,dt)){g.path=null;g.sub='pour';g.sitT=1.5;g.face=Math.atan2(0,-1)}return}
+    case'komb':{if(g.sub==='go'){const cart=acts.find(a=>a.cart);if(cart&&g.x>1025){g.kc=cart;goTo(g,cart.x+(Math.random()-.5)*14,cart.y)}else{g.kc=null;goTo(g,640+BDX+Math.random()*30,520+BDY)}g.sub='walk';g.walkT=0;return}
+      if(g.sub==='walk'){g.walkT=(g.walkT||0)+dt;if(follow(g,45,dt)||g.walkT>25){g.path=null;g.sub='pour';g.sitT=1.5;g.face=g.kc?Math.atan2(g.kc.tx-g.x,g.kc.ty-g.y):Math.atan2(0,-1)}return}
       if(g.sub==='pour'){g.sitT-=dt;if(g.sitT<=0){if(RES.komb.stock>0){RES.komb.stock--;refreshRes();checkRestock();g.cup=1}g.phase='rest';g.sub='go'}}break}
     case'rest':{const peak=crowdTarget()>=5;seatPhase(g,dt,s=>s.zone!=='sauna'&&!s.bench&&(peak?s.y>760:true),()=>gameMin(randBetween(8,13)),'done');
       if(g.phase==='done'){g.cup=0;g.rounds--;if(g.rounds<=0||clockH()>21.4)startLeaving(g);else{g.phase=g.robe?'hangR':'sauna';g.sub='go'}}break}
@@ -1254,6 +1255,7 @@ async function testBrain(){if(!BRAIN.engine)return;aiStat.textContent='Thinking�
     aiStat.textContent=`Marco (Smart AI, ${((performance.now()-t0)/1000).toFixed(1)} s): "${String(v.say||'').slice(0,80)}"`}catch(e){aiStat.textContent='Test failed: '+String(e&&e.message||e).slice(0,80)}}
 function openPause(){if(!state||!state.on||state.drag)return;if(chatC)closeChat();aiUI();setUI();aiEl.classList.add('on');state.paused=true}
 for(const id of['pausebtn','brainInd'])document.getElementById(id).addEventListener('click',openPause);
+setTimeout(()=>{document.getElementById('sndbtn').addEventListener('click',()=>sndSet(!SND.on));document.getElementById('sndbtn').textContent='Sound: '+(SND.on?'On':'Off')},0);
 document.getElementById('camcycle').addEventListener('click',()=>{document.getElementById('view').click();document.getElementById('camcycle').textContent=document.getElementById('view').textContent});
 document.getElementById('quitbtn').addEventListener('click',()=>{aiEl.classList.remove('on');state.paused=false;finish('left')});
 document.getElementById('aibtn').addEventListener('click',()=>{aiUI();aiEl.classList.toggle('on');if(aiEl.classList.contains('on')&&state&&state.on)state.paused=true;else if(state&&state.on&&!chatC)state.paused=false});
@@ -1616,7 +1618,8 @@ let stoveOut,cabinRoof;const AXE={gone:0,m:null};const SMOKE=[],FLAMES=[];const 
     for(const x of[CAB.x0*S-.01,CAB.x1*S+.01]){const sp=new T.Shape();sp.moveTo(20*S-ym,0);sp.lineTo(200*S-ym,0);sp.lineTo(0,ridge-WH);sp.closePath();const t=new T.Mesh(new T.ShapeGeometry(sp),bd);t.material.side=T.DoubleSide;t.rotation.y=Math.PI/2;t.position.set(x,WH,ym);cabinRoof.add(t)}
     for(const x of[1030,1270])boxM(cabinRoof,x*S,1.2,226*S,.1,2.4,.1,bd)}
   // outdoor rain showers on posts by the lobby glass, with a slatted floor grate
-  for(const y of[264,296]){cylM(g,1290*S,1.12,y*S,.035,2.24,steel);const arm=cylM(g,1283*S,2.2,y*S,.018,.3,steel);arm.rotation.z=Math.PI/2;cylM(g,1276*S,2.16,y*S,.11,.025,steel);boxM(g,1274*S,.03,y*S,.62,.04,.6,pbr('slats','#8a6440','#4e3620',1,1,.8))}
+  // outdoor showers on the spa's cedar wall, facing the onsen: wall pipe, arm, rain head, a valve, and a slatted grate underfoot
+  for(const y of[370,440]){cylM(g,1031.5*S,1.12,y*S,.022,2.24,steel);const arm=cylM(g,1037.5*S,2.2,y*S,.016,.24,steel);arm.rotation.z=Math.PI/2;cylM(g,1044*S,2.16,y*S,.12,.025,steel);cylM(g,1033*S,1.15,y*S,.04,.03,steel).rotation.z=Math.PI/2;boxM(g,1047*S,.03,y*S,.64,.04,.62,pbr('slats','#8a6440','#4e3620',1,1,.8))}
   // towel cabinet beside the kombucha cart
   boxM(g,1280*S,.5,226*S,.46,1.0,.58,cedar(1,1));boxM(g,1280*S,1.01,226*S,.5,.03,.62,cedar(1,1));
   // oil shelf inside
@@ -1787,7 +1790,7 @@ const ONSTEAM=[];{const g=new T.Group();scene.add(g);const st=std('#8f8b84',.92)
   for(let i=0;i<30;i++){const m=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,color:lin('#f4f8fb'),opacity:.4}));m.userData={x:(x+rim+10+Math.random()*(w-2*rim-20))*S,z:(y+rim+10+Math.random()*(h-2*rim-20))*S,p:Math.random()};m.renderOrder=4;g.add(m);ONSTEAM.push(m)}}
 function onsenTick(dt){const tq=performance.now()/1000;for(const r of ONSPOUT.r){const k=(tq*.9+r.userData.ph)%1;r.scale.setScalar(1+k*5);r.material.opacity=.55*(1-k)}if(ONSPOUT.w)ONSPOUT.w.material.opacity=.68+.08*Math.sin(tq*17);const cool=1;for(const m of ONSTEAM){const u=m.userData;u.p=(u.p+dt*.13)%1;const k=u.p;m.position.set(u.x+Math.sin(k*5+u.z*3)*.14+k*.25,ONS.water+.04+k*1.7,u.z+Math.cos(k*4+u.x)*.08);const sc=.5+k*1.6;m.scale.set(sc,sc*.8,1);m.material.opacity=.9*cool*Math.sin(Math.PI*Math.min(1,k*1.15))*(1-k*.3)}}
 // spare kegs stacked by the plunge-room wall
-for(const [x,y,h] of[[673,441,.21],[685,441,.21],[679,441,.63]]){const k=kegMesh();k.position.set(x*S,h,y*S);scene.add(k);KEGS.m.push(k)}refreshKegs();
+for(const [x,y,h] of[[703,443,.21],[715,443,.21],[709,443,.63]]){const k=kegMesh();k.position.set(x*S,h,y*S);scene.add(k);KEGS.m.push(k)}refreshKegs();
 // wooden change-room doors with a sign; they swing open when someone comes close
 const DOORS=[];for(const R0 of ROOMS){const x=390,dy0=R0.door.y;let a=dy0,b=dy0;while(a>dy0-80&&!hitWall(x,a-2,1))a-=2;while(b<dy0+80&&!hitWall(x,b+2,1))b+=2;if(b-a<30)continue;const L=(b-a)*S,g=new T.Group();g.position.set(395*S,0,a*S);scene.add(g);
   const pnl=new T.Mesh(BOX,pbr('slats','#b5895a','#6e4a2a',1,2,.6));pnl.scale.set(.045,2.08,L-.02);pnl.position.set(0,1.05,L/2);pnl.castShadow=true;g.add(pnl);
@@ -2160,6 +2163,47 @@ function occluded(x,y,h){const o=cam.position,ex=x*S,ez=y*S,dx=ex-o.x,dy=h-o.y,d
   for(const w of walls){if(['glass','saunaglass','desk'].includes(w[4]))continue;if(w.mesh&&w.mesh.material.opacity<.6)continue;const wh=w[4]==='log'?WH:(w.h||WH);
     let t0=.02,t1=.97;for(const [p,d,a,b] of[[o.x,dx,w[0]*S,(w[0]+w[2])*S],[o.y,dy,0,wh],[o.z,dz,w[1]*S,(w[1]+w[3])*S]]){if(Math.abs(d)<1e-9){if(p<a||p>b){t0=2;break}continue}let ta=(a-p)/d,tb=(b-p)/d;if(ta>tb)[ta,tb]=[tb,ta];t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1)break}
     if(t0<=t1)return true}return false}
+// ---- sound: everything is synthesised with Web Audio so nothing needs downloading. A slow warm pad that drifts between gentle chords,
+// water near the onsen spout and running showers, crackle by the wood stove, a low hum in the saunas, soft wind and the odd wind chime outside,
+// and quiet one-shots for pours, plunges, towels and finished sessions. Off by default until you tap, and can be muted from the pause menu. ----
+const SND={on:(()=>{try{return localStorage.getItem('tributary.sound')!=='off'}catch(e){return true}})(),ctx:null,m:null,L:{},t:0,chT:0,ci:0,nextChime:6};
+function sndInit(){if(SND.ctx||!SND.on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let c;try{c=new AC()}catch(e){return}SND.ctx=c;
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(c.destination);const m=c.createGain();m.gain.value=0;m.connect(comp);SND.m=m;m.gain.linearRampToValueAtTime(.55,c.currentTime+3);
+  // a soft reverb made from decaying noise
+  const len=c.sampleRate*3.2,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const rv=c.createConvolver();rv.buffer=ir;const rvg=c.createGain();rvg.gain.value=.35;rv.connect(rvg);rvg.connect(m);SND.rv=rv;
+  const nb=c.createBuffer(1,c.sampleRate*4,c.sampleRate),nd=nb.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;nd[i]=(b0+b1+b2+w*.1848)*.16}SND.nb=nb;
+  const noiseLayer=(type,f,q,g0)=>{const src=c.createBufferSource();src.buffer=nb;src.loop=true;src.playbackRate.value=.8+Math.random()*.4;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(m);g.connect(rv);src.start();return{g,fl,g0}};
+  SND.L.water=noiseLayer('bandpass',1500,.8,.22);SND.L.shower=noiseLayer('bandpass',2600,.6,.16);SND.L.wind=noiseLayer('lowpass',420,.5,.12);SND.L.hum=noiseLayer('lowpass',170,.9,.16);SND.L.fire=noiseLayer('lowpass',260,.7,.14);
+  // the pad: four soft voices, each a pair of detuned sines through a gentle low-pass
+  const pf=c.createBiquadFilter();pf.type='lowpass';pf.frequency.value=900;pf.Q.value=.3;const pg=c.createGain();pg.gain.value=.05;pf.connect(pg);pg.connect(m);pg.connect(rv);SND.pg=pg;SND.voices=[];
+  for(let i=0;i<4;i++){const g=c.createGain();g.gain.value=.25;g.connect(pf);const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sine';o2.type='triangle';o2.detune.value=6;const g2=c.createGain();g2.gain.value=.35;o1.connect(g);o2.connect(g2);g2.connect(g);o1.start();o2.start();
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.04+i*.017;lg.gain.value=.1;lfo.connect(lg);lg.connect(g.gain);lfo.start();SND.voices.push({o1,o2})}
+  sndChord(0,true)}
+const CHORDS=[[146.83,220,329.63,369.99],[123.47,185,293.66,369.99],[98,196,293.66,369.99],[110,220,277.18,329.63]];
+function sndChord(i,now){const c=SND.ctx;if(!c)return;const ch=CHORDS[i%CHORDS.length],t=c.currentTime;SND.voices.forEach((v,k)=>{for(const o of[v.o1,v.o2]){o.frequency.cancelScheduledValues(t);if(now)o.frequency.setValueAtTime(ch[k],t);else{o.frequency.setValueAtTime(o.frequency.value,t);o.frequency.exponentialRampToValueAtTime(ch[k],t+6)}}})}
+function sndOne(kind,vol=1){const c=SND.ctx;if(!c||!SND.on)return;const t=c.currentTime,g=c.createGain();g.connect(SND.m);g.connect(SND.rv);
+  const noise=(type,f,q,a,d,v)=>{const s=c.createBufferSource();s.buffer=SND.nb;s.playbackRate.value=1.3;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*vol,t+a);e.gain.exponentialRampToValueAtTime(.0005,t+a+d);s.connect(fl);fl.connect(e);e.connect(g);s.start(t);s.stop(t+a+d+.1);return fl};
+  const bell=(f,d,v,dt=0)=>{const o=c.createOscillator(),e=c.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(v*vol,t+dt+.01);e.gain.exponentialRampToValueAtTime(.0005,t+dt+d);o.connect(e);e.connect(g);o.start(t+dt);o.stop(t+dt+d+.1)};
+  if(kind==='hiss'){const f=noise('highpass',2800,.5,.05,1.6,.32);f.frequency.exponentialRampToValueAtTime(1200,t+1.6)}
+  else if(kind==='whoosh'){noise('bandpass',900,.4,.2,3.2,.4)}
+  else if(kind==='splash'){noise('lowpass',1400,.7,.01,.9,.45);noise('bandpass',3000,.8,.02,.5,.18);bell(80,.4,.25)}
+  else if(kind==='chime'){bell(659.25,2.8,.12);bell(987.77,3.2,.09,.18);bell(1318.5,3.4,.05,.36)}
+  else if(kind==='windchime'){const sc=[587.33,659.25,739.99,880,987.77,1174.66];for(let i=0;i<3;i++)bell(sc[Math.floor(Math.random()*sc.length)],2.6,.035,i*(.25+Math.random()*.4))}
+  else if(kind==='thud'){bell(90,.35,.35);noise('lowpass',600,.7,.005,.25,.25)}
+  else if(kind==='soft'){bell(523.25,.6,.05)}
+  else if(kind==='chop'){bell(140,.2,.3);noise('bandpass',1800,1.2,.003,.12,.3)}
+  else if(kind==='crack'){noise('highpass',3500,.8,.002,.05,.25*Math.random())}}
+function sndTick(dt){const c=SND.ctx;if(!c||!P||!state)return;if(c.state==='suspended')return;const t=c.currentTime,set=(L,v)=>{L.g.gain.setTargetAtTime(v*L.g0,t,.6)};
+  const prox=(x,y,r)=>Math.max(0,1-Math.hypot(P.x-x,P.y-y)/r);const outside=P.x>1025||P.y>745,night=Math.max(0,Math.min(1,(clockH()-16.4)/.8));
+  set(SND.L.water,Math.max(prox(ONS.x+ONS.w-30,ONS.y+20,260),.5*prox(ONS.x+ONS.w/2,ONS.y+ONS.h/2,300),.35*prox(230,640,420)));
+  const shw=acts.filter(a=>a.k==='rinse'&&(a.by||P.act&&P.act.k==='rinse'&&P.act.a===a));set(SND.L.shower,shw.reduce((v,a)=>Math.max(v,prox(a.hx,a.hy,260)),0));
+  set(SND.L.wind,outside?.6+.4*Math.sin(t*.07):.08);set(SND.L.hum,inSauna(P)?1:Math.max(prox(880,500,220),prox(1150,110,180))*.5);
+  const fire=prox(1068,169,240);set(SND.L.fire,fire);if(fire>.05&&Math.random()<dt*7*fire)sndOne('crack',fire);
+  SND.pg.gain.setTargetAtTime(inSauna(P)?.03:.05,t,1.5);
+  SND.chT+=dt;if(SND.chT>24){SND.chT=0;SND.ci++;sndChord(SND.ci)}
+  SND.nextChime-=dt;if(SND.nextChime<=0){SND.nextChime=10+Math.random()*16;if(outside||P.x>395&&P.y<255)sndOne('windchime',outside?1:.5)}}
+function sndSet(on){SND.on=on;try{localStorage.setItem('tributary.sound',on?'on':'off')}catch(e){}if(on){if(!SND.ctx)sndInit();else{SND.ctx.resume();SND.m.gain.setTargetAtTime(.55,SND.ctx.currentTime,.3)}}else if(SND.ctx){SND.m.gain.setTargetAtTime(0,SND.ctx.currentTime,.2)}const b=document.getElementById('sndbtn');if(b)b.textContent='Sound: '+(on?'On':'Off')}
+addEventListener('pointerdown',()=>{if(SND.on){if(!SND.ctx)sndInit();else if(SND.ctx.state==='suspended')SND.ctx.resume()}},{passive:true});
 function dryPose(T,f,tm){const w=Math.sin(tm*10),w2=Math.sin(tm*10+Math.PI);
   if(f<.25)Object.assign(T,{sL:-2.55+.16*w,sR:-2.55+.16*w2,eL:-1.75,eR:-1.75,armZ:.34,headX:.3+.05*w,tilt:.05});
   else if(f<.45)Object.assign(T,{sL:-1.05+.2*w,sR:-1.05+.2*w2,eL:-1.9,eR:-1.9,armZ:-.14,headX:.14,tilt:.06});
@@ -2801,12 +2845,12 @@ async function admSave(){const tok=admTok();
 
 // ================= spa map editor (admin) =================
 const MPATH='public/tributary-playtest-k7m2/map.json',MATS=[['plaster','Plaster wall'],['cedar','Cedar wall'],['tile','Tile wall'],['glass','Glass wall'],['saunaglass','Sauna glass'],['fence','Low fence'],['log','Log wall'],['desk','Desk counter']];
-const MATC={plaster:'#e2dbd0',cedar:'#b07a4a',tile:'#c9d4d8',glass:'rgba(110,190,230,.75)',saunaglass:'rgba(120,200,190,.8)',fence:'#8a6440',desk:'#a0703f',gym:'#a7aeb2'};
+const MATC={log:'#7a6450',plaster:'#e2dbd0',cedar:'#b07a4a',tile:'#c9d4d8',glass:'rgba(110,190,230,.75)',saunaglass:'rgba(120,200,190,.8)',fence:'#8a6440',desk:'#a0703f',gym:'#a7aeb2'};
 let ME=null;
 function mapLive(){return{walls:JSON.parse(JSON.stringify(walls)),tubs:tubs.filter(t=>!t.round).map(t=>[t.x,t.y]),seats:seats.filter(edSeat).map(q=>({x:q.x,y:q.y,t:q.t,rot:+q.rot.toFixed(4)})),plants:JSON.parse(JSON.stringify(plants)),labels:JSON.parse(JSON.stringify(labels)),
   spots:Object.fromEntries(acts.filter(a=>a.k!=='tub').map(a=>[a.id,[a.x,a.y,a.tx,a.ty]])),bar:BAR.slice()}}
 function openMapEd(){let d=null;try{d=JSON.parse(localStorage.getItem('tributary.mapDraft')||'null')}catch(e){}
-  const live=mapLive();ME={d:d&&d.walls?{...live,...d}:live,src:d&&d.walls?'your draft on this device':MAPD?'the website':'the built-in layout',sel:null,undo:[],view:null,fixed:furn.slice(0,furn.length-tubs.length-seats.filter(q=>q.r).length).filter(f=>f!==BARR),
+  const live=mapLive();ME={d:d&&d.walls?{...live,...d}:live,src:d&&d.walls?'your draft on this device':MAPD?'the website':'the built-in layout',sel:null,undo:[],view:null,fixed:furn.filter(f=>f!==BARR&&!tubs.some(t=>!t.round&&t.rect===f)&&!seats.some(q=>q.r===f&&edSeat(q))),
     names:Object.fromEntries(acts.filter(a=>a.k!=='tub').map(a=>[a.id,a.n]))};
   let el=document.getElementById('mapEd');if(!el){el=document.createElement('div');el.id='mapEd';document.body.appendChild(el)}el.classList.add('on');
   el.innerHTML=`<div class="mtop"><b>Spa map</b><span class="small" id="meSrc"></span><span class="sp"></span>
@@ -2837,6 +2881,8 @@ function meDraw(){const c=document.getElementById('meC');if(!c||!ME||!ME.view)re
   g.fillStyle='rgba(120,120,130,.35)';for(const f of ME.fixed)g.fillRect(f[0],f[1],f[2],f[3]);
   g.fillStyle='rgba(150,110,80,.45)';for(const q of seats)if(!edSeat(q)&&q.zone==='sauna')g.fillRect(q.x-22,q.y-14,44,28);
   for(const [i,w] of D.walls.entries()){g.fillStyle=MATC[w[4]]||MATC.plaster;g.fillRect(w[0],w[1],w[2],w[3]);g.strokeStyle='rgba(40,30,30,.55)';g.lineWidth=1/V.k;g.strokeRect(w[0],w[1],w[2],w[3])}
+  {g.fillStyle='rgba(79,179,209,.55)';g.fillRect(ONS.x+ONS.rim,ONS.y+ONS.rim,ONS.w-2*ONS.rim,ONS.h-2*ONS.rim);for(const t of tubs)if(t.round){g.fillStyle='#b07a4a';g.beginPath();g.arc(t.cx,t.cy,32,0,7);g.fill();g.fillStyle='#4fb3d1';g.beginPath();g.arc(t.cx,t.cy,26,0,7);g.fill()}
+   g.fillStyle='rgba(15,42,64,.7)';g.textAlign='center';g.textBaseline='middle';g.font='bold 11px Nunito,sans-serif';for(const [x,y,t] of[[1080,219,'FIREWOOD'],[1037,618,'RACK']])g.fillText(t,x,y)}
   for(const t of D.tubs){g.fillStyle='#b07a4a';g.fillRect(t[0]-8,t[1]-8,106,106);g.fillStyle='#4fb3d1';g.fillRect(t[0],t[1],90,90)}
   for(const q of D.seats){const r=seatRect(q);g.fillStyle=q.t==='chair'?'#9b7148':'#a57a4e';g.fillRect(...r);g.fillStyle='#f1ece2';g.fillRect(r[0]+3,r[1]+3,r[2]-6,r[3]-6);
     g.strokeStyle='#5e4128';g.lineWidth=3/V.k;g.beginPath();const hx=q.x-Math.sin(q.rot)*(q.t==='chair'?14:30),hy=q.y-Math.cos(q.rot)*(q.t==='chair'?14:30);g.moveTo(hx-Math.cos(q.rot)*10,hy+Math.sin(q.rot)*10);g.lineTo(hx+Math.cos(q.rot)*10,hy-Math.sin(q.rot)*10);g.stroke()}
@@ -3129,7 +3175,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
   cam.position.copy(cp);if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.4)}cam.lookAt(ct);
   if(P&&P.m&&PERF.frame%3===0){const hits=new Set(),tg=[[P.x,P.y]];if(SIDE.k>.2&&SIDE.o)tg.push([SIDE.o.x,SIDE.o.y],[(P.x+SIDE.o.x)/2,(P.y+SIDE.o.y)/2]);for(const [qx,qy] of tg){tmp.set(qx*S,1.2,qy*S);ray.set(cam.position,tmp2.copy(tmp).sub(cam.position).normalize());ray.far=cam.position.distanceTo(tmp);for(const h of ray.intersectObjects(wallMeshes,false))hits.add(h.object)}
     for(const w of wallMeshes){const o=hits.has(w)?.18:1;w.material.opacity+=(o-w.material.opacity)*Math.min(1,dt*24);w.material.depthWrite=w.material.opacity>.9}}
-  labelTick();aimUiTick();rackSlotsTick();if(P&&P.m)for(const c of[P,...guests])if(c.m)handTowelTick(c,c.m,!!c._dry&&c.m.g.visible,c===P?'#8CC8EE':BTOWC[[...(c.n||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BTOWC.length]);
+  labelTick();aimUiTick();sndTick(dt);rackSlotsTick();if(P&&P.m)for(const c of[P,...guests])if(c.m)handTowelTick(c,c.m,!!c._dry&&c.m.g.visible,c===P?'#8CC8EE':BTOWC[[...(c.n||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BTOWC.length]);
   R.render(scene,cam);
   const v=P?tmp.set(P.x*S,2.3,P.y*S).project(cam):null,sx=v?(v.x+1)/2*vw:0,sy=v?(1-v.y)/2*vh:0;
   if(P&&state.on&&P.use){pr.style.display='block';pr.style.left=sx+'px';pr.style.top=sy+'px';pr.innerHTML='<span class="pb"><i style="width:'+Math.round(P.use.t/P.use.a.d*100)+'%"></i></span>'}else pr.style.display='none';
