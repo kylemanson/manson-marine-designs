@@ -283,8 +283,10 @@ const walls=[
 MAP0.walls=JSON.parse(JSON.stringify(walls));if(MAPD&&Array.isArray(MAPD.walls)){walls.length=0;walls.push(...MAPD.walls.filter(w=>Array.isArray(w)&&w.length>=4))}
 {const y0=610,y1=670;for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(['saunaglass','glass'].includes(w[4])||w[3]<w[2])continue;if(w[0]<745&&w[0]+w[2]>722&&w[1]<y1&&w[1]+w[3]>y0){const parts=[];if(w[1]<y0-4)parts.push([w[0],w[1],w[2],y0-w[1],w[4]]);if(w[1]+w[3]>y1+4)parts.push([w[0],y1,w[2],w[1]+w[3]-y1,w[4]]);walls.splice(i,1,...parts)}}}
 // the old staff room is split: a small staff room to the west and a massage parlour to the east (door from the lobby), with windows on its north wall
-if(!walls.some(w=>w[0]>150&&w[0]<235&&w[1]<30&&w[3]>50&&w[2]<=16))walls.push([190,6,8,104,'plaster']);
-for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[1]<=2&&w[3]<=12&&w[2]>w[3]&&w[4]!=='glass'&&w[0]<215&&w[0]+w[2]>375&&!walls.some(q=>q[4]==='glass'&&q[1]<=2&&q[0]>=210&&q[0]<380)){walls.splice(i,1,[w[0],w[1],215-w[0],w[3],w[4]],[215,w[1],70,w[3],'glass'],[285,w[1],20,w[3],w[4]],[305,w[1],70,w[3],'glass'],[375,w[1],w[0]+w[2]-375,w[3],w[4]])}}
+// the windowed room in the north-west corner is all massage parlour, with four windows in its north wall
+{const WIN=[[35,105],[125,195],[215,285],[305,375]];for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[1]<=2&&w[3]<=12&&w[2]>w[3]&&w[4]!=='glass'&&w[0]<35&&w[0]+w[2]>375&&!walls.some(q=>q[4]==='glass'&&q[1]<=2&&q[0]<380)){const parts=[];let x=w[0];for(const [a,b] of WIN){parts.push([x,w[1],a-x,w[3],w[4]],[a,w[1],b-a,w[3],'glass']);x=b}parts.push([x,w[1],w[0]+w[2]-x,w[3],w[4]]);walls.splice(i,1,...parts)}}}
+// the lockers wall moves toward the change rooms (x 560); behind it, between the lockers and the sauna, is the staff room (door from the lobby side)
+if(!walls.some(w=>w[0]>540&&w[0]<580&&w[2]<=14&&w[3]>120))walls.push([560,255,10,200,'plaster'],[570,255,105,10,'plaster']);
 // onsen: a raised stone hot pool on the balcony behind the sauna
 const ONS={x:1075,y:315,w:110,h:190,rim:14,top:.5,water:.44};
 MAP0.tubs=[[100,600],[220,600],[340,600],[460,600]];MAP0.bar=[615,465];
@@ -310,10 +312,10 @@ MAP0.seats=seats.filter(edSeat).map(s=>({x:s.x,y:s.y,t:s.t,rot:s.rot}));if(MAPD&
 [[1104,380,SE],[1104,450,SE],[1157,360,SW],[1157,420,SW],[1157,475,SW]].forEach(([x,y,rot])=>seats.push({x,y,t:'soak',rot,h:.1,zone:'onsen',sx:1052,sy:y}));
 seats.forEach(s=>{s.surf=s.h+(s.zone==='sauna'?.044:s.bench?.004:s.t==='lounge'?.036:.031);if(s.bench){s.r=null;return}s.r=s.t==='lounge'?(s.deck?[s.x-35,s.y-16,70,32]:[s.x-16,s.y-35,32,70]):s.t==='chair'?[s.x-17,s.y-17,34,34]:null});
 // furniture solids
-const BARR=[BAR[0],BAR[1],110,30],MTABLES=[[228,22],[318,22]];
+const BARR=[BAR[0],BAR[1],110,30],MTABLES=[[48,22],[138,22],[228,22],[318,22]];
 const furn=[
 BARR,[690,505,28,60],[700,672,28,32],
-[495,58,30,46],[700,332,24,124],[396,350,20,34],[396,290,8,52],[700,270,22,60],
+[495,58,30,46],[536,332,24,124],[396,350,20,34],[396,290,8,52],[538,262,22,60],[600,262,60,26],[690,270,30,70],
 [790,305,110,120],[900,305,120,345],
 [753,453,34,34],[753,543,34,34],[800,445,4,140],
 [230,862,150,40],[945,862,44,44],
@@ -325,11 +327,11 @@ const solids=[...walls.map(w=>w.slice(0,4)),...furn];
 const plants=[[39,715],[201,715],[331,715],[471,715],[1055,345],[1060,60],[1130,95]];
 const labels=[[190,80,'STAFF ONLY'],[290,215,"MEN'S"],[290,365,"WOMEN'S"],[625,150,'FRONT DESK'],[880,60,'ENTRANCE'],[560,360,'HALLWAY'],[850,520,'SAUNA'],[1110,520,'BALCONY'],[300,560,'COLD PLUNGES'],[670,445,'KOMBUCHA'],[300,935,'FIRE PIT'],[760,975,'PATIO']];
 MAP0.plants=JSON.parse(JSON.stringify(plants));MAP0.labels=JSON.parse(JSON.stringify(labels));if(MAPD&&Array.isArray(MAPD.plants)){plants.length=0;plants.push(...MAPD.plants)}if(MAPD&&Array.isArray(MAPD.labels)){labels.length=0;labels.push(...MAPD.labels)}
-{const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]>150&&l[0]<230&&l[1]<150);if(so){so[0]=95}if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([290,135,'MASSAGE']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
-const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[672,300],shelf:[711,300]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
+{const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]<390&&l[1]<150);if(so){so[2]='MASSAGE';so[0]=190}else if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([190,80,'MASSAGE']);if(!labels.some(l=>l[2]==='STAFF ONLY'&&l[0]>560))labels.push([645,355,'STAFF ONLY']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
+const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[512,292],shelf:[549,292]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
 const LINEN={x:300,y:70};
 const acts=[
- {k:'towel',n:'Towels',x:672,y:300,tx:711,ty:300,res:'towA',p:3,d:.8},{k:'towel',n:'Towels',x:680,y:688,tx:714,ty:688,res:'towB',p:3,d:.8},
+ {k:'towel',n:'Towels',x:512,y:292,tx:549,ty:292,res:'towA',p:3,d:.8},{k:'towel',n:'Towels',x:680,y:688,tx:714,ty:688,res:'towB',p:3,d:.8},
  {k:'svc',n:'Robe',x:428,y:316,tx:400,ty:316,p:6,d:1},{k:'svc',n:'Slippers',x:432,y:367,tx:406,ty:367,p:4,d:.8},
  {k:'komb',n:'Kombucha',x:660+BDX,y:515+BDY,tx:665+BDX,ty:478+BDY,res:'komb',p:5,d:1.4},
  {k:'oil',n:'Essential oil',x:672,y:548,tx:704,ty:535,p:2,d:.8},
@@ -405,7 +407,7 @@ function newGame(entry){
   staff=[
     {n:'Mika',x:625,y:55,r:12,patrol:[[625,55]],i:0,role:'desk',stun:0,chase:0,speed:60},
     {n:'Ren',x:460,y:200,r:12,patrol:[[460,190],[460,400],[460,505],[650,525],[640,585],[250,560],[250,505]],i:0,stun:0,chase:0,speed:65},
-    {n:'Sora',x:630,y:720,r:12,patrol:[[630,710],[630,820],[800,920],[480,850],[640,600],[860,240]],i:0,stun:0,chase:0,speed:62}
+    {n:'Sora',x:630,y:720,r:12,patrol:[[630,710],[630,800],[820,800],[470,800],[640,600],[860,240]],i:0,stun:0,chase:0,speed:62}
   ];
   seats.forEach(s=>{s.by=null;s.claim=null});tubs.forEach(t=>t.by=null);
   guests=[];
@@ -441,7 +443,8 @@ const annoyed=s=>(s.sawT>0&&P.sus>20)||P.sus>75;
 function standUp(instant){if(instant===true&&P.climb){P.climb=null}const s=P.sit;if(!s)return;P.x=s.sx;P.y=s.sy;s.by=null;P.sit=null;if(s.zone==='onsen'){P.wet=1}if((s.zone==='sauna'||s.zone==='onsen')&&instant!==true)startClimb(P,climbPath(s).reverse(),null)}
 // ---- sauna benches: you climb the tiers to your seat and climb back down when you get up (player and guests) ----
 const SROWY=[405,365,325],SROWX=[920,960,1000];
-function climbPath(s,from){const pts=[{x:from?from.x:s.sx,y:from?from.y:s.sy,h:0}];if(s.zone==='onsen'){const ix=ONS.x+ONS.rim+15;pts.push({x:ONS.x+ONS.rim/2,y:s.y,h:ONS.top+.01},{x:ix,y:s.y,h:.06});if(Math.abs(s.x-ix)>3)pts.push({x:s.x,y:s.y,h:.06});return pts}for(let t=1;t<=s.tier;t++)pts.push(s.rot===SS?{x:s.x,y:SROWY[t-1],h:TIERH[t]+.044}:{x:SROWX[t-1],y:s.y,h:TIERH[t]+.044});return pts}
+function climbPath(s,from){const pts=[{x:from?from.x:s.sx,y:from?from.y:s.sy,h:0}];if(s.zone==='onsen'){const ix=ONS.x+ONS.rim+15;pts.push({x:ONS.x+ONS.rim/2,y:s.y,h:ONS.top+.01},{x:ix,y:s.y,h:.06});if(Math.abs(s.x-ix)>3)pts.push({x:s.x,y:s.y,h:.06});return pts}for(let t=1;t<s.tier;t++)pts.push(s.rot===SS?{x:s.x,y:SROWY[t-1],h:TIERH[t]+.044}:{x:SROWX[t-1],y:s.y,h:TIERH[t]+.044});return pts}
+// climbing stops on the bench just below your seat (your feet rest there), then you sit back onto your tier
 function startClimb(c,pts,done){const a=pts[0],b=pts[1]||a;c.climb={pts,i:0,f:0,done,vx:a.x,vy:a.y,vh:a.h,dh:b.h-a.h,yaw:Math.atan2(b.x-a.x,b.y-a.y)}}
 function climbTick(c,dt){const C=c.climb;if(!C)return;if(C.pts.length<2){c.climb=null;C.done&&C.done();return}const a=C.pts[C.i],b=C.pts[C.i+1],dh=b.h-a.h,dur=.42+Math.abs(dh)*.8+Math.hypot(b.x-a.x,b.y-a.y)*.004;C.f+=dt/dur;
   if(C.f>=1){C.i++;C.f=0;if(C.i>=C.pts.length-1){const L=C.pts[C.pts.length-1];C.vx=L.x;C.vy=L.y;C.vh=L.h;c.climb=null;C.done&&C.done();return}climbTick(c,0);return}
@@ -525,7 +528,7 @@ function welcome(first){state.ask=null;PERF.ops=null;say(P,first?"No, it's my fi
   setTimeout(()=>{if(!state.on)return;if(m){say(m,first?'Welcome! Let me grab your things.':'Welcome back! Here you go.');m.face=Math.atan2(500-m.x,80-m.y);setTimeout(()=>{if(m)m.carry='kit'},700)}state.kitT=1.8;state.tourNext=first},900)}
 function giveKit(){const m=deskStaff();if(m)m.carry=null;P.towel=1;P.robeArm=1;P.slip=1;P.pts+=13;fx(P,'+$13','miss');toast(`${m?m.n:'Staff'} hands you a towel, a robe and slippers. You carry them over your arm. +$13`,'good');if(m)m.face=Math.atan2(P.x-m.x,P.y-m.y);
   if(state.tourNext&&m){m.tour={i:0,steps:TOUR};say(m,'Follow me, I\'ll show you around!')}else if(m)say(m,'Change rooms are down the hall on the left. Enjoy!')}
-const TOUR=[{x:690,y:300,s:'Fresh towels are here. Grab more whenever you need.'},{x:440,y:330,s:'Robes hang here, slippers just below.'},{x:440,y:255,s:'Men\'s change room is here, the women\'s just past it.'},{x:600,y:510,s:'Kombucha\'s on tap, and the cold plunges are through here.'},{x:628,y:620,s:'Hang your robe on these hooks before you plunge.'},{x:690,y:640,s:'And this is the sauna. 10 to 15 minutes, then a plunge, then rest. Enjoy!'}];
+const TOUR=[{x:515,y:292,s:'Fresh towels are here. Grab more whenever you need.'},{x:440,y:330,s:'Robes hang here, slippers just below.'},{x:440,y:255,s:'Men\'s change room is here, the women\'s just past it.'},{x:600,y:510,s:'Kombucha\'s on tap, and the cold plunges are through here.'},{x:628,y:620,s:'Hang your robe on these hooks before you plunge.'},{x:690,y:640,s:'And this is the sauna. 10 to 15 minutes, then a plunge, then rest. Enjoy!'}];
 function tourTick(s,dt){const T0=s.tour,st=T0.steps[T0.i];if(!st){s.tour=null;s.path=findPath(s,{x:s.patrol[0][0],y:s.patrol[0][1]});return}
   if(dist(P,s)>320){T0.away=(T0.away||0)+dt;if(T0.away>6){say(s,'I\'ll let you explore. Have fun!');s.tour=null;s.path=findPath(s,{x:s.patrol[0][0],y:s.patrol[0][1]});return}}else T0.away=0;
   if(!T0.at){if(!s.path)s.path=findPath(s,st);if(follow(s,58,dt)||dist(s,st)<14){s.path=null;T0.at=1;T0.w=0;say(s,st.s)}return}
@@ -723,7 +726,7 @@ function dragOut(s){if(!state.on||state.drag)return;s=s&&staff.includes(s)?s:(st
   endFight();conf.classList.remove('on');state.paused=false;hideIncoming();if(chatC)closeChat();standUp(true);if(P.tub){P.tub=null}P.hide=null;P.anim=null;P.cs=null;P.atk=null;P.kv=null;P.use=null;P.act=null;
   Object.assign(s,{cs:null,atk:null,stun:0,fight:0,chase:0,task:null});if(Math.hypot(s.x-P.x,s.y-P.y)>40){s.x=P.x+20;s.y=P.y}s.path=findPath(s,{x:880,y:28});state.drag={s,t:0};
   toast(`${s.n} grabs you and drags you to the front door!`,'bad')}
-const AID={x:95,y:80};
+const AID={x:640,y:360};
 function startFaint(){if(state.faint||!state.on)return;standUp(true);if(chatC)closeChat();hideIncoming();if(state.fightS)endFight();state.pm=null;if(P.tub){P.x=P.tub.ax;P.y=P.tub.ay;P.tub=null}if(P.hide)leaveWC();
   P.anim=null;P.use=null;P.act=null;P.auto=null;P.atk=null;P.jump=null;P.health=1;P.cs={k:'down',t:0,d:1e9};P.kv=null;P.faints=(P.faints||0)+1;state.faint={t:0,hp:'down'};
   bubble(P,'Whoa... everything is spinning...',{d:2.4});shake=.2;toast('You fainted! Too much heat, not enough water or rest.','bad')}
@@ -1165,8 +1168,11 @@ function update(dt){
         if((!keg||tk.placed&&tk.t>1.8)&&tk.acc>(keg?.3:.45)&&tk.r.stock<tk.r.max){tk.acc=0;tk.r.stock++;refreshRes()}
         if(tk.r.stock>=tk.r.max&&tk.t>(keg?3:1)){if(keg)kegNew.visible=false;toast(`${s.n} ${keg?'swapped in a fresh kombucha keg':'restocked the towels'}.`);s.carry=null;tk.r.claimed=null;s.task=null;s.path=null}}
     }else{
-      if(!s.path){const p=s.patrol[s.i];s.path=findPath(s,{x:p[0],y:p[1]})}
-      if(follow(s,s.speed,dt)){s.i=(s.i+1)%s.patrol.length;s.path=null}
+      // patrol stops are chores: squeegee the wet floors (plunge hall, deck), tidy elsewhere. Taken stops are skipped and a blocked route counts as arrived, so nobody gets stuck.
+      if(s.job){s.job.t+=dt;s.face=s.job.face;if(s.job.t>=s.job.d){s.job=null;s.i=(s.i+1)%s.patrol.length;s.path=null}}
+      else{if(!s.path){let p=s.patrol[s.i];if(s.patrol.length>1&&[P,...guests].some(c=>c.m&&dist(c,{x:p[0],y:p[1]})<34)){s.i=(s.i+1)%s.patrol.length;p=s.patrol[s.i]}s.path=findPath(s,{x:p[0],y:p[1]});s.pT=0;s.pX=s.x;s.pY=s.y}
+        s.pT=(s.pT||0)+dt;if(s.pT>2.5){if(Math.hypot(s.x-s.pX,s.y-s.pY)<6)s.path=[];s.pT=0;s.pX=s.x;s.pY=s.y}
+        if(follow(s,s.speed,dt)){const p=s.patrol[s.i],wet=p[1]>465;if(s.role==='desk'||s.patrol.length<2){s.i=(s.i+1)%s.patrol.length;s.path=null}else s.job={k:wet?'squeegee':'tidy',t:0,d:wet?randBetween(6,10):randBetween(2.5,4),face:Math.random()*Math.PI*2}}}
     }
   }
   for(const g of [...guests]){
@@ -1298,7 +1304,10 @@ const FL=[
 [395,255,330,200,'planks','#dcc6a2','#a5875e',1.6,.6],[1030,305,164,450,'planks','#9c7650','#5e4128',2,.75],[740,305,280,390,'tile','#7f7c77','#615e5a',1.2,.5],
 [0,755,1194,239,'planks','#9c7650','#5e4128',2,.75]];
 FL.forEach(([x,y,w,h,k,a,b,ts,ro],i)=>{const m=new T.Mesh(new T.PlaneGeometry(w*S,h*S),pbr(k,a,b,w*S/ts,h*S/ts,ro));m.rotation.x=-Math.PI/2;m.position.set((x+w/2)*S,.002*i,(y+h/2)*S);m.receiveShadow=true;scene.add(m)});
-const gnd=new T.Mesh(new T.PlaneGeometry(320,140),pbr('grass','#6fa55a','#6fa55a',100,44,.95));gnd.rotation.x=-Math.PI/2;gnd.position.set(12,-.02,-49.5);gnd.receiveShadow=true;scene.add(gnd);
+const gnd=new T.Mesh(new T.PlaneGeometry(320,140),pbr('grass','#4f6b3d','#5b7446',100,44,.97));gnd.rotation.x=-Math.PI/2;gnd.position.set(12,-.02,-49.5);gnd.receiveShadow=true;scene.add(gnd);
+// the north lawn: a few conifers and a low hedge along the building
+{const trM=std('#5a4330',.9),lv=[std('#2f4a32',.95),std('#38553a',.95),std('#2a4230',.95)],shM=std('#3f5d3c',.95);for(const [x,z,h] of[[1.5,-4,5],[4.5,-6.5,6.5],[8,-4.5,5.5],[11.5,-7,7],[14.5,-4.2,4.8],[21.5,-4.5,5.6],[24.5,-7,6.8],[28,-4.8,5.2],[31,-6.5,6.2],[-3,-5,6]]){const t=new T.Mesh(CYL,trM);t.scale.set(.14,h*.3,.14);t.position.set(x,h*.15,z);t.castShadow=true;scene.add(t);for(let k=0;k<3;k++){const c=new T.Mesh(CONE,lv[(k+Math.round(x))%3]);const r=h*(.32-k*.07);c.scale.set(r,h*.42,r);c.position.set(x,h*(.38+k*.2),z);c.castShadow=true;scene.add(c)}}
+  for(let i=0;i<14;i++){const x=.8+i*1.2;if(x>16.6&&x<18.6)continue;const b=new T.Mesh(SPH,shM);b.scale.set(.45,.35,.4);b.position.set(x,.25,-.7);b.castShadow=true;scene.add(b)}}
 // ---- walls ----
 const WH=2.4;
 const wallMeshes=[];
@@ -1378,12 +1387,12 @@ for(const R0 of ROOMS){const y=R0.y0;for(const x of[8,62,116,170])box(x,y+94,4,4
 // ---- lockers, robes, slippers, towel shelves, oils ----
 const lockM=pbr('slats','#c49c6c','#7a5a3a',1,1,.6);
 // lockers and a mirror on the hallway's east wall, facing the change-room doors
-for(let i=0;i<4;i++){box(700,332+i*31,24,30,1.9,lockM);box(697,344+i*31,3,4,.12,steel,1.0)}
-{const mir=new T.Mesh(new T.PlaneGeometry(58*S,.85),new T.MeshStandardMaterial({color:lin('#dfeef5'),metalness:.9,roughness:.06,envMapIntensity:1.6}));mir.rotation.y=-Math.PI/2;mir.position.set(723.5*S,1.55,300*S);scene.add(mir);box(722,269,2,62,.06,cedar(1,1),1.1)}
+for(let i=0;i<4;i++){box(536,332+i*31,24,30,1.9,lockM);box(533,344+i*31,3,4,.12,steel,1.0)}
+{const mir=new T.Mesh(new T.PlaneGeometry(58*S,.85),new T.MeshStandardMaterial({color:lin('#dfeef5'),metalness:.9,roughness:.06,envMapIntensity:1.6}));mir.rotation.y=-Math.PI/2;mir.position.set(559.4*S,1.6,292*S);scene.add(mir);box(558,261,2,62,.06,cedar(1,1),1.1)}
 // robes and slippers on the wall between the change-room doors
 box(396,292,3,50,.04,steel,1.75);for(let i=0;i<3;i++)box(397,296+i*15,9,12,1.0,std('#fbfbf8',.9),.72);
 box(396,350,20,34,.5,lockM);for(let i=0;i<3;i++){box(399,354+i*10,6,8,.04,std('#f2f2ee',.9),.5);box(407,354+i*10,6,8,.04,std('#f2f2ee',.9),.5)}
-box(700,270,22,60,1.0,lockM);box(700,672,28,32,1.0,lockM);
+box(538,262,22,60,1.0,lockM);box(700,672,28,32,1.0,lockM);
 const towelM=new T.MeshStandardMaterial({color:lin('#ffffff'),roughness:1});
 const towelStacks={};for(const id of['towA','towB']){const r=RES[id];towelStacks[id]=[];for(let i=0;i<r.max;i++){const m=new T.Mesh(BOX,towelM);m.scale.set(.38,.055,.26);m.position.set(r.shelf[0]*S,1.03+i*.058,r.shelf[1]*S);m.rotation.y=Math.PI/2+(i%2?.05:-.05);m.castShadow=true;scene.add(m);towelStacks[id].push(m)}}
 // essential oils: shelf where the bar used to be, by the sauna
@@ -1428,11 +1437,12 @@ const viewMats=[],mists=[];let WATERM=null;
 const LT={sx:10,sy:22,sz:6};
 const SKY=[[16,'#a9d4ec',1.05,'#ffe1b8','#fff3e0',.45,0],[16.3,'#f2b07e',.75,'#ff9c5c','#ffd6b4',.42,.12],[16.8,'#56628f',.18,'#8d9bd8','#8089b8',.34,.32],[17.3,'#0e182b',.12,'#8fa6d8','#3d4b72',.3,.5],[23,'#0b1424',.12,'#8fa6d8','#38466b',.3,.5]];
 const cA=new T.Color(),cB=new T.Color();
+const MOODL=[],MOODB=[];
 function lightTick(){const h=Math.max(16,Math.min(22.9,state?clockH():18));let i=0;while(i<SKY.length-2&&h>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0])));
   const mix=(x,y)=>cA.copy(lin(x)).lerp(cB.copy(lin(y)),k);scene.background.copy(mix(a[1],b[1]));scene.fog.color.copy(scene.background).lerp(cB.set(0x808a96),.15);
   sun.intensity=a[2]+(b[2]-a[2])*k;sun.color.copy(mix(a[3],b[3]));hemi.color.copy(mix(a[4],b[4]));hemi.intensity=a[5]+(b[5]-a[5])*k;amb.intensity=a[6]+(b[6]-a[6])*k;
   const day=Math.max(0,Math.min(1,(17-h)/1));LT.sx=18;LT.sz=10+6*day;LT.sy=4+18*day;
-  const night=Math.max(0,Math.min(1,(h-16.35)/.6));for(const m of viewMats){m.userData.c0??=m.color.clone();m.color.copy(m.userData.c0).multiplyScalar(1-.8*night);m.emissiveIntensity=night*1.3}for(const m of mists){m.material.color.copy(lin('#ffffff')).lerp(cB.set(0x4c5a70),night);m.material.opacity=.6-.2*night;m.position.x+=.004;if(m.position.x>280)m.position.x=-280}if(WATERM){WATERM.envMapIntensity=.45-.38*night;WATERM.color.copy(lin('#1b4a60')).multiplyScalar(1-.6*night)}
+  const night=Math.max(0,Math.min(1,(h-16.35)/.6));for(const L of MOODL)L.intensity=L.userData.i0*(.3+.7*night);for(const m of MOODB)m.color.copy(m.userData.c0).multiplyScalar(.55+.45*night);for(const m of viewMats){m.userData.c0??=m.color.clone();m.color.copy(m.userData.c0).multiplyScalar(1-.8*night);m.emissiveIntensity=night*1.3}for(const m of mists){m.material.color.copy(lin('#ffffff')).lerp(cB.set(0x4c5a70),night);m.material.opacity=.6-.2*night;m.position.x+=.004;if(m.position.x>280)m.position.x=-280}if(WATERM){WATERM.envMapIntensity=.45-.38*night;WATERM.color.copy(lin('#1b4a60')).multiplyScalar(1-.6*night)}
   if(window.__seabus){const t=(performance.now()/1000%160)/160,f=t<.5?t*2:2-t*2,e=f*f*(3-2*f);window.__seabus.position.set(-48+e*20,-.4+.08*Math.sin(performance.now()/700),44+e*160);window.__seabus.rotation.y=.11}}
 lightTick();
 // ---- welcome rack to the left of the front desk: towels, robes, slippers ----
@@ -1475,15 +1485,19 @@ const ONSTEAM=[];{const g=new T.Group();scene.add(g);const st=std('#8f8b84',.92)
   const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);const tx=new T.CanvasTexture(c);
   for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.4}));m.userData={x:(x+rim+10+Math.random()*(w-2*rim-20))*S,z:(y+rim+10+Math.random()*(h-2*rim-20))*S,p:Math.random()};m.renderOrder=4;g.add(m);ONSTEAM.push(m)}}
 function onsenTick(dt){for(const m of ONSTEAM){const u=m.userData;u.p=(u.p+dt*.18)%1;const k=u.p;m.position.set(u.x+Math.sin(k*6+u.z)*.08,ONS.water+.05+k*1.1,u.z);const sc=.35+k*.9;m.scale.set(sc,sc,1);m.material.opacity=.38*Math.sin(Math.PI*k)}}
-// ---- massage parlour: two padded tables with face cradles, towels, oils, a warm lamp and a plant ----
+// ---- staff room (behind the lockers): counter with a kettle, staff lockers, a first-aid cabinet ----
+{const g=new T.Group();scene.add(g);box(600,262,60,26,.88,lockM);box(599,261,62,28,.04,std('#e6e1d8',.4),.88);cylM(g,612*S,.99,272*S,.06,.16,steel);boxM(g,640*S,.97,272*S,.18,.14,.12,std('#3d6f8f',.4));
+  box(690,270,30,70,1.9,std('#7f8c95',.5));for(let i=0;i<3;i++)box(688,282+i*22,2,3,.1,steel,1.05);
+  box(714,372,6,40,.55,std('#f4f4f2',.6),1.15);box(713,388,1,8,.03,std('#3f9a5a',.5),1.4);box(713,390,1,4,.15,std('#3f9a5a',.5),1.34)}
+// ---- massage parlour: padded tables with face cradles, towels, oils, a warm lamp and a plant ----
 {const g=new T.Group();scene.add(g);const pad=std('#d9c7ae',.55),wood=std('#8a6240',.6),tw=std('#f4f1ea',.9);
   for(const [tx,ty] of MTABLES){const cx=(tx+17)*S;for(const [lx,ly] of[[tx+4,ty+8],[tx+30,ty+8],[tx+4,ty+88],[tx+30,ty+88]])cylM(g,lx*S,.36,ly*S,.025,.72,wood);
     boxM(g,cx,.76,(ty+50)*S,.66,.1,1.78,pad);const fc=new T.Mesh(new T.TorusGeometry(.12,.045,8,20),pad);fc.rotation.x=-Math.PI/2;fc.scale.y=1.25;fc.position.set(cx,.79,(ty+2)*S);g.add(fc);
     boxM(g,cx,.83,(ty+90)*S,.5,.05,.28,tw);cylM(g,cx,.85,(ty+70)*S,.06,.5,tw).rotation.z=Math.PI/2;boxM(g,(tx+45)*S,.25,(ty+60)*S,.34,.5,.34,wood)}
-  boxM(g,206*S,1.1,60*S,.3,.03,1.3,wood);boxM(g,206*S,.6,60*S,.3,.03,1.3,wood);for(let i=0;i<4;i++){boxM(g,206*S,1.18,(36+i*16)*S,.26,.14,.24,tw);cylM(g,206*S,.68,(40+i*14)*S,.03,.14,std(['#c79a5b','#7aa36b','#b5738a','#d9c26a'][i],.3))}
+  boxM(g,14*S,1.1,90*S,.3,.03,1.3,wood);boxM(g,14*S,.6,90*S,.3,.03,1.3,wood);for(let i=0;i<4;i++){boxM(g,14*S,1.18,(66+i*16)*S,.26,.14,.24,tw);cylM(g,14*S,.68,(70+i*14)*S,.03,.14,std(['#c79a5b','#7aa36b','#b5738a','#d9c26a'][i],.3))}
   cylM(g,372*S,.8,18*S,.015,1.6,steel);const sh=new T.Mesh(new T.ConeGeometry(.2,.24,16,1,true),new T.MeshBasicMaterial({color:'#ffd9a0',side:T.DoubleSide}));sh.position.set(372*S,1.62,18*S);g.add(sh);const pl=new T.PointLight('#ffcf8a',.6,6,2);pl.position.set(372*S,1.5,18*S);g.add(pl);
   // window frames (the glass is set into the north wall)
-  for(const wx of[215,305]){boxM(g,(wx+35)*S,.85,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,2.15,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,1.5,6.5*S,.04,1.3,.06,wood)}}
+  for(const wx of[35,125,215,305]){boxM(g,(wx+35)*S,.85,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,2.15,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,1.5,6.5*S,.04,1.3,.06,wood)}}
 // sauna seat markers: when you walk in, every open seat lights up as a soft square you can tap (blue = lower, yellow = middle, red = top bench)
 const SEATMK=[];{const mkT=(r,g,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),rr=(a,w,h,k)=>{x.beginPath();x.moveTo(a+k,a);x.arcTo(a+w,a,a+w,a+h,k);x.arcTo(a+w,a+h,a,a+h,k);x.arcTo(a,a+h,a,a,k);x.arcTo(a,a,a+w,a,k);x.closePath()};
     x.fillStyle=`rgba(${r},${g},${b},.38)`;rr(8,112,112,22);x.fill();x.lineWidth=7;x.strokeStyle=`rgba(${r},${g},${b},.95)`;rr(8,112,112,22);x.stroke();const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
@@ -1500,11 +1514,25 @@ for(const s of seats){if(s.zone==='sauna'||s.zone==='onsen')continue;const g=new
 for(const [x,y] of plants){box(x-15,y-15,30,30,.55,cedar(1,1));box(x-13,y-13,26,26,.02,std('#3d2b1f',1),.55);
   for(let a=0;a<14;a++){const l=new T.Mesh(SPH,std(a%3?'#3f8a49':'#2c6a37',.6));const ang=a*2.4,tilt=.45+(a%4)*.22,len=.55+(a%3)*.18;l.scale.set(.05,len*.5,.15);
     l.position.set(x*S+Math.cos(ang)*.16,.78+len*.35,y*S+Math.sin(ang)*.16);l.rotation.set(Math.sin(ang)*tilt,ang,Math.cos(ang)*tilt);l.castShadow=true;scene.add(l)}}
+// ---- mood lighting: string lights over the deck, stone lanterns by the onsen, warm glows in the plunge hall; brighter after sunset ----
+{const bulbM=new T.MeshBasicMaterial({color:lin('#ffd08a'),toneMapped:false});bulbM.userData.c0=bulbM.color.clone();MOODB.push(bulbM);const wireM=new T.LineBasicMaterial({color:'#2a2622'}),bulb=new T.SphereGeometry(.045,8,6);
+  const strand=(x0,z0,y0,x1,z1,y1,n,sag)=>{const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new T.Vector3(x0+(x1-x0)*t,y0+(y1-y0)*t-sag*4*t*(1-t),z0+(z1-z0)*t))}scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),wireM));for(let i=1;i<n;i++){const t=i/n,b=new T.Mesh(bulb,bulbM);b.position.set(x0+(x1-x0)*t,y0+(y1-y0)*t-sag*4*t*(1-t)-.06,z0+(z1-z0)*t);scene.add(b)}};
+  const post=(x,z,h)=>{const g=new T.Group();scene.add(g);cylM(g,x,h/2,z,.04,h,blackSteel)};
+  for(const x of[60,300,560,800,1010]){post(x*S,985*S,2.7);strand(x*S,760*S,2.6,x*S,985*S,2.7,13,.35)}
+  strand(60*S,985*S,2.7,1010*S,985*S,2.7,46,.25);strand(1185*S,315*S,2.5,1185*S,740*S,2.5,20,.3);post(1185*S,740*S,2.5);
+  const pl=(x,y,h,i,c='#ffbf73',d=7)=>{const L=new T.PointLight(lin(c),i,d,1.8);L.position.set(x*S,h,y*S);L.userData.i0=i;if(!PERF.fast){scene.add(L);MOODL.push(L)}};
+  pl(560,870,2.3,.9);pl(880,890,2.3,.8);pl(1130,600,2.2,.6);pl(1125,410,1.5,.7,'#ffb36b',6);pl(300,560,2.4,.5,'#ffc98a',8);
+  // stone lanterns at the onsen
+  const stM=std('#8a867f',.9),litM=new T.MeshBasicMaterial({color:lin('#ffcf86'),toneMapped:false});litM.userData.c0=litM.color.clone();MOODB.push(litM);
+  for(const [x,y] of[[1052,312],[1052,512]]){const g=new T.Group();scene.add(g);cylM(g,x*S,.05,y*S,.2,.1,stM);cylM(g,x*S,.32,y*S,.07,.44,stM);boxM(g,x*S,.6,y*S,.3,.06,.3,stM);boxM(g,x*S,.72,y*S,.2,.18,.2,litM);const rf=new T.Mesh(CONE,stM);rf.scale.set(.26,.16,.26);rf.position.set(x*S,.89,y*S);rf.rotation.y=Math.PI/4;g.add(rf)}}
 // ---- fire table, patio heaters, dining table ----
 box(230,862,150,40,.42,pbr('concrete','#c9c4bb','#c9c4bb',2,1,.85));box(244,870,122,24,.02,std('#2b2b2b',.9),.42);
 box(250,870,110,3,.25,glass,.42,false);box(250,891,110,3,.25,glass,.42,false);
 const flameM=new T.MeshBasicMaterial({color:lin('#ff8a2a'),toneMapped:false}),flameM2=new T.MeshBasicMaterial({color:lin('#ffd36b'),toneMapped:false}),flames=[];
-for(let i=0;i<7;i++)for(const [m,sc] of [[flameM,1],[flameM2,.55]]){const f=new T.Mesh(CONE,m);f.scale.set(.1*sc,.35*sc,.1*sc);f.position.set((258+i*16)*S,.55,882*S);scene.add(f);flames.push(f)}
+// soft flickering flame sprites over a glowing ember bed (the solid cones read as red triangles)
+{const c=document.createElement('canvas');c.width=64;c.height=128;const q=c.getContext('2d'),gr=q.createRadialGradient(32,96,2,32,80,60);gr.addColorStop(0,'rgba(255,240,180,1)');gr.addColorStop(.25,'rgba(255,170,60,.85)');gr.addColorStop(.6,'rgba(255,90,20,.35)');gr.addColorStop(1,'rgba(255,60,0,0)');q.fillStyle=gr;q.beginPath();q.moveTo(32,4);q.bezierCurveTo(60,60,62,100,32,124);q.bezierCurveTo(2,100,4,60,32,4);q.fill();const ft=new T.CanvasTexture(c);
+  for(let i=0;i<9;i++){const f=new T.Sprite(new T.SpriteMaterial({map:ft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));f.position.set((254+i*13)*S,.6,882*S);f.scale.set(.2,.34,1);f.renderOrder=5;scene.add(f);flames.push(f)}
+  const em=new T.Mesh(BOX,new T.MeshBasicMaterial({color:lin('#ff7a2a'),toneMapped:false}));em.scale.set(110*S,.02,10*S);em.position.set(305*S,.435,882*S);scene.add(em)}
 const fl=new T.PointLight(lin('#ff9a4a'),1,6,1.5);fl.position.set(305*S,1,882*S);if(!PERF.fast)scene.add(fl);
 for(const [x,y] of [[601,831],[881,851]]){const g=new T.Group();scene.add(g);cylM(g,x*S,1.1,y*S,.035,2.2,blackSteel);const top=new T.Mesh(CONE,blackSteel);top.scale.set(.42,.2,.42);top.position.set(x*S,2.28,y*S);g.add(top);cylM(g,x*S,.04,y*S,.24,.08,blackSteel)}
 box(945,862,44,44,.72,pbr('planks','#a57a4e','#5e4128',1,1,.7));
@@ -1656,7 +1684,7 @@ function inkify(mat){mat.onBeforeCompile=sh=>{sh.vertexShader='attribute float a
 function shapeSampler(o){
   const SHP=o.shape||{},F=o.fem,P=o.P||TPROF[F?'f':'m'],NODES=o.nodes||[],PF=o.prof||{},B=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
   let HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8);const THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
-  let hipAdd=0;const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm+hipAdd*(y<.84?1:Math.exp(-(((y-.84)/.075)**2))),f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
+  let hipAdd=0;const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm+hipAdd*(y<.84?1:Math.exp(-(((y-.84)/.075)**2)))-(F?.009*(SHP.hipDip||0)*Math.exp(-(((y-.835)/.028)**2)):0),f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
       if(F){const A=.038*ch,bk=Math.max(.85,1+.42*(ch-1)),cy=1.215+((SHP.bustLift||1)-1)*.045-Math.max(0,ch-1)*.022,bw=.047*(SHP.bustWidth||1)*Math.max(.9,1+.22*(ch-1)),bs=.07*(SHP.bustSpread||1),qh=2*Math.max(.6,Math.min(1.6,SHP.bustProj||1)),pu=2*Math.max(.55,Math.min(1.6,SHP.bustTop||1)),lo=xx=>Math.exp(-Math.pow(Math.abs(xx/bw),qh)),rB=bs*.92,
           vy=y>=cy?Math.exp(-Math.pow((y-cy)/(.066*bk*(SHP.bustUpper||1)),pu)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),yb=cy-rB*.62*bk*(SHP.bustLower||1)*Math.sqrt(Math.max(0,1-(dx/rB)**2)),e=Math.max(0,Math.min(1,(y-yb+.002)/(.024*bk)));return Math.sqrt(1-(1-e)*(1-e))})();a=A*vy*(lo(x-bs)+lo(x+bs));
@@ -1667,9 +1695,9 @@ function shapeSampler(o){
       const gs=SHP.glutes||1,A=(F?.027:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));const gk=Math.max(.75,1+.6*(gs-1));// bigger glutes get taller as well as deeper, so they stay round instead of turning into a wedge
       if(y>=cy){const t=(y-cy)/((F?.1:.07)*Math.max(.8,1+.4*(gs-1)));return Math.exp(-Math.pow(t,2+.5*rr))}// below the centre line each glute's outline is a semicircle (radius = its distance from the middle, so the two meet at the cleft); the bulge rounds off like a dome at that edge
       // smooth version: the fold depth below the centre line follows a semicircle (soft-floored so it never pinches to zero), and the bulge eases from 0 at the fold to 1 at the centre line with matching slope there
-      const ax0=Math.abs(x),R=cx0*(SHP.gluteUnder||1),q=Math.min(1,Math.abs(ax0-cx0)/cx0),Dc=R*Math.sqrt(Math.max(0,1-q*q)),D=Math.sqrt(Dc*Dc+.018*.018)*gk,u=Math.max(0,Math.min(1,(y-(cy-D))/D)),e=.03,uu=(u+e)/(1+e),v0=Math.sqrt(1-(1-e/(1+e))**2);// round underside: a quarter ellipse from the fullest point down to the fold, with a tiny fillet at the fold
+      const ax0=Math.abs(x),R=cx0*(SHP.gluteUnder||1)*(F?1.22:1.08),dq=ax0-cx0,q=Math.min(1,dq<0?-dq/cx0:dq/(1.75*cx0)),Dc=R*Math.sqrt(Math.max(0,1-q*q)),D=Math.sqrt(Dc*Dc+.02*.02)*gk,u=Math.max(0,Math.min(1,(y-(cy-D))/D)),e=.03,uu=(u+e)/(1+e),v0=Math.sqrt(1-(1-e/(1+e))**2);// round underside: a quarter ellipse from the fullest point down to the fold, with a tiny fillet at the fold
       return u<=0?0:Math.max(0,(Math.sqrt(1-(1-uu)**2)-v0)/(1-v0))})();
-      const ax=Math.abs(x),cleft=A*(.55+.25*sstep(.84,.77,y))*Math.exp(-((x/(.026+.016*sstep(.85,.765,y)))**2))*sstep(.975,.9,y)*sstep(.745,.785,y)*(bridge?.15:1),dimp=0;
+      const ax=Math.abs(x),cleft=A*(SHP.gluteCleft??1)*(.55+.25*sstep(.84,.77,y))*Math.exp(-((x/(.026+.016*sstep(.85,.765,y)))**2))*sstep(.975,.9,y)*sstep(.745,.785,y)*(bridge?.15:1),dimp=0;
       const a=A*(lobe(x-cx0)+lobe(x+cx0))*vy-cleft-dimp*(F?1:.6)-(bridge?0:.0035*Math.exp(-((x/.012)**2))*sstep(.97,1.02,y)*sstep(1.43,1.37,y))+.009*(B(x,y,.075,1.3,.05,.06)+B(x,y,-.075,1.3,.05,.06));z-=a*-cz}
     if(y<.85&&z<0){const hw=(F?.052:.044)*sstep(.85,.765,y)+.006,ax=Math.abs(x);if(ax<hw){const q=1-(ax/hw)**2;z*=1-(bridge?.3:.88)*q*sstep(.85,.78,y)}}
     // the front of the lower torso (crotch) ends higher than the glutes, so from behind the glutes form the bottom of the body
@@ -1681,7 +1709,7 @@ function shapeSampler(o){
   const tube=(prof,fl,part,side)=>{const A=prof.slice().reverse().map(([y,r])=>[y,r,r,r]);return(y,th)=>{let r=profAt(A,y)[0];if(part==='thigh'){const dB=Math.abs(angW(th-Math.PI)),wb=Math.exp(-dB*dB/.7);r+=wb*(F?(-.0025*Math.exp(-(((y+.07)/.02)**2))+.0095*Math.exp(-(((y+.095)/.042)**2))):(-.003*Math.exp(-(((y+.072)/.018)**2))+.004*Math.exp(-(((y+.11)/.04)**2))))*(SHP.glutes||1)}
     if(part)r=Math.max(.003,r+nodeDisp(NODES,part,side,y,th,r));return[r*Math.sin(th),y,r*Math.cos(th)*fl]}};
   // women: the thighs meet the hips with no ridge, and there is always a gap between the legs (the hips widen for fuller legs)
-  if(F){const wh=torsoAt(.83,Math.PI/2)[0],hm=Math.max(.088,Math.min(.13,wh-thighR(-.03)*.97));let rm=0;for(let ly=-.06;ly>=-.4;ly-=.01)rm=Math.max(rm,thighR(ly));const hg=Math.min(.16,rm+.011);HX=Math.max(hm,hg);hipAdd=Math.max(0,HX+thighR(-.03)*.97-wh)}
+  if(F){const wh=torsoAt(.83,Math.PI/2)[0],hm=Math.max(.088,Math.min(.13,wh-thighR(-.03)*.97));let rm=0;for(let ly=-.06;ly>=-.4;ly-=.01)rm=Math.max(rm,thighR(ly));const hg=Math.min(.18,rm+.011*(SHP.thighGap??1));HX=Math.max(hm,hg);hipAdd=Math.max(0,HX+thighR(-.03)*.97-wh)}
   return{torsoAt,tube,SHP,F,P,NODES,PF,B,HX,thighR}}
 function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thigh,shin}:[swim,street]}
   const pos=[],nor=[],si=[],sw=[],uvs=[],idx=[];const hideArr=[],noInk=[];const N3=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3();
@@ -1843,13 +1871,17 @@ function faceTex(L,hair,ex='n'){const key=L.eye+hair+L.sex+ex+'c2'+(L.eyeS||1)+(
   else{g.moveTo(120,160);g.quadraticCurveTo(124,165,128,161);g.quadraticCurveTo(132,165,136,160);g.stroke()}
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return faceCache[key]=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false})}
 // ---------- character specs: everything the editors can change ----------
-const BODY0={height:1,neck:1,shoulders:1,chest:1,bust:1,ribs:1,waist:1,belly:1,back:1,hips:1,glutes:1,gluteLift:1,arms:1,upperArm:1,forearm:1,legs:1,thigh:1,calf:1,round:1,hipRound:1,bustWidth:1,bustSpread:1,bustLift:1,bustUpper:1,bustLower:1,bustAngle:1,cleavage:1,bustTop:1,bustProj:1,gluteRound:1,gluteUnder:1,gluteWidth:1,gluteSpread:1},HEAD0={size:1,jaw:1,cheeks:1,eyes:1,eyeGap:1};
+const BODY0={height:1,neck:1,shoulders:1,chest:1,bust:1,ribs:1,waist:1,belly:1,back:1,hips:1,glutes:1,gluteLift:1,arms:1,upperArm:1,forearm:1,legs:1,thigh:1,calf:1,round:1,hipRound:1,bustWidth:1,bustSpread:1,bustLift:1,bustUpper:1,bustLower:1,bustAngle:1,cleavage:1,bustTop:1,bustProj:1,thighGap:1,gluteCleft:1,hipDip:0,gluteRound:1,gluteUnder:1,gluteWidth:1,gluteSpread:1},HEAD0={size:1,jaw:1,cheeks:1,eyes:1,eyeGap:1};
 const STAFFN=['Mika','Ren','Sora'],CHARS={};let CHARS_SRC='built-in';
 // ---- swimsuit cuts: every swimsuit is a type (bikini / one-piece / shorts) plus these shape numbers ----
 const CUTP={
- top:{tri:['Triangle',{topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,bow:0}],cross:['Cross-back',{topHi:1.285,topLo:1.16,neck:'straight',strap:'cross',back:1.22,bow:0}],dstrap:['Double strap',{topHi:1.29,topLo:1.16,neck:'scoop',strap:'double',back:1.25,bow:0}],tiehalter:['Tie halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:1}],bandeau:['Bandeau',{topHi:1.27,topLo:1.172,neck:'straight',strap:'none',back:1.262,bow:0}],
-  halter:['Halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:0}],sweet:['Sweetheart',{topHi:1.285,topLo:1.165,neck:'sweet',strap:'thin',back:1.25,bow:0}],
-  sport:['Sporty crop',{topHi:1.335,topLo:1.115,neck:'scoop',strap:'wide',back:1.33,bow:0}],tankini:['Tankini',{topHi:1.31,topLo:.95,neck:'scoop',strap:'wide',back:1.3,bow:0}]},
+ top:{tri:['Triangle',{topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,bow:0,knot:0}],cross:['Cross-back',{topHi:1.285,topLo:1.16,neck:'straight',strap:'cross',back:1.22,bow:0,knot:0}],dstrap:['Double strap',{topHi:1.29,topLo:1.16,neck:'scoop',strap:'double',back:1.25,bow:0,knot:0}],tiehalter:['Tie halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:1,knot:0}],bandeau:['Bandeau',{topHi:1.27,topLo:1.172,neck:'straight',strap:'none',back:1.262,bow:0,knot:0}],
+  halter:['Halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:0,knot:0}],sweet:['Sweetheart',{topHi:1.285,topLo:1.165,neck:'sweet',strap:'thin',back:1.25,bow:0,knot:0}],
+  sport:['Sporty crop',{topHi:1.335,topLo:1.115,neck:'scoop',strap:'wide',back:1.33,bow:0,knot:0}],tankini:['Tankini',{topHi:1.31,topLo:.95,neck:'scoop',strap:'wide',back:1.3,bow:0,knot:0}],
+  oneshoulder:['One-shoulder',{topHi:1.29,topLo:1.16,neck:'straight',strap:'one',back:1.25,bow:0,knot:0}],knotted:['Knotted front',{topHi:1.285,topLo:1.15,neck:'sweet',strap:'thin',back:1.25,bow:0,knot:1}],
+  bralette:['Bralette',{topHi:1.3,topLo:1.125,neck:'v',strap:'thin',back:1.24,bow:0,knot:0,trim:1}],wrap:['Wrap',{topHi:1.3,topLo:1.135,neck:'v',strap:'cross',back:1.23,bow:0,knot:2}],
+  crop:['Crop',{topHi:1.33,topLo:1.09,neck:'scoop',strap:'wide',back:1.31,bow:0,knot:0}],scoop:['Scoop',{topHi:1.3,topLo:1.16,neck:'scoop',strap:'thin',back:1.25,bow:0,knot:0}],
+  haltercrop:['Halter crop',{topHi:1.31,topLo:1.1,neck:'v',strap:'halter',back:1.26,bow:1,knot:0}]},
  bot:{classic:['Classic',{rise:.94,leg:.04,len:0,loose:0,sides:'band'}],tie:['Side-tie',{rise:.935,leg:.07,len:0,loose:0,sides:'tie'}],strappy:['Strappy sides',{rise:.95,leg:.06,len:0,loose:0,sides:'double'}],high:['High-waist',{rise:.985,leg:.03,len:0,loose:0,sides:'band'}],cut:['High-cut',{rise:.94,leg:.1,len:0,loose:0,sides:'band'}],
   boy:['Boyshort',{rise:.955,leg:0,len:.07,loose:0,sides:'band'}],shorts:['Swim shorts',{rise:.975,leg:0,len:.16,loose:1,flare:.4,sides:'band'}],
   retro:['Retro high-waist',{rise:1.02,leg:.02,len:0,loose:0,sides:'band'}],ultra:['Ultra high-waist',{rise:1.055,leg:.04,len:0,loose:0,sides:'band'}],hicuthw:['High-waist high-cut',{rise:1.0,leg:.11,len:0,loose:0,sides:'band'}],
@@ -1859,7 +1891,7 @@ const CUTP={
   racer:['Sporty racer',{topHi:1.36,neck:'scoop',strap:'wide',back:1.2,leg:.045,len:0,loose:0}],boyleg:['Boyleg',{topHi:1.32,neck:'scoop',strap:'wide',back:1.3,leg:0,len:.08,loose:0}]},
  men:{square:['Square-cut',{rise:.96,len:.05,loose:0,band:1,string:1}],trunks:['Trunks',{rise:.975,len:.11,loose:0,band:1,string:1}],
   swim:['Swim shorts',{rise:.98,len:.17,loose:1,flare:.35,band:1,string:1}],board:['Board shorts',{rise:.985,len:.3,loose:1,flare:.55,band:1,string:1}],jammer:['Jammers',{rise:.975,len:.36,loose:0,band:1,string:0}]}};
-const CUT0={thk:.0095,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,rise:.94,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
+const CUT0={thk:.0095,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,knot:0,rise:.94,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
 // the approved cast, with a spread of cuts
 const CASTCUT={Aiko:['tri','classic'],Hana:['bandeau','high'],Mei:['halter','cut'],Minji:['sport','boy'],Priya:['scoopb'],Yuki:['classic'],Gwen:['racer'],Grace:['vneck'],Lucia:['boyleg'],
  Daniel:['board'],Theo:['swim'],Leo:['trunks'],Sam:['jammer'],Marco:['square'],Kai:['board'],Jonah:['trunks'],YOU:['trunks']};
@@ -1967,12 +1999,14 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
         const pts=[...fr.map(([x,y])=>new T.Vector3(sd*x,y,surf(x,y,1))),...bk.map(([x,y])=>new T.Vector3(sd*x,y,y>1.37?-.012:surf(Math.abs(x),y,0)))];
         const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),32,C.strap==='double'?.0055+C.thk*.4:R,6,false),soft(suit));body.add(tb);straps.push(tb)}}
     else if(C.strap!=='none'){const x0=C.neck==='v'?.056:C.neck==='scoop'?.074:.066,y0=Math.min(topEdge(C,x0,1),1.345)-.004,yb=Math.min(1.33,bik?C.back-.004:Math.max(C.back,1.0)-.004);
-      for(const sd of[-1,1]){const fr=[[x0,y0],[.072,1.33],[.086,1.362],[.096,1.378]].filter(([x,y],i)=>i===0||y>y0+.012),bk=[[.096,1.378],[.086,1.362],[.072,1.33]].filter(([x,y])=>y>yb+.012);
+      for(const sd of(C.strap==='one'?[1]:[-1,1])){const fr=[[x0,y0],[.072,1.33],[.086,1.362],[.096,1.378]].filter(([x,y],i)=>i===0||y>y0+.012),bk=[[.096,1.378],[.086,1.362],[.072,1.33]].filter(([x,y])=>y>yb+.012);
         if(yb<1.22)bk.push([.07,(1.33+yb)/2]);bk.push([.066,yb]);const pts=[...fr.map(([x,y])=>[x,y,1]),...bk.map(([x,y])=>[x,y,0])].map(([x,y,f])=>new T.Vector3(sd*x,y,(y>1.37?(f?.014:-.014):surf(x,y,f))));
-        const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,R,6,false),soft(suit));body.add(tb);straps.push(tb)}}
+        const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,C.strap==='one'?R*1.9:R,6,false),soft(suit));body.add(tb);straps.push(tb)}}
     const tieC=C.trim||SP0.pat==='trim'?(SP0.acc||'#ffffff'):suit,tieM=soft(tieC),bow=(pos,out,up)=>{const g=new T.Group();g.position.copy(pos);g.lookAt(pos.clone().add(out));body.add(g);
         const kn=new T.Mesh(SPH,tieM);kn.scale.setScalar(.0075);g.add(kn);for(const sx of[-1,1]){const lp=new T.Mesh(new T.TorusGeometry(.011,.0032,6,14),tieM);lp.position.set(sx*.012,0,.002);lp.scale.set(1.15,.75,1);lp.rotation.z=sx*.25;g.add(lp);
           const tl=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(sx*.003,-.004,.002),new T.Vector3(sx*.009,-.024,.004),new T.Vector3(sx*.006,-.046,.003)]),8,.0026,5,false),tieM);g.add(tl)}straps.push(g)};
+    // knotted front (centre) or wrap tie (at the side)
+    if(+C.knot&&C.topLo>1.05){const kk=+C.knot,kx=kk===2?.085:0,ky=kk===2?C.topLo+.02:C.topLo+.06,kz=surf(kx,ky,1)+C.thk+.006;bow(new T.Vector3(kx,ky,kz),new T.Vector3(kx*4,0,1).normalize());straps[straps.length-1].scale.setScalar(kk===1?1.7:1.3)}
     if(C.strap==='halter'&&C.bow){const bz=profAt(P0,1.468)[2]*1.08;bow(new T.Vector3(0,1.462,-bz-.006),new T.Vector3(0,0,-1))}
     if(bik&&C.sides&&C.sides!=='band'){const hiS=C.rise-.004,ys=C.sides==='tie'?[hiS-.012]:[hiS-.008,hiS-.03],a0=Math.asin(.74);
       for(const sd of[-1,1]){for(const yy of ys){const pts=[];for(let th=a0;th<=Math.PI-a0+1e-6;th+=.07){const q=SSb.torsoAt(yy,th,true),l=Math.hypot(q[0],q[2])||1;pts.push(new T.Vector3(sd*(q[0]+q[0]/l*(CUT.thk+.002)),yy,q[2]+q[2]/l*(CUT.thk+.002)))}
@@ -2060,12 +2094,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   const pats=PATS.filter(([v])=>sp.sex==='f'?v!=='hawaii'&&v!=='sidestripe'&&v!=='block':v!=='floral'&&v!=='trim');
   el.innerHTML=`<h2>Create your character</h2>
    <div class="crow">${chip('sex','m','Man')}${chip('sex','f','Woman')}</div>
-   <p class="lab">Body type</p><div class="crow">${BTYPES[sp.sex==='f'?'f':'m'].map(([n],i)=>`<button type="button" class="chp${CR.bt===i?' on':''}" data-bt="${i}">${n}</button>`).join('')}</div>
-   ${sp.sex==='f'?`<p class="lab">Bust size</p><div class="crow">${BSIZES.map(([n,v])=>`<button type="button" class="chp${Math.abs(((sp.body||{}).bust||1)-v)<.01?' on':''}" data-bsz="${v}">${n}</button>`).join('')}</div>`:''}
-   ${sp.sex==='f'?`<p class="lab">Bust shape</p><div class="crow">${BSHAPES.map(([n],i)=>`<button type="button" class="chp${CR.bs===i?' on':''}" data-bs="${i}">${n}</button>`).join('')}</div>`:''}
-   <label class="sl">Build <input type="range" id="crBuild" min="0" max="1" step=".01" value="${CR.build}"><span>slim · strong</span></label>
-   <label class="sl">Height <input type="range" id="crHeight" min=".92" max="1.08" step=".005" value="${sp.body.height}"></label>
-   <label class="sl">Muscle tone <input type="range" id="crTone" min="0" max="1" step=".01" value="${sp.def??.3}"><span>smooth · toned</span></label>
+   <p class="lab">Body</p><div class="crow">${[1,2,3,4,5].map(n=>`<button type="button" class="chp num${(CR.b5||2)===n?' on':''}" data-b5="${n}">${n}</button>`).join('')}</div>
    <p class="lab">Skin</p><div class="crow">${sw('skin',PAL.skin)}</div>
    <p class="lab">Hair</p><div class="crow">${STYLES.map(([v,l])=>chip('style',v,l)).join('')}</div><div class="crow">${sw('hair',PAL.hair)}</div>
    <p class="lab">Eyes</p><div class="crow">${sw('eye',PAL.eye)}</div>
@@ -2078,19 +2107,18 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   for(const b of el.querySelectorAll('[data-k]'))b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;sp[k]=v;if(k==='sex'){sp.style=v==='f'?'bob':'short';sp.swim=v==='f'?'one':'trunks';sp.pat='solid';delete sp.cut;applyBuild()}if(k==='swim')delete sp.cut;crRebuild();drawCreator()};
   for(const b of el.querySelectorAll('[data-cut]'))b.onclick=()=>{const [g,k]=b.dataset.cut.split(':');sp.cut={...fullCut(sp),...CUTP[g][k][1]};crRebuild();drawCreator()};
   for(const b of el.querySelectorAll('[data-design]'))b.onclick=()=>{const d=SUITS[+b.dataset.design];Object.assign(sp,{swim:d.swim,pat:d.pat,suit:d.suit,acc:d.acc,cut:{...CUT0,...d.cut}});crRebuild();drawCreator()};
-  document.getElementById('crBuild').oninput=e=>{CR.build=+e.target.value;applyBuild();crRebuild()};
-  for(const b of el.querySelectorAll('[data-bt]'))b.onclick=()=>{CR.bt=+b.dataset.bt;applyBType(sp,CR.bt);if(CR.bs!=null)applyBShape(sp,CR.bs);crRebuild();drawCreator()};for(const b of el.querySelectorAll('[data-bsz]'))b.onclick=()=>{sp.body={...BODY0,...(sp.body||{}),bust:+b.dataset.bsz};crRebuild();drawCreator()};for(const b of el.querySelectorAll('[data-bs]'))b.onclick=()=>{CR.bs=+b.dataset.bs;applyBShape(sp,CR.bs);crRebuild();drawCreator()};
-  document.getElementById('crHeight').oninput=e=>{sp.body.height=+e.target.value;crRebuild()};
-  document.getElementById('crTone').oninput=e=>{sp.def=+e.target.value;crRebuild()};
+  for(const b of el.querySelectorAll('[data-b5]'))b.onclick=()=>{CR.b5=+b.dataset.b5;applyBuild();crRebuild();drawCreator()};
   document.getElementById('crGo').onclick=closeCreator}
-function applyBuild(){const t=CR.build,b=CR.sp.body,f=CR.sp.sex==='f';Object.assign(b,{shoulders:.95+.1*t,arms:.9+.25*t,legs:.92+.2*t,chest:f?.85+.3*t:.85+.35*t,waist:.96+.1*t,hips:f?.97+.08*t:1,glutes:.9+.2*t})}
+// the player builder keeps it simple: five general body shapes, numbered so nobody's body gets a label
+const BODY5={f:['Slim','Average','Hourglass','Curvy','Plus curvy'],m:['Slim','Average','Athletic','Stocky','Heavy-set']};
+function applyBuild(){const sp=CR.sp,f=sp.sex==='f',L=BTYPES[f?'f':'m'],i=L.findIndex(([n])=>n===BODY5[f?'f':'m'][(CR.b5||2)-1]);if(i>=0)applyBType(sp,i);else sp.body={...BODY0}}
 function closeCreator(){try{localStorage.setItem('tributary.player',JSON.stringify(CR.sp))}catch(e){}document.getElementById('creator').classList.remove('on');editorShow(false);PREVIEW.c=null;camPitch=.3;camYaw=Math.PI;P.x=880;P.y=92;P.dressed='street';P.m.g.position.set(P.x*S,0,P.y*S);state.paused=false;P.m.streetOn=null;CR=null}
 
 // ---------- admin character editor (open the page with #admin) ----------
 const REPO='kylemanson/manson-marine-designs',CPATH='public/tributary-playtest-k7m2/characters.json';
 let ADM=null;
 const SECT=[['Basics',[['n','Name','text'],['role','Role','select',[['guest','Guest'],['staff','Staff']]],['sex','Body type','select',[['f','Woman'],['m','Man']]],['persona','Personality (the AI plays them like this)','textarea']]],
- ['Body',[['body.height','Height','range',.88,1.12],['body.neck','Neck','range',.8,1.3],['body.shoulders','Shoulders','range',.85,1.25],['body.chest','Chest width','range',.5,1.7],['body.bust','Bust / pecs','range',.4,2.8],['body.bustWidth','Bust / pecs width','range',.7,1.4],['body.bustSpread','Bust / pecs spread','range',.8,1.3],['body.bustLift','Bust / pecs height','range',.7,1.3],['body.bustUpper','Bust upper fullness','range',.6,1.5],['body.bustLower','Bust lower roundness','range',.7,1.6],['body.bustAngle','Bust set (centred ↔ outward)','range',.6,1.6],['body.bustTop','Bust top (sloped ↔ full)','range',.55,1.6],['body.bustProj','Bust profile (conical ↔ dome)','range',.6,1.6],['body.cleavage','Cleavage depth','range',0,2],['body.ribs','Ribcage','range',.85,1.2],['body.waist','Waist','range',.82,1.35],['body.belly','Belly','range',.8,1.5],['body.back','Upper back','range',.85,1.25],['body.hips','Hips','range',.85,1.25],['body.glutes','Rear size','range',.4,1.7],['body.gluteLift','Rear lift','range',.75,1.25],['body.gluteWidth','Glute width','range',.7,1.4],['body.gluteSpread','Glute spread','range',.8,1.3],['body.gluteRound','Rear roundness (side)','range',0,2],['body.gluteUnder','Rear lower curve','range',.7,1.5],['body.round','Torso roundness (top-down)','range',0,2],['body.hipRound','Hip roundness (top-down)','range',0,2],['body.arms','Arms overall','range',.75,1.35],['body.upperArm','Upper arms','range',.8,1.35],['body.forearm','Forearms','range',.8,1.3],['body.legs','Legs overall','range',.82,1.28],['body.thigh','Thighs','range',.8,1.3],['body.calf','Calves','range',.8,1.3]]],
+ ['Body',[['body.height','Height','range',.88,1.12],['body.neck','Neck','range',.8,1.3],['body.shoulders','Shoulders','range',.85,1.25],['body.chest','Chest width','range',.5,1.7],['body.bust','Bust / pecs','range',.4,2.8],['body.bustWidth','Bust / pecs width','range',.7,1.4],['body.bustSpread','Bust / pecs spread','range',.8,1.3],['body.bustLift','Bust / pecs height','range',.7,1.3],['body.bustUpper','Bust upper fullness','range',.6,1.5],['body.bustLower','Bust lower roundness','range',.7,1.6],['body.bustAngle','Bust set (centred ↔ outward)','range',.6,1.6],['body.bustTop','Bust top (sloped ↔ full)','range',.55,1.6],['body.bustProj','Bust profile (conical ↔ dome)','range',.6,1.6],['body.hipDip','Hip dips','range',0,1.5],['body.thighGap','Gap between the legs','range',0,3],['body.gluteCleft','Glute cleft depth','range',.3,1.8],['body.cleavage','Cleavage depth','range',0,2],['body.ribs','Ribcage','range',.85,1.2],['body.waist','Waist','range',.82,1.35],['body.belly','Belly','range',.8,1.5],['body.back','Upper back','range',.85,1.25],['body.hips','Hips','range',.85,1.25],['body.glutes','Rear size','range',.4,1.7],['body.gluteLift','Rear lift','range',.75,1.25],['body.gluteWidth','Glute width','range',.7,1.4],['body.gluteSpread','Glute spread','range',.8,1.3],['body.gluteRound','Rear roundness (side)','range',0,2],['body.gluteUnder','Rear lower curve','range',.7,1.5],['body.round','Torso roundness (top-down)','range',0,2],['body.hipRound','Hip roundness (top-down)','range',0,2],['body.arms','Arms overall','range',.75,1.35],['body.upperArm','Upper arms','range',.8,1.35],['body.forearm','Forearms','range',.8,1.3],['body.legs','Legs overall','range',.82,1.28],['body.thigh','Thighs','range',.8,1.3],['body.calf','Calves','range',.8,1.3]]],
  ['Head and face',[['head.size','Head size','range',.88,1.15],['head.jaw','Jaw: soft ↔ pointed','range',.3,1.7],['head.cheeks','Cheeks','range',0,2.2],['head.eyes','Eye size','range',.78,1.22],['head.eyeGap','Eye spacing','range',.9,1.1]]],
  ['Hair and colours',[['style','Hair style','select',STYLES],['hair','Hair colour','color'],['skin','Skin','color'],['eye','Eye colour','color'],['hat','Wears a sauna hat','check']]],
  ['Street clothes',[['street.0','Shirt colour','color'],['street.1','Pants colour','color']]]];
@@ -2113,7 +2141,7 @@ function drawAdmin(){const el=document.getElementById('adm'),sp=ADM.list[ADM.i];
     return`<label class="fl">${l}<input type="text" data-p="${p}" value="${esc(v)}"></label>`};
   el.innerHTML=`<div class="arow"><button type="button" id="mapOpen" class="btn">Edit the spa map</button></div><div class="ah"><b>Character editor</b><select id="admSel">${ADM.list.map((c,i)=>`<option value="${i}"${i===ADM.i?' selected':''}>${esc(c.n)}${c.role==='staff'?' (staff)':''}</option>`).join('')}</select></div>
    <div class="arow"><button type="button" id="admNew">New</button><button type="button" id="admDup">Duplicate</button><button type="button" id="admDel">Delete</button><button type="button" id="admOut">Show ${ADM.out==='swim'?'street clothes':'swimwear'}</button><button type="button" id="admReset">Reset all to defaults</button></div>
-   ${SECT.map(([t,fs],i)=>`<details${i<2?' open':''}><summary>${t}</summary>${t==='Body'?btypeHTML(sp)+bshapeHTML(sp,'data-bshape'):''}${fs.filter(f=>sp.sex==='f'||!['body.bustTop','body.bustProj'].includes(f[0])).map(field).join('')}</details>`+(i===1?shapeHTML(sp):'')+(i===3?suitHTML(sp):'')).join('')}
+   ${SECT.map(([t,fs],i)=>`<details${i<2?' open':''}><summary>${t}</summary>${t==='Body'?btypeHTML(sp)+bshapeHTML(sp,'data-bshape'):''}${fs.filter(f=>sp.sex==='f'||!['body.bustTop','body.bustProj','body.hipDip','body.thighGap'].includes(f[0])).map(field).join('')}</details>`+(i===1?shapeHTML(sp):'')+(i===3?suitHTML(sp):'')).join('')}
    <div class="afoot"><button type="button" class="btn" id="admSave">Save to website</button><button type="button" id="admDl">Download file</button><button type="button" id="admRev">Discard draft</button></div>
    <p id="admStat"></p>
    <details><summary>GitHub key (needed once per device)</summary><p class="small">Create a fine-grained token on GitHub for the repository <b>${REPO}</b> with <b>Contents: Read and write</b>. It is stored only in this browser.</p>
@@ -2124,7 +2152,7 @@ function drawAdmin(){const el=document.getElementById('adm'),sp=ADM.list[ADM.i];
     if(p==='n'){v=v.replace(/[^\w \-']/g,'').slice(0,20)||'Guest';if(ADM.list.some((c,j)=>j!==ADM.i&&c.n===v))return}
     spth(sp,p,v);if(inp.type==='range')inp.nextElementSibling.textContent=(+v).toFixed(p.startsWith('cut.')||p.startsWith('nodes.')?3:2);if(p==='nodes.'+ADM.ni+'.m')drawAdmin();if(p==='n'||p==='role')document.getElementById('admSel').options[ADM.i].textContent=sp.n+(sp.role==='staff'?' (staff)':'');
     if(p==='sex'){sp.swim=v==='f'?'one':'trunks';sp.pat='solid';sp.cut=cutDefault({...sp,n:''});drawAdmin()}if(p==='role'&&v!=='staff'&&!sp.cut)sp.cut=fullCut(sp);if(p==='cut.loose'||p==='cut.strap'||p==='cut.sides')drawAdmin();admChanged()})}
-  wireSuit(el,sp);wireShape(el,sp);for(const b of el.querySelectorAll('[data-btype]'))b.onclick=()=>{applyBType(sp,+b.dataset.btype);drawAdmin();admChanged()};for(const b of el.querySelectorAll('[data-bshape]'))b.onclick=()=>{applyBShape(sp,+b.dataset.bshape);drawAdmin();admChanged()};
+  wireSuit(el,sp);wireShape(el,sp);for(const b of el.querySelectorAll('[data-btype]'))b.onclick=()=>{applyBType(sp,+b.dataset.btype);drawAdmin();admChanged()};for(const b of el.querySelectorAll('[data-bshape]'))b.onclick=()=>{applyBShape(sp,+b.dataset.bshape);drawAdmin();admChanged()};for(const b of el.querySelectorAll('[data-absz]'))b.onclick=()=>{sp.body={...BODY0,...(sp.body||{}),bust:+b.dataset.absz};drawAdmin();admChanged()};
   document.getElementById('admNew').onclick=()=>{let k=1;while(ADM.list.some(c=>c.n==='New guest '+k))k++;ADM.list.push(fillSpec({n:'New guest '+k,role:'guest'}));ADM.i=ADM.list.length-1;drawAdmin();admChanged()};
   document.getElementById('admDup').onclick=()=>{const c=JSON.parse(JSON.stringify(sp));let k=2;while(ADM.list.some(x=>x.n===sp.n+' '+k))k++;c.n=sp.n+' '+k;c.role=sp.role==='staff'?'guest':sp.role;ADM.list.push(c);ADM.i=ADM.list.length-1;drawAdmin();admChanged()};
   document.getElementById('admReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset everyone';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset all to defaults'}},3000);return}ADM.list=defaultSpecs().map(fillSpec).map(c=>c.role==='staff'?c:{...c,cut:fullCut(c)});ADM.i=0;drawAdmin();admChanged();admStatus('Everyone is back to the built-in defaults. Press Save to website to make it live.')};
@@ -2268,7 +2296,7 @@ function admGizmoMove(gd,x,y){const sp=ADM.list[ADM.i],n=sp.nodes[gd.i];if(!n)re
   const pm=pickMesh(ADM.c);if(!pm)return;ndc.set(x/vw*2-1,-(y/vh)*2+1);picker.setFromCamera(ndc,cam);const h=picker.intersectObject(pm)[0];if(!h)return;const M=ADM.c.m.pick.meta,a=h.face.a;
   n.p=M.k[a];n.s=n.p==='torso'?'':M.s[a];n.y=+M.y[a].toFixed(3);n.th=+M.t[a].toFixed(3);admPreview()}
 // ---------- swimsuit designer (inside the admin editor) ----------
-const NECKS=[['straight','Straight'],['sweet','Sweetheart'],['v','V'],['scoop','Scoop']],STRAPS=[['thin','Thin straps'],['wide','Wide straps'],['double','Double straps'],['cross','Cross-back straps'],['halter','Halter (ties behind neck)'],['none','Strapless']],SIDES=[['band','Full band'],['tie','Side ties with bows'],['double','Double strings']];
+const NECKS=[['straight','Straight'],['sweet','Sweetheart'],['v','V'],['scoop','Scoop']],STRAPS=[['thin','Thin straps'],['wide','Wide straps'],['double','Double straps'],['cross','Cross-back straps'],['halter','Halter (ties behind neck)'],['one','One shoulder'],['none','Strapless']],SIDES=[['band','Full band'],['tie','Side ties with bows'],['double','Double strings']];
 function suitHTML(sp){if(sp.role==='staff')return`<details><summary>Swimsuit designer</summary><p class="small">Staff always wear the Tributary uniform.</p></details>`;
   const C=sp.cut||(sp.cut=fullCut(sp)),f=sp.sex==='f',bik=f&&sp.swim==='bikini',one=f&&sp.swim==='one';
   const chip=(at,l,on)=>`<button type="button" class="chp${on?' on':''}" ${at}>${l}</button>`;
@@ -2281,7 +2309,7 @@ function suitHTML(sp){if(sp.role==='staff')return`<details><summary>Swimsuit des
   return`<details open><summary>Swimsuit designer</summary>
    ${f?`<p class="lab">Type</p><div class="crow">${chip('data-swim="one"','One-piece',one)}${chip('data-swim="bikini"','Bikini',bik)}</div>`:''}
    ${bik?`<p class="lab">Top styles</p><div class="crow">${pre('top')}</div><p class="lab">Bottom styles</p><div class="crow">${pre('bot')}</div>`:one?`<p class="lab">Styles</p><div class="crow">${pre('one')}</div>`:`<p class="lab">Cuts</p><div class="crow">${pre('men')}</div>`}
-   ${f?`<p class="lab">Top</p>${sl('topHi','Neckline height',1.2,1.37)}${sel('neck','Neckline shape',NECKS)}${bik?sl('topLo','Top length (low = tankini)',.92,1.2):''}${sel('strap','Straps',STRAPS)}${C.strap==='halter'?ck('bow','Bow at the back of the neck'):''}${sl('back','Back height (low = open back)',bik?1.18:.98,1.34)}`:''}
+   ${f?`<p class="lab">Top</p>${sl('topHi','Neckline height',1.2,1.37)}${sel('neck','Neckline shape',NECKS)}${bik?sl('topLo','Top length (low = tankini)',.92,1.2):''}${sel('strap','Straps',STRAPS)}${C.strap==='halter'?ck('bow','Bow at the back of the neck'):''}${bik?sel('knot','Front tie',[['0','None'],['1','Knot at the centre'],['2','Wrap tie at the side']].map(([v,t])=>[String(+C.knot||0)===v?C.knot:v,t])):''}${sl('back','Back height (low = open back)',bik?1.18:.98,1.34)}`:''}
    <p class="lab">${f?'Bottom':'Shorts'}</p>${f&&!bik?'':sl('rise','Waist height',f?.86:.92,f?1.08:1.0)}${f?sl('leg','Leg cut (higher on the hip)',0,.12):''}${bik?sel('sides','Hip sides',SIDES):''}${sl('len','Leg length (0 = brief, up = shorts)',f?0:.03,.38)}
    ${ck('loose','Loose, board-short style')}${C.loose?sl('flare','Looseness',0,1):''}${f?'':ck('band','Waistband')+ck('string','Drawstring')}
    <p class="lab">Fabric</p>${sl('thk','Thickness (doll-like when thick)',.002,.014)}
@@ -2329,9 +2357,11 @@ const BTYPES={f:[['Petite',{height:.93,neck:.95,shoulders:.94,chest:.9,bust:.85,
    ['Tall & slim',{height:1.08,shoulders:.97,chest:.88,bust:.85,waist:.93,hips:.96,glutes:.85,arms:.9,legs:.92,thigh:.9,calf:.92},.2],
    ['Average',{},.15],
    ['Rectangle',{chest:.97,bust:.95,ribs:1.02,waist:1.06,hips:.97,glutes:.9,round:.9},.15],
-   ['Hourglass',{chest:1.08,bust:1.2,ribs:.96,waist:.88,hips:1.12,glutes:1.15,thigh:1.05},.15],
-   ['Curvy',{chest:1.12,bust:1.25,waist:.96,hips:1.12,glutes:1.25,gluteLift:1.05,arms:1.02,thigh:1.1,calf:1.02},.15],
-   ['Pear',{shoulders:.94,chest:.9,bust:.9,waist:.97,hips:1.15,glutes:1.2,thigh:1.15,gluteWidth:1.1},.15],
+   ['Hourglass',{chest:1.08,bust:1.2,ribs:.96,waist:.88,hips:1.12,glutes:1.3,thigh:1.05},.15],
+   ['Curvy',{chest:1.12,bust:1.25,waist:.96,hips:1.12,glutes:1.45,gluteLift:1.05,arms:1.02,thigh:1.1,calf:1.02},.15],
+   ['Pear',{shoulders:.94,chest:.9,bust:.9,waist:.97,hips:1.15,glutes:1.45,thigh:1.15,gluteWidth:1.1},.15],
+   ['Full hips',{chest:1.02,bust:1.1,waist:.92,hips:1.2,glutes:1.6,gluteWidth:1.12,gluteUnder:1.1,thigh:1.18,calf:1.05},.15],
+   ['Round & full',{chest:1.06,bust:1.2,waist:.9,hips:1.16,glutes:1.75,gluteLift:1.06,gluteWidth:1.08,gluteUnder:1.12,thigh:1.15},.18],
    ['Apple',{chest:1.08,bust:1.15,ribs:1.08,waist:1.2,belly:1.3,glutes:.95,arms:1.08,legs:.98},.08],
    ['Inverted triangle',{shoulders:1.12,chest:1.1,bust:1.05,back:1.05,waist:.98,hips:.93,glutes:.9,thigh:.95},.25],
    ['Full bust',{chest:1.1,bust:1.45,bustWidth:1.1,bustLower:1.15,waist:.98},.12],
@@ -2341,12 +2371,12 @@ const BTYPES={f:[['Petite',{height:.93,neck:.95,shoulders:.94,chest:.9,bust:.85,
    ['Athletic',{shoulders:1.06,bust:.9,bustLift:1.05,waist:.95,belly:.9,glutes:1.15,gluteLift:1.1,arms:1.05,upperArm:1.05,thigh:1.08,calf:1.1},.55],
    ['Muscular',{shoulders:1.12,neck:1.08,chest:1.05,bust:.85,back:1.08,waist:.98,arms:1.15,upperArm:1.15,forearm:1.1,thigh:1.15,calf:1.15,glutes:1.2,gluteLift:1.12},.8],
    ['Plus-size',{shoulders:1.06,neck:1.08,chest:1.25,bust:1.35,ribs:1.12,waist:1.22,belly:1.25,back:1.08,hips:1.18,glutes:1.3,arms:1.2,upperArm:1.15,legs:1.15,thigh:1.2,calf:1.12},.05],
-   ['Plus curvy',{chest:1.2,bust:1.4,ribs:1.05,waist:1.08,belly:1.12,hips:1.25,glutes:1.4,gluteWidth:1.1,thigh:1.25,arms:1.12,upperArm:1.1,calf:1.1},.05],
+   ['Plus curvy',{chest:1.2,bust:1.4,ribs:1.05,waist:1.08,belly:1.12,hips:1.25,glutes:1.65,gluteWidth:1.1,thigh:1.25,arms:1.12,upperArm:1.1,calf:1.1},.05],
    ['Older',{bust:1.05,bustLift:.85,bustUpper:.85,waist:1.08,belly:1.1,back:1.04,glutes:.85,gluteLift:.9},.05]],
  m:[['Slim',{neck:.94,shoulders:.94,chest:.85,waist:.94,hips:.96,arms:.88,legs:.92,thigh:.9,calf:.92},.25],['Average',{},.3],['Athletic',{neck:1.05,shoulders:1.1,chest:1.15,bust:1.15,waist:.95,arms:1.1,upperArm:1.1,thigh:1.08,calf:1.06,glutes:1.1,gluteLift:1.05},.6],
    ['Muscular',{neck:1.15,shoulders:1.18,chest:1.3,bust:1.35,ribs:1.08,back:1.12,arms:1.25,upperArm:1.25,forearm:1.15,legs:1.15,thigh:1.18,calf:1.12,glutes:1.15},.85],['Lanky',{height:1.08,neck:.95,shoulders:.97,chest:.88,waist:.93,arms:.9,legs:.9,thigh:.88},.2],
    ['Stocky',{height:.93,neck:1.12,shoulders:1.1,chest:1.15,ribs:1.08,waist:1.12,belly:1.1,arms:1.12,legs:1.12,thigh:1.12,calf:1.1},.35],['Heavy-set',{neck:1.12,shoulders:1.08,chest:1.2,bust:1.2,ribs:1.12,waist:1.28,belly:1.35,back:1.08,hips:1.1,glutes:1.15,arms:1.18,legs:1.15,thigh:1.18,calf:1.08},.05],['Older',{chest:.95,bust:1.05,waist:1.08,belly:1.18,glutes:.85,gluteLift:.9,arms:.95},.1]]};
-const BSIZES=[['Small',.75],['Medium',1],['Full',1.35],['Very full',1.8],['Extra full',2.3]];
+const BSIZES=[['XS',.55],['Small',.75],['Medium',1],['Full',1.35],['Large',1.6],['Very full',1.9],['Extra full',2.3],['Max',2.8]];
 // bust shapes: change only the shape sliders, not the size
 const BSHAPES=[['Round',{bustTop:1.35,bustUpper:1.05,bustLower:1.1,bustProj:1.1,bustLift:1,bustWidth:1,bustSpread:1,bustAngle:1,cleavage:1}],
   ['Teardrop',{bustTop:.7,bustUpper:1.25,bustLower:1.3,bustLift:.95,bustProj:1,bustWidth:1,bustSpread:1,bustAngle:1,cleavage:1}],
@@ -2358,8 +2388,14 @@ const BSHAPES=[['Round',{bustTop:1.35,bustUpper:1.05,bustLower:1.1,bustProj:1.1,
   ['Slender',{bustWidth:.85,bustUpper:1.1,bustLower:1.15,bustProj:.9,bustTop:.9,bustLift:.98,bustSpread:.98,bustAngle:1,cleavage:1}],
   ['Upturned',{bustLift:1.12,bustTop:1.25,bustLower:.85,bustUpper:.95,bustProj:1.05,bustWidth:1,bustSpread:1,bustAngle:1.05,cleavage:1}],
   ['Relaxed',{bustLift:.85,bustLower:1.35,bustTop:.8,bustUpper:1.2,bustAngle:1.2,bustProj:1,bustWidth:1.04,bustSpread:1.03,cleavage:.8}],
+  ['Full round',{bustTop:1.5,bustUpper:1.15,bustLower:1.2,bustProj:1.25,bustWidth:1.05,bustLift:1,bustSpread:1,bustAngle:1,cleavage:1.1}],
+  ['Petite perky',{bustTop:1.2,bustUpper:.9,bustLower:.8,bustLift:1.12,bustWidth:.88,bustProj:1,bustSpread:.98,bustAngle:1,cleavage:.9}],
+  ['Soft natural',{bustTop:.85,bustUpper:1.15,bustLower:1.25,bustLift:.93,bustProj:1.1,bustWidth:1.03,bustSpread:1.02,bustAngle:1.12,cleavage:.85}],
+  ['Wide round',{bustWidth:1.2,bustTop:1.3,bustProj:1.2,bustSpread:1.1,bustLower:1.05,bustUpper:1.05,bustLift:1,bustAngle:1.08,cleavage:.8}],
+  ['Projected',{bustProj:.85,bustTop:1.1,bustWidth:.92,bustLower:1.05,bustUpper:1,bustLift:1.05,bustSpread:.98,bustAngle:.95,cleavage:1.1}],
+  ['Heavy teardrop',{bustTop:.62,bustUpper:1.35,bustLower:1.5,bustLift:.85,bustWidth:1.1,bustProj:1.08,bustSpread:1.03,bustAngle:1.1,cleavage:1}],
   ['Conical',{bustProj:.62,bustTop:.9,bustUpper:1,bustLower:1,bustLift:1.02,bustWidth:.95,bustSpread:1,bustAngle:1,cleavage:1}]];
-function bshapeHTML(sp,attr){return sp.sex==='f'?`<p class="lab">Bust shape</p><div class="crow">${BSHAPES.map(([n],i)=>`<button type="button" class="chp" ${attr}="${i}">${n}</button>`).join('')}</div>`:''}
+function bshapeHTML(sp,attr){return sp.sex==='f'?`<p class="lab">Bust size</p><div class="crow">${BSIZES.map(([n,v])=>`<button type="button" class="chp${Math.abs(((sp.body||{}).bust||1)-v)<.01?' on':''}" data-absz="${v}">${n}</button>`).join('')}</div><p class="lab">Bust shape</p><div class="crow">${BSHAPES.map(([n],i)=>`<button type="button" class="chp" ${attr}="${i}">${n}</button>`).join('')}</div>`:''}
 function applyBShape(sp,i){const t=BSHAPES[i];if(t)sp.body={...BODY0,...(sp.body||{}),...t[1]}}
 function btypeHTML(sp){return`<p class="lab">Start from a body type</p><div class="crow">${BTYPES[sp.sex==='f'?'f':'m'].map(([n],i)=>`<button type="button" class="chp" data-btype="${i}">${n}</button>`).join('')}</div><p class="small">Sets all the sliders below (and muscle tone); fine-tune from there.</p>`}
 function applyBType(sp,i){const t=BTYPES[sp.sex==='f'?'f':'m'][i];if(!t)return;const h=sp.body&&sp.body.height||1;sp.body={...BODY0,height:h,...t[1]};sp.def=t[2]}
@@ -2544,7 +2580,7 @@ function pose(c,m,dt){
   const v=m.spd,inFight=!!(c.fight||(isP&&state&&state.fightS)),moving=!seat&&!tub&&!anim&&!cs&&!A&&!CL&&v>.12,runK=Math.max(0,Math.min(1,(v-2.5)/.9)),tm=performance.now()/1000+V.seed;
   m.g.rotation.order='YXZ';let want=m.yaw??m.g.rotation.y;
   if(moving&&Math.hypot(ddx,ddz)>1e-4)want=Math.atan2(ddx,ddz);if(seat)want=seat.rot;if(tub)want=0;
-  if(isP&&(P.act||P.use||anim))want=P.face;if(A||cs)want=c.face;if(c.flirtT>0&&!isP&&!seat)want=Math.atan2(P.x-c.x,P.y-c.y);
+  if(isP&&(P.act||P.use||anim))want=P.face;if(A||cs)want=c.face;if(c.job&&c.job.face!=null)want=c.job.face;if(!Number.isFinite(want))want=m.yaw||0;if(!Number.isFinite(m.yaw))m.yaw=want;if(c.flirtT>0&&!isP&&!seat)want=Math.atan2(P.x-c.x,P.y-c.y);
   if(c.react&&c.react.k!=='goto'&&c.react.k!=='follow'&&!seat&&c.face!=null)want=c.face;
   if(isP&&chatC&&!moving&&!seat&&!tub&&!P.act&&!P.use)want=Math.atan2(chatC.x-P.x,chatC.y-P.y);if(!isP&&chatC===c&&!seat&&!tub)want=Math.atan2(P.x-c.x,P.y-c.y);
   {let bl=0;if(inFight&&!cs){bl=-.5;if(A){const M=MOVES[A.m],f2=Math.min(1,A.t/M.d),pk=Math.sin(Math.min(1,f2*1.6)*Math.PI*.5)*(1-Math.max(0,(f2-.6)/.4));if(A.m==='punch'||A.m==='sPunch'||A.m==='gPunch')bl=(A.side??0)?-.5+.75*pk:-.62;if(A.m==='kick')bl=-.5+1.25*pk;if(A.m==='shove'||A.m==='gShove'||A.m==='sGrab')bl=-.5+.5*pk}}c.blade=(c.blade||0)+(bl-(c.blade||0))*Math.min(1,dt*18)}
@@ -2566,6 +2602,11 @@ function pose(c,m,dt){
   if(anim){const An=P.anim,f=Math.min(1,An.t/An.d),st=Math.sin(f*Math.PI*4);Object.assign(T,{hL:-.7-.5*Math.max(0,st),hR:-.7-.5*Math.max(0,-st),kL:1.1*Math.max(0,st)+.3,kR:1.1*Math.max(0,-st)+.3,sL:-.8,sR:-.8,eL:-.4,eR:-.4,y:P.animH,tilt:.15});
     if(An.k==='cannon')Object.assign(T,{hL:-1.6,hR:-1.6,kL:2.2,kR:2.2,sL:-1.2,sR:-1.2,eL:-1.6,eR:-1.6,tilt:.3});else if(Math.abs(f-.5)<.18){T.hL=T.hR=-1.4;T.kL=T.kR=1.3;T.y=P.animH-.38}}
   if(jumpA){const f=P.jump.t/P.jump.d,h=4*.5*f*(1-f);T.y=h+(f<.12?-.08:0);const tuck=Math.sin(f*Math.PI);T.hL=-.7*tuck;T.hR=-.4*tuck;T.kL=1.3*tuck;T.kR=.9*tuck;T.sL=T.sR=-.4-1.2*tuck;T.eL=T.eR=-.6;T.tilt=.1*tuck;T.armZ=.35*tuck}
+  // staff chores: pushing a squeegee across the wet floor, or wiping a surface
+  {const J=!isP&&c.job&&!moving?c.job:null;if(J&&J.k==='squeegee'){const w=Math.sin(tm*2.6);Object.assign(T,{sL:-.62+.22*w,sR:-.78+.22*w,eL:-.55,eR:-.4,tilt:.16+.04*w,hL:-.12,hR:.08,kL:.2,kR:.12,armZ:.06})}
+    else if(J&&J.k==='tidy'){const w=Math.sin(tm*4);Object.assign(T,{sR:-.9+.1*w,eR:-.5,armZ:.04,tilt:.12})}
+    if(J&&J.k==='squeegee'&&!m.sq){const g=new THREE.Group(),mt=new THREE.MeshStandardMaterial({color:'#3d6f8f',roughness:.5}),bl=new THREE.MeshStandardMaterial({color:'#222',roughness:.8});const pole=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,1.35,6),new THREE.MeshStandardMaterial({color:'#c9ced2',metalness:.6,roughness:.3}));pole.scale.y=1.09/1.35;pole.position.set(0,.49,.485);pole.rotation.x=-.51;g.add(pole);const hd=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.05),mt);hd.position.set(0,.03,.75);g.add(hd);const rb=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.012),bl);rb.position.set(0,.005,.775);g.add(rb);m.g.add(g);m.sq=g}
+    if(m.sq){m.sq.visible=!!(J&&J.k==='squeegee');if(m.sq.visible)m.sq.position.set(0,0,.08*Math.sin(tm*2.6))}}
   // climbing the sauna tiers: lead knee lifts high onto the next bench going up; going down the lead foot reaches down and the body leans back a little
   if(CL){const e=Math.sin(Math.PI*CL.f),up=(CL.dh??0)>=0,ld=CL.i%2,hk=up?-1.2*e:-.55*e,kk=up?1.6*e:.8*e;Object.assign(T,{hL:ld?.1*e:hk,hR:ld?hk:.1*e,kL:ld?.25*e:kk,kR:ld?kk:.25*e,tilt:(up?.2:-.05)*e+.03,sL:ld?-.4*e:.3*e,sR:ld?.3*e:-.4*e,eL:-.4,eR:-.4,y:CL.vh-(up?.02:.04)*e})}
   if(!seat&&!tub&&!inFight&&!anim&&!cs)T.armZ=Math.max(T.armZ,(m.armRest||0)+(moving?.01:.004*Math.sin(tm*.9)));
@@ -2642,9 +2683,12 @@ function pose(c,m,dt){
   if(isP){m.band.visible=!!P.band;m.g.visible=!P.hide;if(street){m.robe.visible=false;m.towel.visible=false}}else if(m.cup&&!m.ex)m.cup.visible=!!c.cup;
 }
 let sweepT=0;const SIDE={k:0,o:null};
+// side camera: how far the camera can pull back from a point before a wall gets in the way (glass and the desk don't count)
+const CAMTALL=[[536,332,24,124,'t'],[690,270,30,70,'t']];// tall furniture the camera can't sit inside (lockers)
+function camClear(mx,my,yw){const dx=-Math.sin(yw),dy=-Math.cos(yw);for(let d=8;d<=340;d+=8){const x=mx+dx*d,y=my+dy*d;for(const w of walls.concat(CAMTALL)){if(w[4]==='glass'||w[4]==='desk'||w[4]==='saunaglass')continue;if(x>w[0]-4&&x<w[0]+w[2]+4&&y>w[1]-4&&y<w[1]+w[3]+4)return d}}return 340}
 function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([P,...staff,...guests,...(typeof ADM!=='undefined'&&ADM&&ADM.c?[ADM.c]:[])].map(c=>c.m&&c.m.g).filter(Boolean));for(const o of scene.children.slice())if(o.userData&&o.userData.charModel&&!live.has(o)){scene.remove(o);if(o.userData.ring)scene.remove(o.userData.ring)}}
   const t=now/1000;if(goalArrow.visible&&goalArrow.userData.p){const g=goalArrow.userData.p;goalArrow.position.set(g.x*S,2.35+.12*Math.sin(t*3),g.y*S);goalArrow.visible=dist(P,g)>40}
-  flames.forEach((f,i)=>{const b=i%2?.55:1;f.scale.y=.35*b*(.7+.6*Math.abs(Math.sin(t*6+i*1.7)))});fl.intensity=.9+.2*Math.sin(t*9);
+  flames.forEach((f,i)=>{const k=.75+.35*Math.abs(Math.sin(t*5.3+i*1.9))+.1*Math.sin(t*13+i);f.scale.set(.18+.04*Math.sin(t*7+i),.32*k,1);f.position.y=.43+.16*k;f.material.opacity=.75+.25*Math.sin(t*9+i*2.3)});fl.intensity=.9+.2*Math.sin(t*9);
   glowBoost=Math.max(0,glowBoost-dt*.4);const heat=(SAU.t-80)/20;
   glowMats.forEach((m,i)=>m.emissiveIntensity=1.1+heat*.5+glowBoost*1.5+.3*Math.sin(t*2+i));stoves.forEach((s,i)=>s.userData.pl.intensity=.7+heat*.3+glowBoost+.1*Math.sin(t*3+i));
   saunaLight.intensity=1+heat*.3;
@@ -2670,9 +2714,11 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
     const V=VIEWS[view],k=(vh>vw?1.25:1)*(V.fixed?1:zoom);
     const oth=state&&state.on?(state.fightS||(state.ia&&state.ia.c)||chatC||(inc&&inc.kind==='hit'&&dist(inc.c,P)<160&&inc.c)||null):null;SIDE.k+=((oth&&!V.fixed?1:0)-SIDE.k)*Math.min(1,dt*3.2);if(oth){SIDE.o=oth}
     if(!PREVIEW.on){const hideO=SIDE.k>.5&&oth;for(const q of[...staff,...guests])if(q.m&&q.m.tag){const v=!hideO||q===oth;if(q.m.tag.visible!==v)q.m.tag.visible=v}}
-    if(oth&&!V.fixed){const a=Math.atan2(oth.x-P.x,oth.y-P.y),c1=a+Math.PI/2,c2=a-Math.PI/2,tgt=Math.abs(angDiff(camYaw,c1))<Math.abs(angDiff(camYaw,c2))?c1:c2;camYaw+=angDiff(camYaw,tgt)*Math.min(1,dt*3);lastDrag=performance.now()/1000-.5}
+    if(oth&&!V.fixed){const a=Math.atan2(oth.x-P.x,oth.y-P.y),c1=a+Math.PI/2,c2=a-Math.PI/2,mx=(P.x+oth.x)/2,my=(P.y+oth.y)/2,need=(Math.hypot(oth.x-P.x,oth.y-P.y)*S*1.15+2.1)/S,k1=camClear(mx,my,c1),k2=camClear(mx,my,c2),near1=Math.abs(angDiff(camYaw,c1))<Math.abs(angDiff(camYaw,c2));
+      // pick the side with room for the camera; if both have room, keep the nearer one
+      const tgt=(k1>=need&&k2>=need)?(near1?c1:c2):(k1>=k2?c1:c2);camYaw+=angDiff(camYaw,tgt)*Math.min(1,dt*3);lastDrag=performance.now()/1000-.5}
     if(!V.fixed&&(P.mv>0||P.auto)&&performance.now()/1000-lastDrag>1&&(P.auto||(P.inFwd??1)>-.3))camYaw+=angDiff(camYaw,P.dir)*Math.min(1,dt*2.4*(P.auto?1:Math.max(.35,P.inFwd??1)));
-    const sk=SIDE.k,so=SIDE.o||P,sdist=Math.hypot(so.x-P.x,so.y-P.y)*S,yaw=V.fixed?Math.PI:camYaw,pit=(V.p??camPitch)*(1-sk)+.13*sk,dd=V.d*k*(1-sk)+Math.max(2.9,sdist*1.15+2.1)*(vh>vw?1.3:1)*sk,ahead=V.fixed?0:.6*(1-sk);
+    const sk=SIDE.k,so=SIDE.o||P,sdist=Math.hypot(so.x-P.x,so.y-P.y)*S,yaw=V.fixed?Math.PI:camYaw,sideD=Math.max(2.9,sdist*1.15+2.1)*(vh>vw?1.3:1),room=sk>.01?Math.max(1.5,camClear((P.x+so.x)/2,(P.y+so.y)/2,yaw)*S-.35):99,spit=Math.min(1.2,Math.max(.13,Math.acos(Math.min(1,room/sideD)))),pit=(V.p??camPitch)*(1-sk)+spit*sk,dd=V.d*k*(1-sk)+sideD*sk,ahead=V.fixed?0:.6*(1-sk);
     const PX=P.climb?P.climb.vx:P.x,PY=P.climb?P.climb.vy:P.y,el=P.climb?P.climb.vh:(P.sit&&P.sit.zone==='sauna'?P.sit.h:0);
     tmp.set((PX+(so.x-PX)*.5*sk)*S+Math.sin(yaw)*ahead,V.look*(1-sk)+1.1*sk+el*.8,(PY+(so.y-PY)*.5*sk)*S+Math.cos(yaw)*ahead);ct.lerp(tmp,1-Math.exp(-dt*10));
     tmp2.set(ct.x-Math.sin(yaw)*Math.cos(pit)*dd,ct.y+Math.sin(pit)*dd,ct.z-Math.cos(yaw)*Math.cos(pit)*dd);if(tmp2.y<.4)tmp2.y=.4;cp.lerp(tmp2,1-Math.exp(-dt*9));
@@ -2681,7 +2727,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
     cp.set(ct.x-Math.sin(camYaw)*Math.cos(camPitch)*PREVIEW.d*k2,ct.y+.35+Math.sin(camPitch)*PREVIEW.d*k2,ct.z-Math.cos(camYaw)*Math.cos(camPitch)*PREVIEW.d*k2)}
   sun.position.set(ct.x-LT.sx,LT.sy,ct.z+LT.sz);sun.target.position.copy(ct);
   cam.position.copy(cp);if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.4)}cam.lookAt(ct);
-  if(P&&P.m&&PERF.frame%3===0){tmp.set(P.x*S,1.2,P.y*S);ray.set(cam.position,tmp2.copy(tmp).sub(cam.position).normalize());ray.far=cam.position.distanceTo(tmp);const hits=new Set(ray.intersectObjects(wallMeshes,false).map(h=>h.object));
+  if(P&&P.m&&PERF.frame%3===0){const hits=new Set(),tg=[[P.x,P.y]];if(SIDE.k>.2&&SIDE.o)tg.push([SIDE.o.x,SIDE.o.y],[(P.x+SIDE.o.x)/2,(P.y+SIDE.o.y)/2]);for(const [qx,qy] of tg){tmp.set(qx*S,1.2,qy*S);ray.set(cam.position,tmp2.copy(tmp).sub(cam.position).normalize());ray.far=cam.position.distanceTo(tmp);for(const h of ray.intersectObjects(wallMeshes,false))hits.add(h.object)}
     for(const w of wallMeshes){const o=hits.has(w)?.18:1;w.material.opacity+=(o-w.material.opacity)*Math.min(1,dt*24);w.material.depthWrite=w.material.opacity>.9}}
   labelTick();
   R.render(scene,cam);
