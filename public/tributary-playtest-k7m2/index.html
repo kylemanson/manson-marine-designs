@@ -282,6 +282,11 @@ const walls=[
 ];
 MAP0.walls=JSON.parse(JSON.stringify(walls));if(MAPD&&Array.isArray(MAPD.walls)){walls.length=0;walls.push(...MAPD.walls.filter(w=>Array.isArray(w)&&w.length>=4))}
 {const y0=610,y1=670;for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(['saunaglass','glass'].includes(w[4])||w[3]<w[2])continue;if(w[0]<745&&w[0]+w[2]>722&&w[1]<y1&&w[1]+w[3]>y0){const parts=[];if(w[1]<y0-4)parts.push([w[0],w[1],w[2],y0-w[1],w[4]]);if(w[1]+w[3]>y1+4)parts.push([w[0],y1,w[2],w[1]+w[3]-y1,w[4]]);walls.splice(i,1,...parts)}}}
+// the old staff room is split: a small staff room to the west and a massage parlour to the east (door from the lobby), with windows on its north wall
+if(!walls.some(w=>w[0]>150&&w[0]<235&&w[1]<30&&w[3]>50&&w[2]<=16))walls.push([190,6,8,104,'plaster']);
+for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[1]<=2&&w[3]<=12&&w[2]>w[3]&&w[4]!=='glass'&&w[0]<215&&w[0]+w[2]>375&&!walls.some(q=>q[4]==='glass'&&q[1]<=2&&q[0]>=210&&q[0]<380)){walls.splice(i,1,[w[0],w[1],215-w[0],w[3],w[4]],[215,w[1],70,w[3],'glass'],[285,w[1],20,w[3],w[4]],[305,w[1],70,w[3],'glass'],[375,w[1],w[0]+w[2]-375,w[3],w[4]])}}
+// onsen: a raised stone hot pool on the balcony behind the sauna
+const ONS={x:1075,y:315,w:110,h:190,rim:14,top:.5,water:.44};
 MAP0.tubs=[[100,600],[220,600],[340,600],[460,600]];MAP0.bar=[615,465];
 const BAR=(MAPD&&Array.isArray(MAPD.bar)&&MAPD.bar.length===2)?MAPD.bar.map(Number):[615,465],BDX=BAR[0]-615,BDY=BAR[1]-465;
 const tubs=((MAPD&&Array.isArray(MAPD.tubs))?MAPD.tubs:MAP0.tubs).map(([x,y],i)=>({i,x,y,w:90,h:90,ax:x+45,ay:y-30}));
@@ -301,16 +306,18 @@ seats.push(
 [420,520,620].forEach(y=>seats.push({x:1130,y,t:'lounge',rot:SE,h:.3,sx:1130,sy:y+40,deck:1}));
 ROOMS.forEach(R0=>[255,300,325].forEach(x=>seats.push({x,y:R0.y0+81,t:'chair',rot:SS,h:.45,sx:x,sy:R0.y0+112,bench:1})));
 MAP0.seats=seats.filter(edSeat).map(s=>({x:s.x,y:s.y,t:s.t,rot:s.rot}));if(MAPD&&Array.isArray(MAPD.seats)){for(let i=seats.length-1;i>=0;i--)if(edSeat(seats[i]))seats.splice(i,1);for(const q of MAPD.seats)seats.push(mkSeat(q))}
+{const inP=q=>q.x>ONS.x-50&&q.x<ONS.x+ONS.w+50&&q.y>ONS.y-30&&q.y<ONS.y+ONS.h+20;const deck=seats.filter(q=>q.t==='lounge'&&q.deck&&q.x>1040&&q.y>300&&q.y<745).sort((a,b)=>a.y-b.y);if(deck.some(inP)){const slots=[555,630,705].filter(y=>!seats.some(q=>!deck.includes(q)&&Math.abs(q.y-y)<40&&q.x>1040));deck.forEach((q,i)=>{if(i<slots.length){q.y=slots[i];q.sy=q.y+40}else seats.splice(seats.indexOf(q),1)})}}
+[[1104,380,SE],[1104,450,SE],[1157,360,SW],[1157,420,SW],[1157,475,SW]].forEach(([x,y,rot])=>seats.push({x,y,t:'soak',rot,h:.1,zone:'onsen',sx:1052,sy:y}));
 seats.forEach(s=>{s.surf=s.h+(s.zone==='sauna'?.044:s.bench?.004:s.t==='lounge'?.036:.031);if(s.bench){s.r=null;return}s.r=s.t==='lounge'?(s.deck?[s.x-35,s.y-16,70,32]:[s.x-16,s.y-35,32,70]):s.t==='chair'?[s.x-17,s.y-17,34,34]:null});
 // furniture solids
-const BARR=[BAR[0],BAR[1],110,30];
+const BARR=[BAR[0],BAR[1],110,30],MTABLES=[[228,22],[318,22]];
 const furn=[
 BARR,[690,505,28,60],[700,672,28,32],
 [495,58,30,46],[700,332,24,124],[396,350,20,34],[396,290,8,52],[700,270,22,60],
 [790,305,110,120],[900,305,120,345],
 [753,453,34,34],[753,543,34,34],[800,445,4,140],
 [230,862,150,40],[945,862,44,44],
-[592,596,14,100],[711,583,10,10],[8,590,8,100],[24,700,30,30],[186,700,30,30],[316,700,30,30],[456,700,30,30],[1040,330,30,30],
+[592,596,14,100],[24,700,30,30],[ONS.x,ONS.y,ONS.w,ONS.h],...MTABLES.map(([x,y])=>[x,y,34,96]),[186,700,30,30],[316,700,30,30],[456,700,30,30],[1040,330,30,30],
 ...ROOMS.flatMap(({y0:y})=>[[232,y+4,110,22],[235,y+72,110,18],[8,y+94,4,46],[62,y+94,4,46],[116,y+94,4,46],[170,y+94,4,46]]),
 ...tubs.map(t=>[t.x-8,t.y-8,t.w+16,t.h+16]),...seats.filter(s=>s.r).map(s=>s.r)
 ];
@@ -318,6 +325,7 @@ const solids=[...walls.map(w=>w.slice(0,4)),...furn];
 const plants=[[39,715],[201,715],[331,715],[471,715],[1055,345],[1060,60],[1130,95]];
 const labels=[[190,80,'STAFF ONLY'],[290,215,"MEN'S"],[290,365,"WOMEN'S"],[625,150,'FRONT DESK'],[880,60,'ENTRANCE'],[560,360,'HALLWAY'],[850,520,'SAUNA'],[1110,520,'BALCONY'],[300,560,'COLD PLUNGES'],[670,445,'KOMBUCHA'],[300,935,'FIRE PIT'],[760,975,'PATIO']];
 MAP0.plants=JSON.parse(JSON.stringify(plants));MAP0.labels=JSON.parse(JSON.stringify(labels));if(MAPD&&Array.isArray(MAPD.plants)){plants.length=0;plants.push(...MAPD.plants)}if(MAPD&&Array.isArray(MAPD.labels)){labels.length=0;labels.push(...MAPD.labels)}
+{const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]>150&&l[0]<230&&l[1]<150);if(so){so[0]=95}if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([290,135,'MASSAGE']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
 const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[672,300],shelf:[711,300]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
 const LINEN={x:300,y:70};
 const acts=[
@@ -329,8 +337,9 @@ const acts=[
    {k:'wc',n:'Washroom',x:R0.wc.x,y:R0.wc.y,tx:168,ty:y+40,room:R0},{k:'change',n:'Change',x:R0.cx,y:R0.cy,tx:R0.cx,ty:y+81,room:R0}]}),
  {k:'desk',n:'Front desk',x:625,y:140,tx:625,ty:96},
  {k:'bucket',n:'Sauna bucket',x:840,y:612,tx:812,ty:612},
- {k:'rinse',n:'Rinse shower',x:690,y:600,tx:716,ty:590,hx:701,hy:594},{k:'rinse',n:'Plunge shower',x:44,y:614,tx:12,ty:614,hx:29,hy:612},{k:'rinse',n:'Plunge shower',x:44,y:666,tx:12,ty:666,hx:29,hy:664},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
- ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t}))
+ {k:'rinse',n:'Shower',x:120,y:492,tx:120,ty:466,hx:120,hy:481},{k:'rinse',n:'Shower',x:240,y:492,tx:240,ty:466,hx:240,hy:481},{k:'rinse',n:'Shower',x:360,y:492,tx:360,ty:466,hx:360,hy:481},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
+ ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t})),
+ ...MTABLES.map(([x,y],i)=>({k:'massage',n:'Massage table',x:i?x-24:x+58,y:y+60,tx:x+17,ty:y+48,tbl:[x+17,y+92]}))
 ];
 {const c={};for(const a of acts){const b=a.k+':'+a.n;c[b]=(c[b]||0)+1;a.id=b+':'+c[b]}}
 MAP0.spots={};for(const a of acts)if(a.k!=='tub')MAP0.spots[a.id]=[a.x,a.y,a.tx,a.ty];
@@ -429,17 +438,17 @@ const tEl=document.getElementById('toasts');
 function toast(msg,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=msg;tEl.prepend(d);while(tEl.children.length>3)tEl.lastChild.remove();setTimeout(()=>d.remove(),3200)}
 function seenBy(){if(inSauna(P)||P.hide)return null;const w=staff.filter(s=>s.stun<=0&&!(s.busyT>0)&&!s.aid&&dist(s,P)<350&&los(s,P)).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(w)w.sawT=40;return w}
 const annoyed=s=>(s.sawT>0&&P.sus>20)||P.sus>75;
-function standUp(instant){if(instant===true&&P.climb){P.climb=null}const s=P.sit;if(!s)return;P.x=s.sx;P.y=s.sy;s.by=null;P.sit=null;if(s.zone==='sauna'&&instant!==true)startClimb(P,climbPath(s).reverse(),null)}
+function standUp(instant){if(instant===true&&P.climb){P.climb=null}const s=P.sit;if(!s)return;P.x=s.sx;P.y=s.sy;s.by=null;P.sit=null;if(s.zone==='onsen'){P.wet=1}if((s.zone==='sauna'||s.zone==='onsen')&&instant!==true)startClimb(P,climbPath(s).reverse(),null)}
 // ---- sauna benches: you climb the tiers to your seat and climb back down when you get up (player and guests) ----
 const SROWY=[405,365,325],SROWX=[920,960,1000];
-function climbPath(s,from){const pts=[{x:from?from.x:s.sx,y:from?from.y:s.sy,h:0}];for(let t=1;t<=s.tier;t++)pts.push(s.rot===SS?{x:s.x,y:SROWY[t-1],h:TIERH[t]+.044}:{x:SROWX[t-1],y:s.y,h:TIERH[t]+.044});return pts}
+function climbPath(s,from){const pts=[{x:from?from.x:s.sx,y:from?from.y:s.sy,h:0}];if(s.zone==='onsen'){const ix=ONS.x+ONS.rim+15;pts.push({x:ONS.x+ONS.rim/2,y:s.y,h:ONS.top+.01},{x:ix,y:s.y,h:.06});if(Math.abs(s.x-ix)>3)pts.push({x:s.x,y:s.y,h:.06});return pts}for(let t=1;t<=s.tier;t++)pts.push(s.rot===SS?{x:s.x,y:SROWY[t-1],h:TIERH[t]+.044}:{x:SROWX[t-1],y:s.y,h:TIERH[t]+.044});return pts}
 function startClimb(c,pts,done){const a=pts[0],b=pts[1]||a;c.climb={pts,i:0,f:0,done,vx:a.x,vy:a.y,vh:a.h,dh:b.h-a.h,yaw:Math.atan2(b.x-a.x,b.y-a.y)}}
 function climbTick(c,dt){const C=c.climb;if(!C)return;if(C.pts.length<2){c.climb=null;C.done&&C.done();return}const a=C.pts[C.i],b=C.pts[C.i+1],dh=b.h-a.h,dur=.42+Math.abs(dh)*.8+Math.hypot(b.x-a.x,b.y-a.y)*.004;C.f+=dt/dur;
   if(C.f>=1){C.i++;C.f=0;if(C.i>=C.pts.length-1){const L=C.pts[C.pts.length-1];C.vx=L.x;C.vy=L.y;C.vh=L.h;c.climb=null;C.done&&C.done();return}climbTick(c,0);return}
   const f=C.f,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)},u=dh>=0?ss(.12,.85,f):ss(0,.62,f),hk=dh>=0?ss(0,.62,f):ss(.32,.95,f);
   C.vx=a.x+(b.x-a.x)*u;C.vy=a.y+(b.y-a.y)*u;C.vh=a.h+dh*hk+(dh<0?.03*Math.sin(Math.PI*f):0);C.dh=dh;if(Math.hypot(b.x-a.x,b.y-a.y)>.5)C.yaw=Math.atan2(b.x-a.x,b.y-a.y)}
-function sitAt(s){if(s.zone!=='sauna'){P.sit=s;s.by=P;P.x=s.x;P.y=s.y;return}
-  P.pendSeat=null;s.claim=P;startClimb(P,climbPath(s,{x:P.x,y:P.y}),()=>{if(s.claim===P)s.claim=null;if(s.by&&s.by!==P){toast('Someone beat you to that spot.');startClimb(P,climbPath(s,{x:P.x,y:P.y}).reverse(),null);return}P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.tier===3)toast('Top bench: the hottest spot. Heat builds faster up here.')})}
+function sitAt(s){if(s.zone!=='sauna'&&s.zone!=='onsen'){P.sit=s;s.by=P;P.x=s.x;P.y=s.y;return}
+  P.pendSeat=null;s.claim=P;startClimb(P,climbPath(s,{x:P.x,y:P.y}),()=>{if(s.claim===P)s.claim=null;if(s.by&&s.by!==P){toast('Someone beat you to that spot.');startClimb(P,climbPath(s,{x:P.x,y:P.y}).reverse(),null);return}P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.tier===3)toast('Top bench: the hottest spot. Heat builds faster up here.');if(s.zone==='onsen'){P.onsT=0;if(!P.clean){P.clean=1;const w=seenBy();if(w)P.sus=Math.min(100,P.sus+5);toast('Into the onsen without showering first? That\'s a big no-no. Rinse before you soak.','bad')}else toast('Ahh. Hot spring water, about 40°C. Soak and let the sauna-plunge rounds settle in.','good')}})}
 // tapping a highlighted seat: walk to the foot of the benches, then climb up and sit
 function pickSeat(s){if(s.by||(s.claim&&s.claim!==P)||P.climb)return;P.use=null;if(P.pendSeat&&P.pendSeat.claim===P)P.pendSeat.claim=null;s.claim=P;P.pendSeat=s;const tg={x:s.sx,y:s.sy};
   if(Math.hypot(P.x-tg.x,P.y-tg.y)<12){sitAt(s);return}P.auto={c:tg,act:null,path:findPath(P,tg),t:0,fn:()=>{if(!s.by)sitAt(s);else{s.claim=null;P.pendSeat=null}}};P.path=P.auto.path}
@@ -465,7 +474,7 @@ function getOptions(){OPT_AT=null;
   if(P.hide)return[opt('Leave the washroom',leaveWC,{b:'OUT'})];
   if(P.tub)return[opt('Climb out of the plunge',()=>startTub('out',P.tub),{b:'OUT'})];
   if(P.climb)return[];
-  if(P.sit)return[opt(P.sit.zone==='sauna'?'Stand up':'Get up',()=>standUp(),{b:'UP'})];
+  if(P.sit)return[opt(P.sit.zone==='sauna'?'Stand up':P.sit.zone==='onsen'?'Climb out of the onsen':'Get up',()=>standUp(),{b:'UP'})];
   if(P.use)return[];
   if(P.x>exitZ.x&&P.x<exitZ.x+exitZ.w&&P.y<exitZ.y+30)return[opt('Leave the spa',()=>finish('left'),{b:'EXIT'})];
   let best=null,bd=1e9;const cand=(d,o)=>{if(d<bd){bd=d;best=o}};
@@ -473,7 +482,7 @@ function getOptions(){OPT_AT=null;
   for(const s of seats){const d=Math.hypot(s.sx-P.x,s.sy-P.y);if(d<28&&!s.by)cand(d+2,{k:'seat',s})}
   if(!best)return[];
   OPT_AT=best.k==='seat'?{x:best.s.x,y:best.s.y,h:best.s.h+.95}:{x:best.a.x,y:best.a.y,h:1.55};
-  if(best.k==='seat'){const s=best.s;return[opt(s.zone==='sauna'?'Sit on the '+tierName[s.tier]:s.t==='chair'?'Sit down':'Relax on the lounger',()=>sitAt(s),{b:'SIT'})]}
+  if(best.k==='seat'){const s=best.s;return[opt(s.zone==='sauna'?'Sit on the '+tierName[s.tier]:s.zone==='onsen'?(P.dressed==='street'?'Onsen (change into swimwear first)':'Soak in the onsen'):s.t==='chair'?'Sit down':'Relax on the lounger',()=>{if(s.zone==='onsen'&&P.dressed==='street'){toast('Swimwear only in the onsen. Change first.');return}sitAt(s)},{b:'SIT'})]}
   const a=best.a;
   if(a.k==='desk'){const sl=`${fmtH(state.end-2)}–${fmtH(state.end)}`;return P.paid?[opt('You\'re checked in (wristband on)',()=>toast('Mika: "Enjoy your visit!"'))]:[opt(`Check in ${sl}: ${state.fee===25?'class pass':'drop-in'} ($${state.fee})`,()=>checkIn(state.fee),{b:'PAY'}),opt(`Pay ${state.fee===25?'drop-in ($50)':'class pass ($25)'} instead`,()=>checkIn(state.fee===25?50:25))]}
   if(a.k==='change')return[opt(P.dressed==='street'?'Change into swimwear':'Change into street clothes',()=>startChange(a),{b:'CHANGE'})];
@@ -488,6 +497,7 @@ function getOptions(){OPT_AT=null;
     if(P.robeHung===r+1&&!P.robe&&!P.robeArm)o.push(opt('Put your robe back on',go('unhang'),{b:'ROBE'}));
     if(o.length)return o;
     return[opt('Robe rack',()=>toast(P.robeHung||P.towelHung?'Your things are on the other rack.':'Nothing of yours here. The desk rack and the hallway have robes and towels.'))]}
+  if(a.k==='massage'){if(P.dressed==='street')return[opt('Massage table',()=>toast('Change into swimwear (or your robe) first, then hop on.'))];return[opt('Lie down for a massage',()=>{P.use=null;P.x=a.tbl[0];P.y=a.tbl[1];P.face=Math.PI;P.act={k:'massage',t:0,d:9,a}},{b:'RELAX'})]}
   if(a.k==='rinse'){if(P.dressed==='street')return[opt('Rinse shower',()=>toast('You\'d soak your street clothes. Change into swimwear first.'))];
     if(P.robe)return[opt('Hang your robe on the hook and rinse off',()=>{P.robe=0;P.robeArm=1;P.face=faceTo(a.tx,a.ty);P.act={k:'rinse',t:0,d:3.6,a}},{b:'RINSE'})];
     return[opt(P.sweaty?'Quick rinse before the plunge':'Rinse off under the shower',()=>{P.face=faceTo(a.tx,a.ty);P.act={k:'rinse',t:0,d:3.6,a}},{b:'RINSE'})]}
@@ -575,6 +585,7 @@ function actEffect(k,A={}){const rk=(A.r||0)+1;
   if(k==='takeT'){P.towel=1;P.towelHung=0}
   if(k==='takeDry'){P.towel=1;P.towelHung=0;P.act=null;P.act={k:'dry',t:0,d:2.4,r:A.r};return}
   if(k==='rinse'){P.wet=1;P.sweaty=0;P.clean=1;P.heatT=Math.max(0,(P.heatT||0)-4);toast(P.phase==='heated'?'Rinsed off. Now the plunge!':'Fresh and clean. Sauna time!','good')}
+  if(k==='massage'){P.health=Math.min(100,P.health+12);svcUse('Massage',14,false,1.2)}
   if(k==='dry'){P.wet=0;P.health=Math.min(100,P.health+1);toast('All dry. Ahh.','good')}
   if(k==='unhang'){P.robe=1;P.robeHung=0;toast('Robe back on. Cosy.','good')}
   if(k==='change'){P.dressed=P.dressed==='street'?'swim':'street';if(P.dressed==='street'){P.robe=0;P.robeArm=0;P.towel=0;P.wet=0}else if(P.robeArm){P.robeArm=0;P.robe=1}toast(P.dressed==='swim'?(P.robe?'Changed into swimwear and your robe. Towel over your arm.':'Changed into swimwear. Sauna time!'):'Back in street clothes.','good')}
@@ -712,7 +723,7 @@ function dragOut(s){if(!state.on||state.drag)return;s=s&&staff.includes(s)?s:(st
   endFight();conf.classList.remove('on');state.paused=false;hideIncoming();if(chatC)closeChat();standUp(true);if(P.tub){P.tub=null}P.hide=null;P.anim=null;P.cs=null;P.atk=null;P.kv=null;P.use=null;P.act=null;
   Object.assign(s,{cs:null,atk:null,stun:0,fight:0,chase:0,task:null});if(Math.hypot(s.x-P.x,s.y-P.y)>40){s.x=P.x+20;s.y=P.y}s.path=findPath(s,{x:880,y:28});state.drag={s,t:0};
   toast(`${s.n} grabs you and drags you to the front door!`,'bad')}
-const AID={x:200,y:80};
+const AID={x:95,y:80};
 function startFaint(){if(state.faint||!state.on)return;standUp(true);if(chatC)closeChat();hideIncoming();if(state.fightS)endFight();state.pm=null;if(P.tub){P.x=P.tub.ax;P.y=P.tub.ay;P.tub=null}if(P.hide)leaveWC();
   P.anim=null;P.use=null;P.act=null;P.auto=null;P.atk=null;P.jump=null;P.health=1;P.cs={k:'down',t:0,d:1e9};P.kv=null;P.faints=(P.faints||0)+1;state.faint={t:0,hp:'down'};
   bubble(P,'Whoa... everything is spinning...',{d:2.4});shake=.2;toast('You fainted! Too much heat, not enough water or rest.','bad')}
@@ -804,8 +815,8 @@ const BANK=[
 const randBetween=(a,b)=>a+Math.random()*(b-a),gameMin=m=>m*60/TF; // game minutes -> real seconds
 function roomOf(g){return ROOMS.find(R0=>R0.sex===(g.def.sex))}
 function goTo(g,x,y){g.path=findPath(g,{x,y});g.dest={x,y};if(!g.path.length&&Math.hypot(g.x-x,g.y-y)>20){const c=freeCell(g.x,g.y);if(c>=0){g.x=(c%GW)*CS+5;g.y=((c/GW)|0)*CS+5;g.path=findPath(g,{x,y})}}}
-function standG(g){if(!g.seat)return;const s=g.seat;g.x=s.sx;g.y=s.sy;s.by=null;g.seat=null;if(s.zone==='sauna')startClimb(g,climbPath(s).reverse(),null)}
-function npcSit(g,s,dwell){if(s.zone!=='sauna'){s.by=g;g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit';return}s.by=g;g.sub='climb';startClimb(g,climbPath(s,{x:g.x,y:g.y}),()=>{g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit'})}
+function standG(g){if(!g.seat)return;const s=g.seat;g.x=s.sx;g.y=s.sy;s.by=null;g.seat=null;if(s.zone==='sauna'||s.zone==='onsen')startClimb(g,climbPath(s).reverse(),null)}
+function npcSit(g,s,dwell){if(s.zone!=='sauna'&&s.zone!=='onsen'){s.by=g;g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit';return}s.by=g;g.sub='climb';startClimb(g,climbPath(s,{x:g.x,y:g.y}),()=>{g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit'})}
 function spawnGuest(def,inside){const g={n:def.n,def,hair:def.hair,suit:def.suit,skin:def.skin,hat:CHARS[def.n]?!!CHARS[def.n].hat:BANK.indexOf(def)%3===1,x:870+Math.random()*20,y:-70,r:11,st:inside?'routine':'arrive',dressed:inside?'swim':'street',rounds:1+Math.floor(Math.random()*3),phase:null,sub:'go',t:0};
   guests.push(g);g.m=makeChar(g.suit,g.hair,g.skin,0,g.n);g.m.g.position.set(g.x*S,0,g.y*S);return g}
 function despawn(g){standG(g);if(g.stall){g.stall.by=null;g.stall.closed=0;g.stall=null}if(g.tub){g.tub.by=null;g.tub=null}seats.forEach(s=>{if(s.claim===g)s.claim=null});if(chatC===g)closeChat();if(state.pm===g)state.pm=null;if(inc&&inc.c===g)hideIncoming();if(state.fightS===g)endFight();
@@ -1085,7 +1096,7 @@ function update(dt){
     P.x=a[0]+(b[0]-a[0])*u;P.y=a[1]+(b[1]-a[1])*u;P.animH=a[2]+(b[2]-a[2])*u;P.face=A.k==='in'?0:Math.PI;
     if(A.t>=A.d){if(A.k==='out'){P.wet=1}if(A.k!=='out'){P.tub=A.tub;if(A.k==='cannon')cannonSplash(A.tub);else toast('Brrr! Cold plunge 3–11°C. 1–3 minutes is ideal.')}else{P.tub=null}P.anim=null}}
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
-  climbTick(P,dt);seatMkTick();if(P.pendSeat&&!P.auto&&!P.climb){if(P.pendSeat.claim===P)P.pendSeat.claim=null;P.pendSeat=null}
+  climbTick(P,dt);seatMkTick();onsenTick(dt);if(P.sit&&P.sit.zone==='onsen'){P.onsT=(P.onsT||0)+dt;P.health=Math.min(100,P.health+.35*dt);P.core+=(37.7-P.core)*Math.min(1,dt*.02);P.wet=1;if(P.onsT>40){P.onsT=0;svcUse('Onsen soak',8,true)}}if(P.pendSeat&&!P.auto&&!P.climb){if(P.pendSeat.claim===P)P.pendSeat.claim=null;P.pendSeat=null}
   const m=Math.hypot(mx,my),busy=P.anim||P.tub||(P.act&&P.act.k!=='drink')||P.cs||P.atk||state.faint||P.chg||P.climb;
   if(m>.15&&!busy&&P.sit){standUp();P.mv=0}
   if(m>.15&&!busy&&!P.climb){if(P.use)P.use=null;mx/=Math.max(1,m);my/=Math.max(1,m);const sp=(keys.shift||joy.run)?175:110,yw=VIEWS[view].fixed?Math.PI:camYaw,fw=-my,rt=mx,wx=Math.sin(yw)*fw-Math.cos(yw)*rt,wz=Math.cos(yw)*fw+Math.sin(yw)*rt;const dzk=P.dizzy||0,dr=dzk*.7*Math.sin(state.t*1.3),cw=Math.cos(dr),sw2=Math.sin(dr);moveAssist(P,(wx*cw-wz*sw2)*sp*dt*(1-.35*dzk),(wx*sw2+wz*cw)*sp*dt*(1-.35*dzk));P.dir=Math.atan2(wx,wz);P.inFwd=fw/Math.max(.01,Math.hypot(fw,rt));P.mv=sp}else P.mv=0;
@@ -1115,7 +1126,7 @@ function update(dt){
   if(inc){inc.t+=dt;if(inc.t>7||dist(inc.c,P)>420)hideIncoming()}
   combatTick(dt);if(!state.on)return;mindTick(dt);
   if(P.use){P.use.t+=dt;if(dist(P,P.use.a)>34)P.use=null;else if(P.use.t>=(P.use.dur||P.use.a.d)){complete(P.use.a,P.use.g);P.use=null}else if(P.use.a.k==='komb'&&P.use.g){const k=Math.min(1,dt*4);P.x+=(P.use.a.tx-P.x)*k;P.y+=(P.use.a.ty+28-P.y)*k}}
-  if(P.act){const A=P.act;A.t+=dt;if(!A.done&&A.t>=A.d*.55){A.done=1;actEffect(A.k,A)}if(P.act===A&&A.t>=A.d)P.act=null}
+  if(P.act){const A=P.act;A.t+=dt;if(!A.done&&A.t>=A.d*.55){A.done=1;actEffect(A.k,A)}if(P.act===A&&A.t>=A.d){if(A.k==='massage'){P.x=A.a.x;P.y=A.a.y}P.act=null}}
   // sauna / plunge points (5 min of sauna, 1 min of plunge, game time)
   if(inSauna(P)){if(P.sTime>300&&!P.visit.saunaPaid){P.visit.saunaPaid=1;svcUse('Sauna session',8,true)}}else P.visit.saunaPaid=0;
   if(P.tub&&!P.anim&&P.pTime>60&&!P.visit.tubPaid){P.visit.tubPaid=1;svcUse('Cold plunge',8,true)}
@@ -1313,7 +1324,7 @@ for(const t of tubs){const side=cedar(1.6,1);
   box(t.x,t.y,t.w,t.h,.02,std('#8fa4aa',.4),.01);box(t.x,t.y,t.w,t.h,.02,water,.72,false);
   box(t.x+25,t.y-24,40,14,.3,cedar(1,1));box(t.x+25,t.y-17,40,9,.6,cedar(1,1));
   {const g=new T.Group();scene.add(g);cylM(g,(t.x+22)*S,.95,(t.y-6)*S,.015,1.1,steel);cylM(g,(t.x+68)*S,.95,(t.y-6)*S,.015,1.1,steel);const top=cylM(g,(t.x+45)*S,1.5,(t.y-6)*S,.015,46*S,steel);top.rotation.z=Math.PI/2}}
-for(const x of [120,240,360]){const g=new T.Group();scene.add(g);cylM(g,x*S,1.05,468*S,.02,2.1,steel);boxM(g,x*S,2.1,474*S,.04,.04,.14,steel);cylM(g,x*S,2.07,481*S,.13,.025,steel)}
+for(const x of [120,240,360]){const g=new T.Group();scene.add(g);cylM(g,x*S,1.05,468*S,.02,2.1,steel);boxM(g,x*S,2.1,474*S,.04,.04,.14,steel);cylM(g,x*S,2.07,481*S,.13,.025,steel);cylM(g,x*S,1.1,467*S,.035,.06,steel).rotation.x=Math.PI/2;const dr=new T.Mesh(new T.CircleGeometry(.26,24),std('#c3d1d7',.25));dr.rotation.x=-Math.PI/2;dr.position.set(x*S,.012,486*S);dr.receiveShadow=true;g.add(dr)}
 // ---- sauna: three tiers in an L (north + east walls), LED strips, cylindrical rock stoves, bucket, door ----
 const benchM=(rx,ry)=>pbr('slats','#e2b47a','#a57140',rx,ry,.7);
 for(const [x,y,w,d,h] of [[790,385,110,40,.45],[790,345,110,40,.85],[790,305,110,40,1.25],[900,305,40,345,.45],[940,305,40,345,.85],[980,305,40,345,1.25]]){box(x,y,w,d,h,benchM(Math.max(w,d)*S/1.2,1));box(x,y,w,d,.04,benchM(Math.max(w,d)*S/1.2,1),h)}
@@ -1334,13 +1345,7 @@ cylM(bucket,0,.16,0,.15,.3,pbr('slats','#b07a45','#6b4524',2,1,.7));cylM(bucket,
 const bucketLadle=new T.Group();bucket.add(bucketLadle);{const l=cylM(bucketLadle,.12,.42,0,.015,.5,pbr('slats','#b07a45','#6b4524',1,1,.7));l.rotation.z=-.5}
 const door=new T.Group();door.position.set(735*S,0,610*S);scene.add(door);
 boxM(door,0,1.0,30*S,.05,2.0,60*S,glass);boxM(door,0,1.98,30*S,.07,.06,60*S,cedar(1,1));boxM(door,0,.03,30*S,.07,.06,60*S,cedar(1,1));boxM(door,0,1.0,58*S,.07,2.0,.05,cedar(1,1));boxM(door,0,1.0,2*S,.07,2.0,.05,cedar(1,1));cylM(door,.06,1.0,50*S,.012,.4,steel);
-// a free-standing rinse shower by the plunges (post, arm, rain head, drain)
-{const g=new T.Group();scene.add(g);cylM(g,716*S,1.05,588*S,.025,2.1,steel);const arm=cylM(g,708.5*S,2.08,591*S,.016,.32,steel);arm.rotation.z=Math.PI/2;arm.rotation.y=-.35;cylM(g,701*S,2.03,594*S,.11,.025,steel);cylM(g,716*S,1.2,588*S,.035,.06,steel);
-  const dr=new T.Mesh(new T.CircleGeometry(.28,24),std('#c9d6dc',.3));dr.rotation.x=-Math.PI/2;dr.position.set(700*S,.012,596*S);dr.receiveShadow=true;g.add(dr)}
-{const g=new T.Group();scene.add(g);const tl=std('#dfe8ec',.35);box(8,590,8,100,2.25,tl);box(8,588,9,4,2.27,steel);box(8,690,9,4,2.27,steel);
-  for(const y of[612,664]){const arm=cylM(g,22*S,2.08,y*S,.016,.3,steel);arm.rotation.z=Math.PI/2;cylM(g,29*S,2.04,y*S,.12,.025,steel);cylM(g,12*S,1.15,y*S,.035,.08,steel).rotation.z=Math.PI/2;
-    const dr=new T.Mesh(new T.CircleGeometry(.3,24),std('#c3d1d7',.25));dr.rotation.x=-Math.PI/2;dr.position.set(30*S,.012,y*S);dr.receiveShadow=true;g.add(dr)}
-  const sg=label('SHOWER',.55,'#ffffff','rgba(30,90,138,.85)');sg.position.set(14*S,2.45,639*S);scene.add(sg)}
+// the plunge-hall showers are the three on the cedar wall of the women's change room (built with the wall fixtures)
 const SHW=(()=>{const g=new T.Group();scene.add(g);g.visible=false;const wm=new T.MeshBasicMaterial({color:'#8fcdf0',transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide});const c=new T.Mesh(new T.CylinderGeometry(.1,.3,1,18,1,true),wm);g.add(c);
   const dm=new T.MeshBasicMaterial({color:'#b5e0f5',transparent:true,opacity:.95,depthWrite:false});const drops=[];for(let i=0;i<110;i++){const d=new T.Mesh(SPH,dm);d.scale.set(.011,.09,.011);g.add(d);drops.push({d,ph:Math.random(),a:Math.random()*6.283,r:Math.sqrt(Math.random())})}g.userData={c,drops};return g})();
 const PUD=[];{const pm=new T.MeshStandardMaterial({color:lin('#bcd6df'),transparent:true,opacity:.42,roughness:.03,metalness:.1,envMapIntensity:2,depthWrite:false});for(let i=0;i<14;i++){const d=new T.Mesh(new T.CircleGeometry(1,20),pm.clone());d.rotation.x=-Math.PI/2;d.visible=false;d.userData={r:0,key:null,idle:0};scene.add(d);PUD.push(d)}}
@@ -1452,6 +1457,33 @@ box(846,-2,4,10,2.3,steel);box(910,-2,4,10,2.3,steel);box(846,-2,68,10,.12,steel
 const goalArrow=new T.Group();{const am=new T.MeshBasicMaterial({color:lin('#3B8FD0'),transparent:true,opacity:.75,depthWrite:false});const c1=new T.Mesh(CONE,am);c1.scale.set(.16,.28,.16);c1.rotation.x=Math.PI;goalArrow.add(c1)}goalArrow.visible=false;scene.add(goalArrow);
 // ---- seating (rotated to face their view) ----
 const loungeM=pbr('slats','#a57a4e','#5e4128',1,1,.75),cushion=std('#f1ece2',.95);
+// ---- onsen: raised stone pool on the balcony, steaming hot water, a bamboo spout and river rocks ----
+const ONSTEAM=[];{const g=new T.Group();scene.add(g);const st=std('#8f8b84',.92),st2=std('#77736d',.95),cap=std('#a7a29a',.85),{x,y,w,h,rim,top,water}=ONS;
+  box(x,y,w,rim,top,st);box(x,y+h-rim,w,rim,top,st);box(x,y+rim,rim,h-2*rim,top,st);box(x+w-rim,y+rim,rim,h-2*rim,top,st);
+  box(x-2,y-2,w+4,rim+3,.05,cap,top);box(x-2,y+h-rim-1,w+4,rim+3,.05,cap,top);box(x-2,y+rim,rim+3,h-2*rim,.05,cap,top);box(x+w-rim-1,y+rim,rim+3,h-2*rim,.05,cap,top);
+  box(x+rim,y+rim,w-2*rim,h-2*rim,.05,std('#5f6d70',.9),0,false);
+  box(x+w-rim-14,y+rim,12,h-2*rim,.1,st2,.05,false);box(x+rim+2,y+rim+40,12,100,.1,st2,.05,false);
+  const wm=new T.MeshStandardMaterial({color:lin('#6fb8bf'),transparent:true,opacity:.72,roughness:.08,metalness:.1,emissive:lin('#1d4f55'),emissiveIntensity:.25,depthWrite:false});
+  const wa=new T.Mesh(new T.PlaneGeometry((w-2*rim)*S,(h-2*rim)*S),wm);wa.rotation.x=-Math.PI/2;wa.position.set((x+w/2)*S,water,(y+h/2)*S);wa.renderOrder=2;g.add(wa);
+  // a step up on the walkway side
+  box(x-16,y+60,16,70,.2,cap);
+  // river rocks around the outside and a bamboo spout pouring in at the north end
+  for(const [rx,ry,r] of[[x+w+2,y+30,.16],[x+w+4,y+150,.2],[x+20,y-6,.14],[x+90,y+h+6,.18],[x-6,y+h-20,.15]]){const k=new T.Mesh(new T.IcosahedronGeometry(r,1),st2);k.scale.y=.6;k.position.set(rx*S,r*.5,ry*S);k.castShadow=true;g.add(k)}
+  const bam=std('#9a8a4a',.6);cylM(g,(x+w-30)*S,.75,(y+4)*S,.03,1.5,bam);const sp=cylM(g,(x+w-30)*S,1.3,(y+18)*S,.022,.32,bam);sp.rotation.x=Math.PI/2.3;
+  const stream=new T.Mesh(new T.CylinderGeometry(.008,.012,.78,6),new T.MeshBasicMaterial({color:'#bfe6ee',transparent:true,opacity:.7}));stream.position.set((x+w-30)*S,.92,(y+31)*S);g.add(stream);
+  // steam
+  const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);const tx=new T.CanvasTexture(c);
+  for(let i=0;i<9;i++){const m=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.4}));m.userData={x:(x+rim+10+Math.random()*(w-2*rim-20))*S,z:(y+rim+10+Math.random()*(h-2*rim-20))*S,p:Math.random()};m.renderOrder=4;g.add(m);ONSTEAM.push(m)}}
+function onsenTick(dt){for(const m of ONSTEAM){const u=m.userData;u.p=(u.p+dt*.18)%1;const k=u.p;m.position.set(u.x+Math.sin(k*6+u.z)*.08,ONS.water+.05+k*1.1,u.z);const sc=.35+k*.9;m.scale.set(sc,sc,1);m.material.opacity=.38*Math.sin(Math.PI*k)}}
+// ---- massage parlour: two padded tables with face cradles, towels, oils, a warm lamp and a plant ----
+{const g=new T.Group();scene.add(g);const pad=std('#d9c7ae',.55),wood=std('#8a6240',.6),tw=std('#f4f1ea',.9);
+  for(const [tx,ty] of MTABLES){const cx=(tx+17)*S;for(const [lx,ly] of[[tx+4,ty+8],[tx+30,ty+8],[tx+4,ty+88],[tx+30,ty+88]])cylM(g,lx*S,.36,ly*S,.025,.72,wood);
+    boxM(g,cx,.76,(ty+50)*S,.66,.1,1.78,pad);const fc=new T.Mesh(new T.TorusGeometry(.12,.045,8,20),pad);fc.rotation.x=-Math.PI/2;fc.scale.y=1.25;fc.position.set(cx,.79,(ty+2)*S);g.add(fc);
+    boxM(g,cx,.83,(ty+90)*S,.5,.05,.28,tw);cylM(g,cx,.85,(ty+70)*S,.06,.5,tw).rotation.z=Math.PI/2;boxM(g,(tx+45)*S,.25,(ty+60)*S,.34,.5,.34,wood)}
+  boxM(g,206*S,1.1,60*S,.3,.03,1.3,wood);boxM(g,206*S,.6,60*S,.3,.03,1.3,wood);for(let i=0;i<4;i++){boxM(g,206*S,1.18,(36+i*16)*S,.26,.14,.24,tw);cylM(g,206*S,.68,(40+i*14)*S,.03,.14,std(['#c79a5b','#7aa36b','#b5738a','#d9c26a'][i],.3))}
+  cylM(g,372*S,.8,18*S,.015,1.6,steel);const sh=new T.Mesh(new T.ConeGeometry(.2,.24,16,1,true),new T.MeshBasicMaterial({color:'#ffd9a0',side:T.DoubleSide}));sh.position.set(372*S,1.62,18*S);g.add(sh);const pl=new T.PointLight('#ffcf8a',.6,6,2);pl.position.set(372*S,1.5,18*S);g.add(pl);
+  // window frames (the glass is set into the north wall)
+  for(const wx of[215,305]){boxM(g,(wx+35)*S,.85,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,2.15,6.5*S,70*S,.06,.08,wood);boxM(g,(wx+35)*S,1.5,6.5*S,.04,1.3,.06,wood)}}
 // sauna seat markers: when you walk in, every open seat lights up as a soft square you can tap (blue = lower, yellow = middle, red = top bench)
 const SEATMK=[];{const mkT=(r,g,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),rr=(a,w,h,k)=>{x.beginPath();x.moveTo(a+k,a);x.arcTo(a+w,a,a+w,a+h,k);x.arcTo(a+w,a+h,a,a+h,k);x.arcTo(a,a+h,a,a,k);x.arcTo(a,a,a+w,a,k);x.closePath()};
     x.fillStyle=`rgba(${r},${g},${b},.38)`;rr(8,112,112,22);x.fill();x.lineWidth=7;x.strokeStyle=`rgba(${r},${g},${b},.95)`;rr(8,112,112,22);x.stroke();const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
@@ -1460,7 +1492,7 @@ const SEATMK=[];{const mkT=(r,g,b)=>{const c=document.createElement('canvas');c.
     mk.position.set(s.x*S,s.surf+.008,s.y*S);mk.rotation.y=s.rot;mk.renderOrder=3;mk.visible=false;mk.userData.seat=s;scene.add(mk);SEATMK.push(mk)}}
 function seatMkTick(){const show=!!(state&&state.on&&P&&inSauna(P)&&!P.sit&&!P.climb&&!P.pendSeat&&P.dressed!=='street'&&!P.hide&&!state.faint),a=.7+.3*Math.sin(performance.now()/1000*3.2);
   for(const mk of SEATMK){const s=mk.userData.seat,v=show&&!s.by&&!s.claim;mk.visible=v;if(v)mk.material.opacity=a}}
-for(const s of seats){if(s.zone==='sauna')continue;const g=new T.Group();g.position.set(s.x*S,0,s.y*S);g.rotation.y=s.rot;scene.add(g);
+for(const s of seats){if(s.zone==='sauna'||s.zone==='onsen')continue;const g=new T.Group();g.position.set(s.x*S,0,s.y*S);g.rotation.y=s.rot;scene.add(g);
   if(s.t==='lounge'){boxM(g,0,.22,.08,.64,.1,1.25,loungeM);const bk=boxM(g,0,.45,-.6,.64,.08,.6,loungeM);bk.rotation.x=.75;boxM(g,0,.3,.12,.56,.07,1.12,cushion);const bc=boxM(g,0,.5,-.55,.56,.06,.52,cushion);bc.rotation.x=.75;
     for(const dx of[-.28,.28])for(const dz of[-.45,.6])boxM(g,dx,.09,dz,.05,.18,.05,loungeM)}
   else{boxM(g,0,.4,.02,.6,.06,.58,loungeM);const bk=boxM(g,0,.72,-.32,.6,.66,.06,loungeM);bk.rotation.x=-.2;for(const dx of[-.33,.33])boxM(g,dx,.6,.02,.09,.05,.66,loungeM);for(const dx of[-.27,.27])for(const dz of[-.24,.26])boxM(g,dx,.19,dz,.05,.38,.05,loungeM)}}
@@ -1527,7 +1559,7 @@ const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:(y,x,z)=>y>-.04||(y>-.11&&z>.002)
 const NOINK={thigh:(y,x,z)=>y>-.12&&z>-.004,torso:(y,x,z)=>(y<.86&&z>-.004)||(z<0&&Math.abs(x)<.022&&y>.8&&y<1.42)};
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const TPROF={m:[[.755,.004,.004,.004],[.77,.09,.06,.065],[.8,.148,.092,.104],[.86,.162,.099,.118],[.93,.155,.1,.108],[1.0,.145,.103,.096],[1.07,.143,.107,.093],[1.14,.158,.115,.099],[1.21,.175,.121,.104],[1.28,.186,.119,.105],[1.34,.188,.105,.099],[1.39,.16,.08,.08],[1.43,.108,.06,.061],[1.465,.058,.048,.048],[1.51,.047,.044,.044],[1.535,.03,.03,.03],[1.545,.004,.004,.004]],
-             f:[[.755,.004,.004,.004],[.77,.095,.06,.068],[.8,.17,.094,.124],[.86,.193,.102,.146],[.93,.18,.098,.13],[1.0,.145,.09,.097],[1.06,.12,.085,.082],[1.12,.126,.09,.084],[1.19,.137,.097,.088],[1.26,.143,.096,.089],[1.32,.148,.088,.086],[1.355,.14,.076,.076],[1.385,.108,.058,.06],[1.41,.064,.043,.045],[1.435,.039,.034,.035],[1.5,.035,.033,.033],[1.53,.026,.026,.026],[1.545,.004,.004,.004]]};
+             f:[[.755,.004,.004,.004],[.77,.095,.06,.068],[.8,.17,.094,.112],[.86,.193,.102,.129],[.93,.18,.098,.119],[1.0,.145,.09,.097],[1.06,.12,.085,.082],[1.12,.126,.09,.084],[1.19,.137,.097,.088],[1.26,.143,.096,.089],[1.32,.148,.088,.086],[1.355,.14,.076,.076],[1.385,.108,.058,.06],[1.41,.064,.043,.045],[1.435,.039,.034,.035],[1.5,.035,.033,.033],[1.53,.026,.026,.026],[1.545,.004,.004,.004]]};
 const LIMB0={up:[[.035,.004],[.031,.024],[.018,.042],[0,.051],[-.04,.054],[-.1,.05],[-.17,.045],[-.24,.04],[-.29,.036],[-.31,.03],[-.325,.004]],
  fore:[[.035,.004],[.03,.028],[.01,.037],[-.04,.042],[-.1,.038],[-.17,.031],[-.23,.026],[-.265,.024],[-.28,.004]],
  thighF:[[.085,.004],[.08,.046],[.055,.086],[0,.095],[-.08,.091],[-.16,.081],[-.25,.069],[-.33,.057],[-.4,.048],[-.44,.045],[-.46,.004]],
@@ -1572,7 +1604,7 @@ const EDGEN={th:'Top edge',tl:'Top bottom edge',bh:'Waistline',bl:'Leg opening',
 function suitBands(fem,C,k){const E=C.edges||{},e=(n,th)=>edgeAt(E[n],th),T=[],L=[];
   if(fem){const botLo=th=>C.len>0?.745:.8+C.leg*Math.abs(Math.sin(th))+e('bl',th);
     if(k==='bikini'){const sideT=C.sides&&C.sides!=='band';T.push({key:'bot',lo:botLo,hi:th=>{const h=C.rise-.012*Math.max(0,Math.cos(th))+e('bh',th);if(!sideT)return h;const l=botLo(th);return l+(h-l)*sstep(.9,.74,Math.abs(Math.sin(th)))}});
-      T.push({key:'top',lo:th=>{const t=sstep(-.35,.25,Math.cos(th)),bLo=C.back-.045;return(C.topLo<1.12?C.topLo:bLo+(C.topLo-bLo)*t)+e('tl',th)},hi:(th,x)=>topEdge(C,x,Math.cos(th))+e('th',th)})}
+      T.push({key:'top',lo:th=>{const t=sstep(-.35,.25,Math.cos(th)),bLo=C.back-.045;return(C.topLo<1.12?C.topLo:bLo+(C.topLo-bLo)*t)-(C.topDrop||0)*t+e('tl',th)},hi:(th,x)=>topEdge(C,x,Math.cos(th))+e('th',th)})}
     else T.push({key:'one',lo:botLo,hi:(th,x)=>topEdge(C,x,Math.cos(th))+e('th',th)});
     if(C.len>0)L.push({key:'leg',lo:th=>-C.len+e('lg',th),hi:()=>.062})}
   else{T.push({key:'men',band:!!C.band,lo:()=>.745,hi:th=>C.rise+e('bh',th)});if(!(C.loose&&C.len>.02))L.push({key:'leg',lo:th=>-C.len+e('lg',th),hi:()=>.062})}
@@ -1626,14 +1658,14 @@ function shapeSampler(o){
   let HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8);const THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
   let hipAdd=0;const torsoAt=(y,th,bridge)=>{const mm=shapeW(SHP,y),[w0,f0,b0]=profAt(P,y),w=w0*mm+hipAdd*(y<.84?1:Math.exp(-(((y-.84)/.075)**2))),f=f0*(1+(mm-1)*.5)*(1+((SHP.belly||1)-1)*Math.exp(-(((y-1.0)/.075)**2))),b=b0*(1+(mm-1)*.5)*(1-(F?.11:.14)*sstep(.83,.74,y)*(bridge?.6:1))*(1+((SHP.back||1)-1)*Math.exp(-(((y-1.26)/.12)**2)))*(1-(F?.1:.06)*Math.exp(-(((y-.975)/.048)**2))*(bridge?.5:1)),sx=Math.sin(th),cz=Math.cos(th),nR=2+.28*(SHP.round||1)+(cz<0?.12*(SHP.round||1)+.8*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.09)**2)):.25*(SHP.hipRound||1)*Math.exp(-(((y-.86)/.08)**2))),pe=2/nR,sp_=v=>Math.sign(v)*Math.pow(Math.abs(v),pe);let x=w*sp_(sx),z=(cz>0?f:b)*sp_(cz);
     if(cz>0){const ch=(SHP.chest||1)*(SHP.bust||1);let a;
-      if(F){const A=.038*ch,cy=1.215+((SHP.bustLift||1)-1)*.045,bw=.047*(SHP.bustWidth||1),bs=.07*(SHP.bustSpread||1),qh=2*Math.max(.6,Math.min(1.6,SHP.bustProj||1)),pu=2*Math.max(.55,Math.min(1.6,SHP.bustTop||1)),lo=xx=>Math.exp(-Math.pow(Math.abs(xx/bw),qh)),rB=bs*.92,
-          vy=y>=cy?Math.exp(-Math.pow((y-cy)/(.066*(SHP.bustUpper||1)),pu)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),yb=cy-rB*.62*(SHP.bustLower||1)*Math.sqrt(Math.max(0,1-(dx/rB)**2)),e=Math.max(0,Math.min(1,(y-yb+.002)/.024));return Math.sqrt(1-(1-e)*(1-e))})();a=A*vy*(lo(x-bs)+lo(x+bs));
+      if(F){const A=.038*ch,bk=Math.max(.85,1+.42*(ch-1)),cy=1.215+((SHP.bustLift||1)-1)*.045-Math.max(0,ch-1)*.022,bw=.047*(SHP.bustWidth||1)*Math.max(.9,1+.22*(ch-1)),bs=.07*(SHP.bustSpread||1),qh=2*Math.max(.6,Math.min(1.6,SHP.bustProj||1)),pu=2*Math.max(.55,Math.min(1.6,SHP.bustTop||1)),lo=xx=>Math.exp(-Math.pow(Math.abs(xx/bw),qh)),rB=bs*.92,
+          vy=y>=cy?Math.exp(-Math.pow((y-cy)/(.066*bk*(SHP.bustUpper||1)),pu)):(()=>{const ax=Math.abs(x),dx=Math.min(rB,Math.abs(ax-bs)),yb=cy-rB*.62*bk*(SHP.bustLower||1)*Math.sqrt(Math.max(0,1-(dx/rB)**2)),e=Math.max(0,Math.min(1,(y-yb+.002)/(.024*bk)));return Math.sqrt(1-(1-e)*(1-e))})();a=A*vy*(lo(x-bs)+lo(x+bs));
         a-=A*(.5+.25*sstep(cy+.01,cy-.04,y))*(SHP.cleavage||1)*Math.exp(-((x/(.013+.008*sstep(cy,cy-.05,y)))**2))*sstep(cy+.09,cy+.03,y)*sstep(cy-.075,cy-.035,y)*(bridge?0:1);if(bridge)a=Math.max(a,A*vy*.8*Math.exp(-((x/.075)**2)))}
       else{const A=.014*ch,cy=1.25+((SHP.bustLift||1)-1)*.04,vy=Math.exp(-(((y-cy)/(y>cy?.05*(SHP.bustUpper||1):.022*(SHP.bustLower||1)))**2)),bw=.058*(SHP.bustWidth||1),bs=.075*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs))-.003*(SHP.cleavage??1)*Math.exp(-((x/.01)**2))*sstep(1.17,1.2,y)*sstep(1.37,1.33,y)*(bridge?0:1)}
       a+=.005*(B(x,y,.06,1.4,.06,.014)+B(x,y,-.06,1.4,.06,.014));z+=a*cz;if((SHP.bustAngle||1)!==1)x+=a*cz*Math.sign(x)*.7*((SHP.bustAngle||1)-1)}
     else{// two separate glutes: fuller low down, a crisp fold underneath, a cleft between (fabric bridges it)
-      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));const gk=Math.max(.75,1+.6*(gs-1));// bigger glutes get taller as well as deeper, so they stay round instead of turning into a wedge
-      if(y>=cy){const t=(y-cy)/((F?.085:.07)*Math.max(.8,1+.4*(gs-1)));return Math.exp(-Math.pow(t,2+.5*rr))}// below the centre line each glute's outline is a semicircle (radius = its distance from the middle, so the two meet at the cleft); the bulge rounds off like a dome at that edge
+      const gs=SHP.glutes||1,A=(F?.027:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));const gk=Math.max(.75,1+.6*(gs-1));// bigger glutes get taller as well as deeper, so they stay round instead of turning into a wedge
+      if(y>=cy){const t=(y-cy)/((F?.1:.07)*Math.max(.8,1+.4*(gs-1)));return Math.exp(-Math.pow(t,2+.5*rr))}// below the centre line each glute's outline is a semicircle (radius = its distance from the middle, so the two meet at the cleft); the bulge rounds off like a dome at that edge
       // smooth version: the fold depth below the centre line follows a semicircle (soft-floored so it never pinches to zero), and the bulge eases from 0 at the fold to 1 at the centre line with matching slope there
       const ax0=Math.abs(x),R=cx0*(SHP.gluteUnder||1),q=Math.min(1,Math.abs(ax0-cx0)/cx0),Dc=R*Math.sqrt(Math.max(0,1-q*q)),D=Math.sqrt(Dc*Dc+.018*.018)*gk,u=Math.max(0,Math.min(1,(y-(cy-D))/D)),e=.03,uu=(u+e)/(1+e),v0=Math.sqrt(1-(1-e/(1+e))**2);// round underside: a quarter ellipse from the fullest point down to the fold, with a tiny fillet at the fold
       return u<=0?0:Math.max(0,(Math.sqrt(1-(1-uu)**2)-v0)/(1-v0))})();
@@ -1818,8 +1850,8 @@ const CUTP={
  top:{tri:['Triangle',{topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,bow:0}],cross:['Cross-back',{topHi:1.285,topLo:1.16,neck:'straight',strap:'cross',back:1.22,bow:0}],dstrap:['Double strap',{topHi:1.29,topLo:1.16,neck:'scoop',strap:'double',back:1.25,bow:0}],tiehalter:['Tie halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:1}],bandeau:['Bandeau',{topHi:1.27,topLo:1.172,neck:'straight',strap:'none',back:1.262,bow:0}],
   halter:['Halter',{topHi:1.29,topLo:1.16,neck:'v',strap:'halter',back:1.24,bow:0}],sweet:['Sweetheart',{topHi:1.285,topLo:1.165,neck:'sweet',strap:'thin',back:1.25,bow:0}],
   sport:['Sporty crop',{topHi:1.335,topLo:1.115,neck:'scoop',strap:'wide',back:1.33,bow:0}],tankini:['Tankini',{topHi:1.31,topLo:.95,neck:'scoop',strap:'wide',back:1.3,bow:0}]},
- bot:{classic:['Classic',{rise:.905,leg:.04,len:0,loose:0,sides:'band'}],tie:['Side-tie',{rise:.9,leg:.07,len:0,loose:0,sides:'tie'}],strappy:['Strappy sides',{rise:.92,leg:.06,len:0,loose:0,sides:'double'}],high:['High-waist',{rise:.985,leg:.03,len:0,loose:0,sides:'band'}],cut:['High-cut',{rise:.9,leg:.1,len:0,loose:0,sides:'band'}],
-  boy:['Boyshort',{rise:.925,leg:0,len:.07,loose:0,sides:'band'}],shorts:['Swim shorts',{rise:.95,leg:0,len:.16,loose:1,flare:.4,sides:'band'}],
+ bot:{classic:['Classic',{rise:.94,leg:.04,len:0,loose:0,sides:'band'}],tie:['Side-tie',{rise:.935,leg:.07,len:0,loose:0,sides:'tie'}],strappy:['Strappy sides',{rise:.95,leg:.06,len:0,loose:0,sides:'double'}],high:['High-waist',{rise:.985,leg:.03,len:0,loose:0,sides:'band'}],cut:['High-cut',{rise:.94,leg:.1,len:0,loose:0,sides:'band'}],
+  boy:['Boyshort',{rise:.955,leg:0,len:.07,loose:0,sides:'band'}],shorts:['Swim shorts',{rise:.975,leg:0,len:.16,loose:1,flare:.4,sides:'band'}],
   retro:['Retro high-waist',{rise:1.02,leg:.02,len:0,loose:0,sides:'band'}],ultra:['Ultra high-waist',{rise:1.055,leg:.04,len:0,loose:0,sides:'band'}],hicuthw:['High-waist high-cut',{rise:1.0,leg:.11,len:0,loose:0,sides:'band'}],
   hwtie:['High-waist side-tie',{rise:1.0,leg:.06,len:0,loose:0,sides:'tie'}],hwstrap:['High-waist strappy',{rise:1.01,leg:.07,len:0,loose:0,sides:'double'}],hwboy:['High-rise boyshort',{rise:1.01,leg:0,len:.07,loose:0,sides:'band'}],hwshorts:['High-waist swim shorts',{rise:1.03,leg:0,len:.14,loose:1,flare:.35,sides:'band'}]},
  one:{classic:['Classic',{topHi:1.31,neck:'straight',strap:'thin',back:1.31,leg:.055,len:0,loose:0}],crossb:['Cross-back',{topHi:1.32,neck:'straight',strap:'cross',back:1.08,leg:.06,len:0,loose:0}],dstrap1:['Double strap',{topHi:1.32,neck:'scoop',strap:'double',back:1.24,leg:.055,len:0,loose:0}],tiehalter1:['Tie halter',{topHi:1.33,neck:'v',strap:'halter',back:1.1,leg:.06,len:0,loose:0,bow:1}],hicut:['High-cut',{topHi:1.31,neck:'straight',strap:'thin',back:1.3,leg:.11,len:0,loose:0}],
@@ -1827,7 +1859,7 @@ const CUTP={
   racer:['Sporty racer',{topHi:1.36,neck:'scoop',strap:'wide',back:1.2,leg:.045,len:0,loose:0}],boyleg:['Boyleg',{topHi:1.32,neck:'scoop',strap:'wide',back:1.3,leg:0,len:.08,loose:0}]},
  men:{square:['Square-cut',{rise:.96,len:.05,loose:0,band:1,string:1}],trunks:['Trunks',{rise:.975,len:.11,loose:0,band:1,string:1}],
   swim:['Swim shorts',{rise:.98,len:.17,loose:1,flare:.35,band:1,string:1}],board:['Board shorts',{rise:.985,len:.3,loose:1,flare:.55,band:1,string:1}],jammer:['Jammers',{rise:.975,len:.36,loose:0,band:1,string:0}]}};
-const CUT0={thk:.0095,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,rise:.905,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
+const CUT0={thk:.0095,edges:{},sides:'band',bow:0,topHi:1.282,topLo:1.16,neck:'straight',strap:'thin',back:1.25,rise:.94,leg:.04,len:0,loose:0,flare:.4,band:1,string:1,ps:1,trim:0};
 // the approved cast, with a spread of cuts
 const CASTCUT={Aiko:['tri','classic'],Hana:['bandeau','high'],Mei:['halter','cut'],Minji:['sport','boy'],Priya:['scoopb'],Yuki:['classic'],Gwen:['racer'],Grace:['vneck'],Lucia:['boyleg'],
  Daniel:['board'],Theo:['swim'],Leo:['trunks'],Sam:['jammer'],Marco:['square'],Kai:['board'],Jonah:['trunks'],YOU:['trunks']};
@@ -1890,7 +1922,10 @@ function makeHat(){const pts=[[.158,0],[.158,.012],[.152,.05],[.138,.1],[.112,.1
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;HATM=new T.MeshStandardMaterial({map:t,roughness:1,color:lin('#c4c4c0')})}
 
 function makeChar(suit,hair,sk,isStaff,name,spec){
-  const SP0=spec||specFor(name);if(!isStaff)suit=SP0.suit;hair=SP0.hair;sk=SP0.skin;const BD=SP0.body,HD=SP0.head,CUT=fullCut(SP0),PT=effT(SP0.sex==='f',SP0.prof),BANDS=suitBands(SP0.sex==='f',CUT,SP0.swim);
+  const SP0=spec||specFor(name);if(!isStaff)suit=SP0.suit;hair=SP0.hair;sk=SP0.skin;const BD=SP0.body,HD=SP0.head,CUT=fullCut(SP0),PT=effT(SP0.sex==='f',SP0.prof);
+  // bigger busts reach lower: the front of a bikini top drops with them so it still covers
+  if(SP0.sex==='f'){const ch2=(BD.chest||1)*(BD.bust||1),bk=Math.max(.85,1+.42*(ch2-1)),dr=Math.max(0,ch2-1)*.022+.07*(BD.bustSpread||1)*.92*.62*(BD.bustLower||1)*Math.max(0,bk-1);if(dr>.002)CUT.topDrop=dr}
+  const BANDS=suitBands(SP0.sex==='f',CUT,SP0.swim);
   if(!HATG)makeHat();SWEATM??=new T.MeshStandardMaterial({color:lin('#ffffff'),transparent:true,opacity:.32,roughness:.02,metalness:0,envMapIntensity:2.2,depthWrite:false});
   const L={sex:SP0.sex,style:SP0.style,eye:SP0.eye,street:SP0.street,eyeS:HD.eyes,eyeG:HD.eyeGap},fem=L.sex==='f';
   const g=new T.Group(),body=new T.Bone();g.add(body);
@@ -2026,6 +2061,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   el.innerHTML=`<h2>Create your character</h2>
    <div class="crow">${chip('sex','m','Man')}${chip('sex','f','Woman')}</div>
    <p class="lab">Body type</p><div class="crow">${BTYPES[sp.sex==='f'?'f':'m'].map(([n],i)=>`<button type="button" class="chp${CR.bt===i?' on':''}" data-bt="${i}">${n}</button>`).join('')}</div>
+   ${sp.sex==='f'?`<p class="lab">Bust size</p><div class="crow">${BSIZES.map(([n,v])=>`<button type="button" class="chp${Math.abs(((sp.body||{}).bust||1)-v)<.01?' on':''}" data-bsz="${v}">${n}</button>`).join('')}</div>`:''}
    ${sp.sex==='f'?`<p class="lab">Bust shape</p><div class="crow">${BSHAPES.map(([n],i)=>`<button type="button" class="chp${CR.bs===i?' on':''}" data-bs="${i}">${n}</button>`).join('')}</div>`:''}
    <label class="sl">Build <input type="range" id="crBuild" min="0" max="1" step=".01" value="${CR.build}"><span>slim · strong</span></label>
    <label class="sl">Height <input type="range" id="crHeight" min=".92" max="1.08" step=".005" value="${sp.body.height}"></label>
@@ -2043,7 +2079,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   for(const b of el.querySelectorAll('[data-cut]'))b.onclick=()=>{const [g,k]=b.dataset.cut.split(':');sp.cut={...fullCut(sp),...CUTP[g][k][1]};crRebuild();drawCreator()};
   for(const b of el.querySelectorAll('[data-design]'))b.onclick=()=>{const d=SUITS[+b.dataset.design];Object.assign(sp,{swim:d.swim,pat:d.pat,suit:d.suit,acc:d.acc,cut:{...CUT0,...d.cut}});crRebuild();drawCreator()};
   document.getElementById('crBuild').oninput=e=>{CR.build=+e.target.value;applyBuild();crRebuild()};
-  for(const b of el.querySelectorAll('[data-bt]'))b.onclick=()=>{CR.bt=+b.dataset.bt;applyBType(sp,CR.bt);if(CR.bs!=null)applyBShape(sp,CR.bs);crRebuild();drawCreator()};for(const b of el.querySelectorAll('[data-bs]'))b.onclick=()=>{CR.bs=+b.dataset.bs;applyBShape(sp,CR.bs);crRebuild();drawCreator()};
+  for(const b of el.querySelectorAll('[data-bt]'))b.onclick=()=>{CR.bt=+b.dataset.bt;applyBType(sp,CR.bt);if(CR.bs!=null)applyBShape(sp,CR.bs);crRebuild();drawCreator()};for(const b of el.querySelectorAll('[data-bsz]'))b.onclick=()=>{sp.body={...BODY0,...(sp.body||{}),bust:+b.dataset.bsz};crRebuild();drawCreator()};for(const b of el.querySelectorAll('[data-bs]'))b.onclick=()=>{CR.bs=+b.dataset.bs;applyBShape(sp,CR.bs);crRebuild();drawCreator()};
   document.getElementById('crHeight').oninput=e=>{sp.body.height=+e.target.value;crRebuild()};
   document.getElementById('crTone').oninput=e=>{sp.def=+e.target.value;crRebuild()};
   document.getElementById('crGo').onclick=closeCreator}
@@ -2054,7 +2090,7 @@ function closeCreator(){try{localStorage.setItem('tributary.player',JSON.stringi
 const REPO='kylemanson/manson-marine-designs',CPATH='public/tributary-playtest-k7m2/characters.json';
 let ADM=null;
 const SECT=[['Basics',[['n','Name','text'],['role','Role','select',[['guest','Guest'],['staff','Staff']]],['sex','Body type','select',[['f','Woman'],['m','Man']]],['persona','Personality (the AI plays them like this)','textarea']]],
- ['Body',[['body.height','Height','range',.88,1.12],['body.neck','Neck','range',.8,1.3],['body.shoulders','Shoulders','range',.85,1.25],['body.chest','Chest width','range',.5,1.7],['body.bust','Bust / pecs','range',.4,1.8],['body.bustWidth','Bust / pecs width','range',.7,1.4],['body.bustSpread','Bust / pecs spread','range',.8,1.3],['body.bustLift','Bust / pecs height','range',.7,1.3],['body.bustUpper','Bust upper fullness','range',.6,1.5],['body.bustLower','Bust lower roundness','range',.7,1.6],['body.bustAngle','Bust set (centred ↔ outward)','range',.6,1.6],['body.bustTop','Bust top (sloped ↔ full)','range',.55,1.6],['body.bustProj','Bust profile (conical ↔ dome)','range',.6,1.6],['body.cleavage','Cleavage depth','range',0,2],['body.ribs','Ribcage','range',.85,1.2],['body.waist','Waist','range',.82,1.35],['body.belly','Belly','range',.8,1.5],['body.back','Upper back','range',.85,1.25],['body.hips','Hips','range',.85,1.25],['body.glutes','Rear size','range',.4,1.7],['body.gluteLift','Rear lift','range',.75,1.25],['body.gluteWidth','Glute width','range',.7,1.4],['body.gluteSpread','Glute spread','range',.8,1.3],['body.gluteRound','Rear roundness (side)','range',0,2],['body.gluteUnder','Rear lower curve','range',.7,1.5],['body.round','Torso roundness (top-down)','range',0,2],['body.hipRound','Hip roundness (top-down)','range',0,2],['body.arms','Arms overall','range',.75,1.35],['body.upperArm','Upper arms','range',.8,1.35],['body.forearm','Forearms','range',.8,1.3],['body.legs','Legs overall','range',.82,1.28],['body.thigh','Thighs','range',.8,1.3],['body.calf','Calves','range',.8,1.3]]],
+ ['Body',[['body.height','Height','range',.88,1.12],['body.neck','Neck','range',.8,1.3],['body.shoulders','Shoulders','range',.85,1.25],['body.chest','Chest width','range',.5,1.7],['body.bust','Bust / pecs','range',.4,2.8],['body.bustWidth','Bust / pecs width','range',.7,1.4],['body.bustSpread','Bust / pecs spread','range',.8,1.3],['body.bustLift','Bust / pecs height','range',.7,1.3],['body.bustUpper','Bust upper fullness','range',.6,1.5],['body.bustLower','Bust lower roundness','range',.7,1.6],['body.bustAngle','Bust set (centred ↔ outward)','range',.6,1.6],['body.bustTop','Bust top (sloped ↔ full)','range',.55,1.6],['body.bustProj','Bust profile (conical ↔ dome)','range',.6,1.6],['body.cleavage','Cleavage depth','range',0,2],['body.ribs','Ribcage','range',.85,1.2],['body.waist','Waist','range',.82,1.35],['body.belly','Belly','range',.8,1.5],['body.back','Upper back','range',.85,1.25],['body.hips','Hips','range',.85,1.25],['body.glutes','Rear size','range',.4,1.7],['body.gluteLift','Rear lift','range',.75,1.25],['body.gluteWidth','Glute width','range',.7,1.4],['body.gluteSpread','Glute spread','range',.8,1.3],['body.gluteRound','Rear roundness (side)','range',0,2],['body.gluteUnder','Rear lower curve','range',.7,1.5],['body.round','Torso roundness (top-down)','range',0,2],['body.hipRound','Hip roundness (top-down)','range',0,2],['body.arms','Arms overall','range',.75,1.35],['body.upperArm','Upper arms','range',.8,1.35],['body.forearm','Forearms','range',.8,1.3],['body.legs','Legs overall','range',.82,1.28],['body.thigh','Thighs','range',.8,1.3],['body.calf','Calves','range',.8,1.3]]],
  ['Head and face',[['head.size','Head size','range',.88,1.15],['head.jaw','Jaw: soft ↔ pointed','range',.3,1.7],['head.cheeks','Cheeks','range',0,2.2],['head.eyes','Eye size','range',.78,1.22],['head.eyeGap','Eye spacing','range',.9,1.1]]],
  ['Hair and colours',[['style','Hair style','select',STYLES],['hair','Hair colour','color'],['skin','Skin','color'],['eye','Eye colour','color'],['hat','Wears a sauna hat','check']]],
  ['Street clothes',[['street.0','Shirt colour','color'],['street.1','Pants colour','color']]]];
@@ -2299,6 +2335,8 @@ const BTYPES={f:[['Petite',{height:.93,neck:.95,shoulders:.94,chest:.9,bust:.85,
    ['Apple',{chest:1.08,bust:1.15,ribs:1.08,waist:1.2,belly:1.3,glutes:.95,arms:1.08,legs:.98},.08],
    ['Inverted triangle',{shoulders:1.12,chest:1.1,bust:1.05,back:1.05,waist:.98,hips:.93,glutes:.9,thigh:.95},.25],
    ['Full bust',{chest:1.1,bust:1.45,bustWidth:1.1,bustLower:1.15,waist:.98},.12],
+   ['Very full bust',{chest:1.12,bust:1.9,bustWidth:1.1,bustLower:1.18,waist:.97},.12],
+   ['Busty hourglass',{chest:1.12,bust:2.2,bustWidth:1.12,bustLower:1.2,ribs:.97,waist:.88,hips:1.12,glutes:1.12,thigh:1.05},.12],
    ['Small bust',{chest:.9,bust:.6,bustWidth:.9,cleavage:.5},.15],
    ['Athletic',{shoulders:1.06,bust:.9,bustLift:1.05,waist:.95,belly:.9,glutes:1.15,gluteLift:1.1,arms:1.05,upperArm:1.05,thigh:1.08,calf:1.1},.55],
    ['Muscular',{shoulders:1.12,neck:1.08,chest:1.05,bust:.85,back:1.08,waist:.98,arms:1.15,upperArm:1.15,forearm:1.1,thigh:1.15,calf:1.15,glutes:1.2,gluteLift:1.12},.8],
@@ -2308,6 +2346,7 @@ const BTYPES={f:[['Petite',{height:.93,neck:.95,shoulders:.94,chest:.9,bust:.85,
  m:[['Slim',{neck:.94,shoulders:.94,chest:.85,waist:.94,hips:.96,arms:.88,legs:.92,thigh:.9,calf:.92},.25],['Average',{},.3],['Athletic',{neck:1.05,shoulders:1.1,chest:1.15,bust:1.15,waist:.95,arms:1.1,upperArm:1.1,thigh:1.08,calf:1.06,glutes:1.1,gluteLift:1.05},.6],
    ['Muscular',{neck:1.15,shoulders:1.18,chest:1.3,bust:1.35,ribs:1.08,back:1.12,arms:1.25,upperArm:1.25,forearm:1.15,legs:1.15,thigh:1.18,calf:1.12,glutes:1.15},.85],['Lanky',{height:1.08,neck:.95,shoulders:.97,chest:.88,waist:.93,arms:.9,legs:.9,thigh:.88},.2],
    ['Stocky',{height:.93,neck:1.12,shoulders:1.1,chest:1.15,ribs:1.08,waist:1.12,belly:1.1,arms:1.12,legs:1.12,thigh:1.12,calf:1.1},.35],['Heavy-set',{neck:1.12,shoulders:1.08,chest:1.2,bust:1.2,ribs:1.12,waist:1.28,belly:1.35,back:1.08,hips:1.1,glutes:1.15,arms:1.18,legs:1.15,thigh:1.18,calf:1.08},.05],['Older',{chest:.95,bust:1.05,waist:1.08,belly:1.18,glutes:.85,gluteLift:.9,arms:.95},.1]]};
+const BSIZES=[['Small',.75],['Medium',1],['Full',1.35],['Very full',1.8],['Extra full',2.3]];
 // bust shapes: change only the shape sliders, not the size
 const BSHAPES=[['Round',{bustTop:1.35,bustUpper:1.05,bustLower:1.1,bustProj:1.1,bustLift:1,bustWidth:1,bustSpread:1,bustAngle:1,cleavage:1}],
   ['Teardrop',{bustTop:.7,bustUpper:1.25,bustLower:1.3,bustLift:.95,bustProj:1,bustWidth:1,bustSpread:1,bustAngle:1,cleavage:1}],
@@ -2579,6 +2618,7 @@ function pose(c,m,dt){
       if(Ac.k==='drink')Object.assign(T,{sR:-.45-.55*k,eR:-1.25-1.05*k,headX:-.35*k});
       if(Ac.k==='pour'||Ac.k==='dump')m.ladle.rotation.x=.9*Math.max(0,f-.45)*2;if(Ac.k==='pour')Object.assign(T,{sR:-.5-1.1*k,eR:-.3,sL:-.3,tilt:.1*k});
       if(Ac.k==='oil'){T.sR=-.4-.8*k;T.eR=-.5;m.oil.rotation.x=1.8*k}
+      if(Ac.k==='massage'){const br=Math.sin(Ac.t*1.6)*.01;Object.assign(T,{fall:1.5,y:.83+br,hL:.04,hR:.04,kL:.1,kR:.1,sL:.12,sR:.12,eL:-.12,eR:-.12,armZ:.16,tilt:0,headX:0,headY:1.15,headZ:0,sway:0,bend:0})}
       if(Ac.k==='dry'){const w=Math.sin(Ac.t*9),f2=Ac.t/Ac.d;const up=f2<.4;Object.assign(T,{sL:(up?-2.3:-.9)+.25*w,sR:(up?-2.3:-.9)-.25*w,eL:up?-1.5:-1.2,eR:up?-1.5:-1.2,armZ:up?.25:.15,headX:up?.25:.1,tilt:up?.05:.25})}
       if(Ac.k==='dump'){const lift=ease(f/.3),tip=ease((f-.42)/.22)*(1-ease((f-.8)/.2));Object.assign(T,{sR:-.5-.4*lift-.5*tip,sL:-.5-.4*lift-.5*tip,eR:-.55-.95*lift+.3*tip,eL:-.55-.95*lift+.3*tip,armZ:.12,tilt:.06-.12*lift+.32*tip,kL:.15+.2*(1-lift),kR:.15+.2*(1-lift),headX:-.1*lift})}}
     if(m.pail){const on=!!(P.act&&P.act.k==='dump');m.pail.visible=on;if(on){const f=Math.min(1,P.act.t/P.act.d),lift=ease(f/.3),tip=ease((f-.42)/.22)*(1-ease((f-.8)/.2));m.pail.position.set(0,.93+.47*lift+.1*tip,.42+.02*lift+.12*tip);m.pail.rotation.x=1.9*tip;m.pail.userData.w.visible=f<.55;
@@ -2595,7 +2635,7 @@ function pose(c,m,dt){
   m.body.rotation.x=C.tilt+bd;m.body.rotation.z=C.sway;if(m.drape&&m.drape.g.visible)m.drape.g.rotation.x=-(C.sL+C.eL+C.tilt+bd+C.fall);m.head.rotation.set(C.headX,C.headY,C.headZ);
   m.g.rotation.set(C.fall,yaw,0);m.g.position.set(x,C.y,z);if(c.airV||c.airY>0){c.airV=(c.airV||0)-13*dt;c.airY=Math.max(0,(c.airY||0)+c.airV*dt);if(c.airY<=0){c.airV=0;c.airY=0}else{m.g.position.y+=c.airY;m.g.rotation.x+=-.5*Math.min(1,c.airY*2)}}{const sh2=c.shiver||0;if(sh2>.25&&!A&&!cs){const a=.012*sh2;m.g.position.x+=Math.sin(tm*61)*a;m.g.position.z+=Math.sin(tm*53+2)*a;m.g.rotation.z=Math.sin(tm*57)*.035*sh2}}if(Math.abs(bd)>.001){const hh=.86*(m.pick.H||1),dz=hh*(Math.sin(C.tilt)-Math.sin(C.tilt+bd)),dy=hh*(Math.cos(C.tilt)-Math.cos(C.tilt+bd));m.g.position.x+=Math.sin(yaw)*dz;m.g.position.z+=Math.cos(yaw)*dz;m.g.position.y+=dy}
   const street=(isP?P.dressed:c.dressed)==='street';if(m.streetOn!==street&&m.setStreet){m.streetOn=street;m.setStreet(street)}
-  if(m.slips&&m.slips.length){const has=isP?!!P.slip:true,on=!street&&has&&!inSauna(c)&&!tub&&!(isP?P.tub:c.tub);
+  if(m.slips&&m.slips.length){const has=isP?!!P.slip:true,on=!street&&has&&!inSauna(c)&&!tub&&!(isP?P.tub:c.tub)&&!c.climb&&!(seat&&seat.zone==='onsen');
     if(m.slipOn!==on){const was=m.slipOn;m.slipOn=on;for(const q of m.slips)q.visible=on;const pk=m.parkSlip;if(pk){if(!pk.parent)scene.add(pk);if(on||street||!has)pk.visible=false;else if(was&&m.slipPos){pk.position.copy(m.slipPos);pk.rotation.y=m.slipYaw;pk.visible=true}}}
     if(on){m.slipPos=(m.slipPos||new THREE.Vector3()).set(m.g.position.x,0,m.g.position.z);m.slipYaw=m.g.rotation.y}}
   if(m.hat){const on=!isP&&c.hat&&(inSauna(c)||c.seat&&c.seat.zone==='sauna');if(m.hat.visible!==on){m.hat.visible=on;if(m.hairM&&(m.L.style==='short'||m.L.style==='spiky'))m.hairM.visible=!on}}
