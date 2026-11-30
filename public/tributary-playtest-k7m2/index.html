@@ -429,7 +429,20 @@ const tEl=document.getElementById('toasts');
 function toast(msg,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=msg;tEl.prepend(d);while(tEl.children.length>3)tEl.lastChild.remove();setTimeout(()=>d.remove(),3200)}
 function seenBy(){if(inSauna(P)||P.hide)return null;const w=staff.filter(s=>s.stun<=0&&!(s.busyT>0)&&!s.aid&&dist(s,P)<350&&los(s,P)).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(w)w.sawT=40;return w}
 const annoyed=s=>(s.sawT>0&&P.sus>20)||P.sus>75;
-function standUp(){const s=P.sit;if(!s)return;P.x=s.sx;P.y=s.sy;s.by=null;P.sit=null}
+function standUp(instant){if(instant===true&&P.climb){P.climb=null}const s=P.sit;if(!s)return;P.x=s.sx;P.y=s.sy;s.by=null;P.sit=null;if(s.zone==='sauna'&&instant!==true)startClimb(P,climbPath(s).reverse(),null)}
+// ---- sauna benches: you climb the tiers to your seat and climb back down when you get up (player and guests) ----
+const SROWY=[405,365,325],SROWX=[920,960,1000];
+function climbPath(s,from){const pts=[{x:from?from.x:s.sx,y:from?from.y:s.sy,h:0}];for(let t=1;t<=s.tier;t++)pts.push(s.rot===SS?{x:s.x,y:SROWY[t-1],h:TIERH[t]+.044}:{x:SROWX[t-1],y:s.y,h:TIERH[t]+.044});return pts}
+function startClimb(c,pts,done){const a=pts[0],b=pts[1]||a;c.climb={pts,i:0,f:0,done,vx:a.x,vy:a.y,vh:a.h,dh:b.h-a.h,yaw:Math.atan2(b.x-a.x,b.y-a.y)}}
+function climbTick(c,dt){const C=c.climb;if(!C)return;if(C.pts.length<2){c.climb=null;C.done&&C.done();return}const a=C.pts[C.i],b=C.pts[C.i+1],dh=b.h-a.h,dur=.42+Math.abs(dh)*.8+Math.hypot(b.x-a.x,b.y-a.y)*.004;C.f+=dt/dur;
+  if(C.f>=1){C.i++;C.f=0;if(C.i>=C.pts.length-1){const L=C.pts[C.pts.length-1];C.vx=L.x;C.vy=L.y;C.vh=L.h;c.climb=null;C.done&&C.done();return}climbTick(c,0);return}
+  const f=C.f,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)},u=dh>=0?ss(.12,.85,f):ss(0,.62,f),hk=dh>=0?ss(0,.62,f):ss(.32,.95,f);
+  C.vx=a.x+(b.x-a.x)*u;C.vy=a.y+(b.y-a.y)*u;C.vh=a.h+dh*hk+(dh<0?.03*Math.sin(Math.PI*f):0);C.dh=dh;if(Math.hypot(b.x-a.x,b.y-a.y)>.5)C.yaw=Math.atan2(b.x-a.x,b.y-a.y)}
+function sitAt(s){if(s.zone!=='sauna'){P.sit=s;s.by=P;P.x=s.x;P.y=s.y;return}
+  P.pendSeat=null;s.claim=P;startClimb(P,climbPath(s,{x:P.x,y:P.y}),()=>{if(s.claim===P)s.claim=null;if(s.by&&s.by!==P){toast('Someone beat you to that spot.');startClimb(P,climbPath(s,{x:P.x,y:P.y}).reverse(),null);return}P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.tier===3)toast('Top bench: the hottest spot. Heat builds faster up here.')})}
+// tapping a highlighted seat: walk to the foot of the benches, then climb up and sit
+function pickSeat(s){if(s.by||(s.claim&&s.claim!==P)||P.climb)return;P.use=null;if(P.pendSeat&&P.pendSeat.claim===P)P.pendSeat.claim=null;s.claim=P;P.pendSeat=s;const tg={x:s.sx,y:s.sy};
+  if(Math.hypot(P.x-tg.x,P.y-tg.y)<12){sitAt(s);return}P.auto={c:tg,act:null,path:findPath(P,tg),t:0,fn:()=>{if(!s.by)sitAt(s);else{s.claim=null;P.pendSeat=null}}};P.path=P.auto.path}
 const faceTo=(x,y)=>Math.atan2(x-P.x,y-P.y);
 function tubKF(t){const cx=t.x+45,cy=t.y+45;return[[t.ax,t.ay,0],[t.ax,t.y-17,.3],[t.ax,t.y-4,.9],[t.ax,t.y+18,.35],[cx,cy,-.55]]}
 function startTub(k,t){standUp();P.use=null;P.act=null;if(k!=='out'&&P.sweaty)setTimeout(plungeNoRinse,k==='cannon'?900:1300);P.anim={k,t:0,d:k==='cannon'?.9:1.6,tub:t};if(k!=='out'){P.pTime=0;P.visit.tubPaid=0}}
@@ -451,7 +464,8 @@ function getOptions(){OPT_AT=null;
   if(state.ia&&!state.ia.linger)return[];
   if(P.hide)return[opt('Leave the washroom',leaveWC,{b:'OUT'})];
   if(P.tub)return[opt('Climb out of the plunge',()=>startTub('out',P.tub),{b:'OUT'})];
-  if(P.sit)return[opt(P.sit.zone==='sauna'?'Stand up':'Get up',standUp,{b:'UP'})];
+  if(P.climb)return[];
+  if(P.sit)return[opt(P.sit.zone==='sauna'?'Stand up':'Get up',()=>standUp(),{b:'UP'})];
   if(P.use)return[];
   if(P.x>exitZ.x&&P.x<exitZ.x+exitZ.w&&P.y<exitZ.y+30)return[opt('Leave the spa',()=>finish('left'),{b:'EXIT'})];
   let best=null,bd=1e9;const cand=(d,o)=>{if(d<bd){bd=d;best=o}};
@@ -459,7 +473,7 @@ function getOptions(){OPT_AT=null;
   for(const s of seats){const d=Math.hypot(s.sx-P.x,s.sy-P.y);if(d<28&&!s.by)cand(d+2,{k:'seat',s})}
   if(!best)return[];
   OPT_AT=best.k==='seat'?{x:best.s.x,y:best.s.y,h:best.s.h+.95}:{x:best.a.x,y:best.a.y,h:1.55};
-  if(best.k==='seat'){const s=best.s;return[opt(s.zone==='sauna'?'Sit on the '+tierName[s.tier]:s.t==='chair'?'Sit down':'Relax on the lounger',()=>{P.sit=s;s.by=P;P.x=s.x;P.y=s.y;if(s.zone==='sauna'&&s.tier===3)toast('Top bench: the hottest spot. Heat builds faster up here.')},{b:'SIT'})]}
+  if(best.k==='seat'){const s=best.s;return[opt(s.zone==='sauna'?'Sit on the '+tierName[s.tier]:s.t==='chair'?'Sit down':'Relax on the lounger',()=>sitAt(s),{b:'SIT'})]}
   const a=best.a;
   if(a.k==='desk'){const sl=`${fmtH(state.end-2)}–${fmtH(state.end)}`;return P.paid?[opt('You\'re checked in (wristband on)',()=>toast('Mika: "Enjoy your visit!"'))]:[opt(`Check in ${sl}: ${state.fee===25?'class pass':'drop-in'} ($${state.fee})`,()=>checkIn(state.fee),{b:'PAY'}),opt(`Pay ${state.fee===25?'drop-in ($50)':'class pass ($25)'} instead`,()=>checkIn(state.fee===25?50:25))]}
   if(a.k==='change')return[opt(P.dressed==='street'?'Change into swimwear':'Change into street clothes',()=>startChange(a),{b:'CHANGE'})];
@@ -669,11 +683,11 @@ const MOVES={
  sPunch:{d:.8,a:.45,b:.55,r:40,arc:1,dmg:8,kb:95,fx:'BAM!'},sGrab:{d:1.15,a:.72,b:.85,r:36,arc:.9,dmg:14,kb:215,fx:'THROW!'},gPunch:{d:.7,a:.36,b:.46,r:38,arc:1,dmg:5,kb:80,fx:'SLAP!'},
  gShove:{d:.7,a:.35,b:.47,r:38,arc:1.2,dmg:3,kb:175,fx:'HEY!',push:1}};
 let shake=0;
-function attack(c,mv){if(c.atk||c.cs)return;if(c===P){if(P.anim||P.tub)return;standUp();P.use=null;P.face=P.dir??P.face??0;const o=state.fightS||[...staff,...guests].filter(q=>dist(q,P)<70&&!(q.cs&&q.cs.k==='down')).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(o&&dist(o,P)<110&&mv!=='dodge')P.face=Math.atan2(o.x-P.x,o.y-P.y)}else{c.face=Math.atan2(P.x-c.x,P.y-c.y);if(c.seat){c.x=c.seat.sx;c.y=c.seat.sy;c.seat.by=null;c.seat=null}}
+function attack(c,mv){if(c.atk||c.cs)return;if(c===P){if(P.anim||P.tub)return;standUp(true);P.use=null;P.face=P.dir??P.face??0;const o=state.fightS||[...staff,...guests].filter(q=>dist(q,P)<70&&!(q.cs&&q.cs.k==='down')).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(o&&dist(o,P)<110&&mv!=='dodge')P.face=Math.atan2(o.x-P.x,o.y-P.y)}else{c.face=Math.atan2(P.x-c.x,P.y-c.y);if(c.seat){c.x=c.seat.sx;c.y=c.seat.sy;c.seat.by=null;c.seat=null}}
   c.combo=(c.combo||0)+1;c.atk={m:mv,t:0,hit:new Set(),side:c.combo%2};if(mv==='dodge')c.iframe=.4}
 function pAttack(mv){if(!state||!state.on||state.paused)return;attack(P,mv)}
 function knock(tgt,ang,sp,down){if(tgt!==P&&tgt.tub){tgt.tub.by=null;tgt.x=tgt.tub.ax;tgt.y=tgt.tub.ay;tgt.tub=null;tgt.phase='rest';tgt.sub='go'}tgt.kv={x:Math.sin(ang)*sp,y:Math.cos(ang)*sp};tgt.face=ang+Math.PI;tgt.atk=null;
-  if(tgt.seat){tgt.x=tgt.seat.sx;tgt.y=tgt.seat.sy;tgt.seat.by=null;tgt.seat=null}if(tgt===P){standUp();P.use=null;P.act=null}
+  if(tgt.seat){tgt.x=tgt.seat.sx;tgt.y=tgt.seat.sy;tgt.seat.by=null;tgt.seat=null}if(tgt===P){standUp(true);P.use=null;P.act=null}
   tgt.cs=down?{k:'down',t:0,d:.9+(tgt.dmg||0)/110}:{k:'stagger',t:0,d:sp>120?.6:.32}}
 function hit(att,tgt,M){
   if(tgt.iframe>0){fx(tgt,'MISS','miss');return}
@@ -695,11 +709,11 @@ function koGuest(g){g.cs={k:'down',t:0,d:6};g.fight=0;g.grudge=0;g.mad=60;endFig
 function koStaff(s){s.cs={k:'down',t:0,d:10};s.stun=10;endFight();s.dmg=0;P.fights++;P.sus=60;staff.forEach(x=>x.speed+=6);fx(s,'K.O.!','pow');toast(`You knocked ${s.n} down! They're dazed for a while. Staff will be tougher next time.`,'good')}
 document.getElementById('quiet').addEventListener('click',()=>{if(state&&state.fightS){toast('You go quietly...');dragOut(state.fightS)}});
 function dragOut(s){if(!state.on||state.drag)return;s=s&&staff.includes(s)?s:(staff.filter(x=>x.role!=='desk').sort((a,b)=>dist(a,P)-dist(b,P))[0]||staff[0]);
-  endFight();conf.classList.remove('on');state.paused=false;hideIncoming();if(chatC)closeChat();standUp();if(P.tub){P.tub=null}P.hide=null;P.anim=null;P.cs=null;P.atk=null;P.kv=null;P.use=null;P.act=null;
+  endFight();conf.classList.remove('on');state.paused=false;hideIncoming();if(chatC)closeChat();standUp(true);if(P.tub){P.tub=null}P.hide=null;P.anim=null;P.cs=null;P.atk=null;P.kv=null;P.use=null;P.act=null;
   Object.assign(s,{cs:null,atk:null,stun:0,fight:0,chase:0,task:null});if(Math.hypot(s.x-P.x,s.y-P.y)>40){s.x=P.x+20;s.y=P.y}s.path=findPath(s,{x:880,y:28});state.drag={s,t:0};
   toast(`${s.n} grabs you and drags you to the front door!`,'bad')}
 const AID={x:200,y:80};
-function startFaint(){if(state.faint||!state.on)return;standUp();if(chatC)closeChat();hideIncoming();if(state.fightS)endFight();state.pm=null;if(P.tub){P.x=P.tub.ax;P.y=P.tub.ay;P.tub=null}if(P.hide)leaveWC();
+function startFaint(){if(state.faint||!state.on)return;standUp(true);if(chatC)closeChat();hideIncoming();if(state.fightS)endFight();state.pm=null;if(P.tub){P.x=P.tub.ax;P.y=P.tub.ay;P.tub=null}if(P.hide)leaveWC();
   P.anim=null;P.use=null;P.act=null;P.auto=null;P.atk=null;P.jump=null;P.health=1;P.cs={k:'down',t:0,d:1e9};P.kv=null;P.faints=(P.faints||0)+1;state.faint={t:0,hp:'down'};
   bubble(P,'Whoa... everything is spinning...',{d:2.4});shake=.2;toast('You fainted! Too much heat, not enough water or rest.','bad')}
 function faintTick(dt){const F=state.faint;F.t+=dt;P.health=Math.max(P.health,1);
@@ -790,7 +804,8 @@ const BANK=[
 const randBetween=(a,b)=>a+Math.random()*(b-a),gameMin=m=>m*60/TF; // game minutes -> real seconds
 function roomOf(g){return ROOMS.find(R0=>R0.sex===(g.def.sex))}
 function goTo(g,x,y){g.path=findPath(g,{x,y});g.dest={x,y};if(!g.path.length&&Math.hypot(g.x-x,g.y-y)>20){const c=freeCell(g.x,g.y);if(c>=0){g.x=(c%GW)*CS+5;g.y=((c/GW)|0)*CS+5;g.path=findPath(g,{x,y})}}}
-function standG(g){if(!g.seat)return;g.x=g.seat.sx;g.y=g.seat.sy;g.seat.by=null;g.seat=null}
+function standG(g){if(!g.seat)return;const s=g.seat;g.x=s.sx;g.y=s.sy;s.by=null;g.seat=null;if(s.zone==='sauna')startClimb(g,climbPath(s).reverse(),null)}
+function npcSit(g,s,dwell){if(s.zone!=='sauna'){s.by=g;g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit';return}s.by=g;g.sub='climb';startClimb(g,climbPath(s,{x:g.x,y:g.y}),()=>{g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit'})}
 function spawnGuest(def,inside){const g={n:def.n,def,hair:def.hair,suit:def.suit,skin:def.skin,hat:CHARS[def.n]?!!CHARS[def.n].hat:BANK.indexOf(def)%3===1,x:870+Math.random()*20,y:-70,r:11,st:inside?'routine':'arrive',dressed:inside?'swim':'street',rounds:1+Math.floor(Math.random()*3),phase:null,sub:'go',t:0};
   guests.push(g);g.m=makeChar(g.suit,g.hair,g.skin,0,g.n);g.m.g.position.set(g.x*S,0,g.y*S);return g}
 function despawn(g){standG(g);if(g.stall){g.stall.by=null;g.stall.closed=0;g.stall=null}if(g.tub){g.tub.by=null;g.tub=null}seats.forEach(s=>{if(s.claim===g)s.claim=null});if(chatC===g)closeChat();if(state.pm===g)state.pm=null;if(inc&&inc.c===g)hideIncoming();if(state.fightS===g)endFight();
@@ -806,7 +821,7 @@ function spawnTick(dt){state.sp=(state.sp??3)-dt;if(state.sp>0)return;state.sp=r
 function startLeaving(g){standG(g);if(g.tub){g.tub.by=null;g.x=g.tub.ax;g.y=g.tub.ay;g.tub=null}g.leaving=1;g.cup=0;g.st='tochange';g.path=null;g.sub=null;g.phase=null;g.dest=null}
 function seatPhase(g,dt,filter,dwell,next){
   if(g.sub==='go'){const free=seats.filter(s=>!s.by&&!s.claim&&filter(s));if(!free.length){g.phase=next;g.sub='go';g.wait=1;return}const s=free[Math.floor(Math.random()*free.length)];s.claim=g;g.target=s;g.walkT=0;goTo(g,s.sx,s.sy);g.sub='walk';return}
-  if(g.sub==='walk'){g.walkT=(g.walkT||0)+dt;const tg=g.target;if(g.walkT>18){g.path=null;tg.claim=null;if(!tg.by&&dist(g,{x:tg.sx,y:tg.sy})<70){tg.by=g;g.seat=tg;g.x=tg.x;g.y=tg.y;g.sitT=dwell();g.sub='sit'}else{g.sub='go';g.wait=1}return}if(!g.path)goTo(g,g.target.sx,g.target.sy);if(follow(g,45,dt)){g.path=null;const s=g.target;s.claim=null;if(!s.by&&dist(g,{x:s.sx,y:s.sy})<24){s.by=g;g.seat=s;g.x=s.x;g.y=s.y;g.sitT=dwell();g.sub='sit'}else g.sub='go'}return}
+  if(g.sub==='walk'){g.walkT=(g.walkT||0)+dt;const tg=g.target;if(g.walkT>18){g.path=null;tg.claim=null;if(!tg.by&&dist(g,{x:tg.sx,y:tg.sy})<70)npcSit(g,tg,dwell);else{g.sub='go';g.wait=1}return}if(!g.path)goTo(g,g.target.sx,g.target.sy);if(follow(g,45,dt)){g.path=null;const s=g.target;s.claim=null;if(!s.by&&dist(g,{x:s.sx,y:s.sy})<24)npcSit(g,s,dwell);else g.sub='go'}return}
   if(g.sub==='sit'){g.sitT-=dt;if(g.sitT<=0||!g.seat){standG(g);g.phase=next;g.sub='go'}}}
 function routineStep(g,dt){
   if(g.wait>0){g.wait-=dt;return}
@@ -839,6 +854,7 @@ function bodyTick(c,dt){puddleTick(c,dt);const hot=c===P?inSauna(P)&&!P.hide:!!(
   if(c.shiver>.6&&Math.random()<dt*.12)fx(c,'brrr','miss');if(c.sweat>.6&&Math.random()<dt*.1&&dist(c,P)<350)fx(c,'💧','miss');if(c.talkT>0)c.talkT-=dt}
 function guestRoutine(g,dt){g.t+=dt;chatterTick(g,dt);
   if(g.path&&g.path.length){if(Math.hypot(g.x-(g.lx??0),g.y-(g.ly??0))>1.5){g.lx=g.x;g.ly=g.y;g.stuck=0}else if((g.stuck=(g.stuck||0)+dt)>2.5){const n=g.path.shift();g.x=n.x;g.y=n.y;g.stuck=0}}
+  if(g.climb){climbTick(g,dt);return}
   switch(g.st){
     case'arrive':if(g.y<34){g.y+=48*dt;g.x+=(880-g.x)*Math.min(1,dt*2);break}if(!g.path&&g.t<.1||!g.path&&g.y<130)goTo(g,650+Math.random()*30,150);if(follow(g,45,dt)){g.path=null;g.st='checkin';g.t=0;g.face=Math.PI;const m=staff.find(s=>s.role==='desk');if(m)m.busyT=3.5}break;
     case'checkin':if(g.t>3){g.st='tochange';g.t=0}break;
@@ -1069,8 +1085,10 @@ function update(dt){
     P.x=a[0]+(b[0]-a[0])*u;P.y=a[1]+(b[1]-a[1])*u;P.animH=a[2]+(b[2]-a[2])*u;P.face=A.k==='in'?0:Math.PI;
     if(A.t>=A.d){if(A.k==='out'){P.wet=1}if(A.k!=='out'){P.tub=A.tub;if(A.k==='cannon')cannonSplash(A.tub);else toast('Brrr! Cold plunge 3–11°C. 1–3 minutes is ideal.')}else{P.tub=null}P.anim=null}}
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
-  const m=Math.hypot(mx,my),busy=P.anim||P.tub||(P.act&&P.act.k!=='drink')||P.cs||P.atk||state.faint||P.chg;
-  if(m>.15&&!busy){if(P.sit)standUp();if(P.use)P.use=null;mx/=Math.max(1,m);my/=Math.max(1,m);const sp=(keys.shift||joy.run)?175:110,yw=VIEWS[view].fixed?Math.PI:camYaw,fw=-my,rt=mx,wx=Math.sin(yw)*fw-Math.cos(yw)*rt,wz=Math.cos(yw)*fw+Math.sin(yw)*rt;const dzk=P.dizzy||0,dr=dzk*.7*Math.sin(state.t*1.3),cw=Math.cos(dr),sw2=Math.sin(dr);moveAssist(P,(wx*cw-wz*sw2)*sp*dt*(1-.35*dzk),(wx*sw2+wz*cw)*sp*dt*(1-.35*dzk));P.dir=Math.atan2(wx,wz);P.inFwd=fw/Math.max(.01,Math.hypot(fw,rt));P.mv=sp}else P.mv=0;
+  climbTick(P,dt);seatMkTick();if(P.pendSeat&&!P.auto&&!P.climb){if(P.pendSeat.claim===P)P.pendSeat.claim=null;P.pendSeat=null}
+  const m=Math.hypot(mx,my),busy=P.anim||P.tub||(P.act&&P.act.k!=='drink')||P.cs||P.atk||state.faint||P.chg||P.climb;
+  if(m>.15&&!busy&&P.sit){standUp();P.mv=0}
+  if(m>.15&&!busy&&!P.climb){if(P.use)P.use=null;mx/=Math.max(1,m);my/=Math.max(1,m);const sp=(keys.shift||joy.run)?175:110,yw=VIEWS[view].fixed?Math.PI:camYaw,fw=-my,rt=mx,wx=Math.sin(yw)*fw-Math.cos(yw)*rt,wz=Math.cos(yw)*fw+Math.sin(yw)*rt;const dzk=P.dizzy||0,dr=dzk*.7*Math.sin(state.t*1.3),cw=Math.cos(dr),sw2=Math.sin(dr);moveAssist(P,(wx*cw-wz*sw2)*sp*dt*(1-.35*dzk),(wx*sw2+wz*cw)*sp*dt*(1-.35*dzk));P.dir=Math.atan2(wx,wz);P.inFwd=fw/Math.max(.01,Math.hypot(fw,rt));P.mv=sp}else P.mv=0;
   if(P.jump){P.jump.t+=dt;if(P.jump.t>=P.jump.d)P.jump=null}
   for(const sf of staff){if(sf.busyT>0)sf.busyT-=dt;if(sf.sawT>0)sf.sawT-=dt}
   // unpaid: the lobby is fine; walking on into the change area earns a reminder, then ignoring it (or running and hiding) raises suspicion
@@ -1092,7 +1110,7 @@ function update(dt){
    if(!inS2&&P.wasInS&&(P.heatT||0)>8)P.sweaty=1;P.wasInS=inS2}
   if(inSauna(P)&&P.dressed==='street'&&guests.some(g=>g.seat&&g.seat.zone==='sauna')){P.sus=Math.min(100,P.sus+3*dt);SAU.anger+=4*dt;if(!P.warn.clothes){P.warn.clothes=1;toast('Guests stare: you\'re in the sauna in street clothes!','bad')}}
   if(chatC){const c=chatC;if(dist(P,c)>150||c.fight||c.chase||!(c.m&&c.m.g.parent)){closeChat()}else if(P.talkGo){if(m>.15)P.talkGo=null;else{const G0=P.talkGo;G0.t+=dt;const ox=P.x,oy=P.y;if(follow(P,105,dt)||dist(P,c)<40||G0.t>5){P.talkGo=null;faceAt(c)}else{P.dir=Math.atan2(P.x-ox,P.y-oy);P.mv=105}}}}
-  if(P.auto){if(m>.15){P.auto=null}else{const A=P.auto;A.t+=dt;const tgt=A.c;if(dist(P,tgt)<(A.act?8:A.fn?10:60)||!A.path.length||A.t>(A.long?30:8)){P.auto=null;if(A.act){PERF.ops=null;const ops=getOptions();if(ops.length===1||A.long&&ops.length||A.act.k==='change'||A.act.k==='bucket'&&ops.length)ops[0].f();else{menu.classList.remove('fade');menuT=performance.now()}}else if(A.person&&dist(P,tgt)<110){faceAt(tgt)}else if(A.fn)A.fn()}else{const ox=P.x,oy=P.y;follow(P,110,dt);P.dir=Math.atan2(P.x-ox,P.y-oy);P.mv=110;if(A.t%0.6<dt)A.path=findPath(P,{x:tgt.x,y:tgt.y})}}}
+  if(P.auto&&!P.climb){if(m>.15){P.auto=null}else{const A=P.auto;A.t+=dt;const tgt=A.c;if(dist(P,tgt)<(A.act?8:A.fn?10:60)||!A.path.length||A.t>(A.long?30:8)){P.auto=null;if(A.act){PERF.ops=null;const ops=getOptions();if(ops.length===1||A.long&&ops.length||A.act.k==='change'||A.act.k==='bucket'&&ops.length)ops[0].f();else{menu.classList.remove('fade');menuT=performance.now()}}else if(A.person&&dist(P,tgt)<110){faceAt(tgt)}else if(A.fn)A.fn()}else{const ox=P.x,oy=P.y;follow(P,110,dt);P.dir=Math.atan2(P.x-ox,P.y-oy);P.mv=110;if(A.t%0.6<dt)A.path=findPath(P,{x:tgt.x,y:tgt.y})}}}
   iaTick(dt);
   if(inc){inc.t+=dt;if(inc.t>7||dist(inc.c,P)>420)hideIncoming()}
   combatTick(dt);if(!state.on)return;mindTick(dt);
@@ -1166,7 +1184,7 @@ function stepNow(){if(P.leaving||P.dressed==='street'||!P.paid||clockH()>state.e
   if(ph==='rest'){if(P.wet&&P.towelHung&&!P.towel){const r=acts.find(a=>a.k==='hooks'&&(a.rack||0)+1===P.towelHung);return{t:'Grab your towel and dry off',x:r.x,y:r.y,act:r}}if(P.sit)return{t:'Rest 10 min, then another round'};const st=seats.filter(q=>q.zone!=='sauna'&&!q.bench&&!q.by&&!q.claim).sort((a,b)=>Math.hypot(a.sx-P.x,a.sy-P.y)-Math.hypot(b.sx-P.x,b.sy-P.y))[0];return st?{t:'Rest 10 min on a lounger or chair',x:st.sx,y:st.sy,seat:st}:{t:'Rest 10 min'}}
   return null}
 function goStep(){const g=goalNow();if(!g||g.x==null||!state.on||state.paused||P.act||P.use||P.chg||P.anim||P.auto)return;if(dist(P,g)<14&&!g.seat&&!g.act)return;standUp();const tg=g.seat?{x:g.seat.sx,y:g.seat.sy}:{x:g.x,y:g.y};
-  P.auto={c:tg,act:g.act||null,path:findPath(P,tg),t:0,long:1,fn:g.seat?()=>{const s0=g.seat;if(!s0.by&&Math.hypot(s0.sx-P.x,s0.sy-P.y)<40){P.sit=s0;s0.by=P;P.x=s0.x;P.y=s0.y}}:null};P.path=P.auto.path;toast('Walking there… use the joystick any time to take over.')}
+  P.auto={c:tg,act:g.act||null,path:findPath(P,tg),t:0,long:1,fn:g.seat?()=>{const s0=g.seat;if(!s0.by&&Math.hypot(s0.sx-P.x,s0.sy-P.y)<40)sitAt(s0)}:null};P.path=P.auto.path;toast('Walking there… use the joystick any time to take over.')}
 document.getElementById('goal').addEventListener('click',e=>{e.stopPropagation();goStep()});
 function goalNow(){if(state.ask)return{t:'Answer Mika at the desk',x:625,y:140};{const m=deskStaff();if(m&&m.tour)return{t:'Follow Mika for a quick tour',x:m.x,y:m.y}}if(!P.paid)return inLobby(P)?{t:'Go to the front desk and check in',x:625,y:140}:{t:'Head back to the front desk to check in',x:625,y:140};
   const R0=ROOMS.find(R=>R.sex===looks.YOU.sex);if(P.dressed==='street'&&!P.leaving)return{t:`Go to the ${looks.YOU.sex==='f'?"women's":"men's"} change room and get changed`,x:R0.cx,y:R0.cy};
@@ -1434,6 +1452,14 @@ box(846,-2,4,10,2.3,steel);box(910,-2,4,10,2.3,steel);box(846,-2,68,10,.12,steel
 const goalArrow=new T.Group();{const am=new T.MeshBasicMaterial({color:lin('#3B8FD0'),transparent:true,opacity:.75,depthWrite:false});const c1=new T.Mesh(CONE,am);c1.scale.set(.16,.28,.16);c1.rotation.x=Math.PI;goalArrow.add(c1)}goalArrow.visible=false;scene.add(goalArrow);
 // ---- seating (rotated to face their view) ----
 const loungeM=pbr('slats','#a57a4e','#5e4128',1,1,.75),cushion=std('#f1ece2',.95);
+// sauna seat markers: when you walk in, every open seat lights up as a soft square you can tap (blue = lower, yellow = middle, red = top bench)
+const SEATMK=[];{const mkT=(r,g,b)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),rr=(a,w,h,k)=>{x.beginPath();x.moveTo(a+k,a);x.arcTo(a+w,a,a+w,a+h,k);x.arcTo(a+w,a+h,a,a+h,k);x.arcTo(a,a+h,a,a,k);x.arcTo(a,a,a+w,a,k);x.closePath()};
+    x.fillStyle=`rgba(${r},${g},${b},.38)`;rr(8,112,112,22);x.fill();x.lineWidth=7;x.strokeStyle=`rgba(${r},${g},${b},.95)`;rr(8,112,112,22);x.stroke();const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
+  const TX=[null,mkT(70,150,255),mkT(255,212,50),mkT(255,72,60)],geo=new T.PlaneGeometry(.56,.46);geo.rotateX(-Math.PI/2);
+  for(const s of seats){if(s.zone!=='sauna')continue;const mat=new T.MeshBasicMaterial({map:TX[s.tier],transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2});const mk=new T.Mesh(geo,mat);
+    mk.position.set(s.x*S,s.surf+.008,s.y*S);mk.rotation.y=s.rot;mk.renderOrder=3;mk.visible=false;mk.userData.seat=s;scene.add(mk);SEATMK.push(mk)}}
+function seatMkTick(){const show=!!(state&&state.on&&P&&inSauna(P)&&!P.sit&&!P.climb&&!P.pendSeat&&P.dressed!=='street'&&!P.hide&&!state.faint),a=.7+.3*Math.sin(performance.now()/1000*3.2);
+  for(const mk of SEATMK){const s=mk.userData.seat,v=show&&!s.by&&!s.claim;mk.visible=v;if(v)mk.material.opacity=a}}
 for(const s of seats){if(s.zone==='sauna')continue;const g=new T.Group();g.position.set(s.x*S,0,s.y*S);g.rotation.y=s.rot;scene.add(g);
   if(s.t==='lounge'){boxM(g,0,.22,.08,.64,.1,1.25,loungeM);const bk=boxM(g,0,.45,-.6,.64,.08,.6,loungeM);bk.rotation.x=.75;boxM(g,0,.3,.12,.56,.07,1.12,cushion);const bc=boxM(g,0,.5,-.55,.56,.06,.52,cushion);bc.rotation.x=.75;
     for(const dx of[-.28,.28])for(const dz of[-.45,.6])boxM(g,dx,.09,dz,.05,.18,.05,loungeM)}
@@ -1496,9 +1522,9 @@ function headDeform(g,fem=true,hd={}){const JW=(fem?.4:.26)*(hd.jaw||1),CK=.045*
 const SKINM=new T.MeshToonMaterial({vertexColors:true,gradientMap:gradSoft,toneMapped:false,skinning:true});
 const SKINO=new T.MeshBasicMaterial({color:lin('#2a2230'),side:T.BackSide,toneMapped:false,skinning:true});
 const BLEND={up:{t:y=>.95*sstep(-.15,.03,y),cy:1.2,k:.85},thigh:{t:y=>.7*sstep(-.06,.07,y),cy:1.0,k:.5}};
-const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:(y,x,z)=>y>-.04||(y>-.11&&z>.002),shin:y=>y>.012,torso:(y,x,z)=>y<.85&&z>.002};
+const OHIDE={up:y=>y>-.11,fore:y=>y>.012,thigh:(y,x,z)=>y>-.04||(y>-.11&&z>.002),shin:y=>y>.012,torso:(y,x,z)=>(y<.85&&z>.002)||(z<0&&Math.abs(x)<.013&&y>.95&&y<1.4)};
 // no contour ink where the front of the leg flows into the torso
-const NOINK={thigh:(y,x,z)=>y>-.12&&z>-.004,torso:(y,x,z)=>y<.86&&z>-.004};
+const NOINK={thigh:(y,x,z)=>y>-.12&&z>-.004,torso:(y,x,z)=>(y<.86&&z>-.004)||(z<0&&Math.abs(x)<.022&&y>.8&&y<1.42)};
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const TPROF={m:[[.755,.004,.004,.004],[.77,.09,.06,.065],[.8,.148,.092,.104],[.86,.162,.099,.118],[.93,.155,.1,.108],[1.0,.145,.103,.096],[1.07,.143,.107,.093],[1.14,.158,.115,.099],[1.21,.175,.121,.104],[1.28,.186,.119,.105],[1.34,.188,.105,.099],[1.39,.16,.08,.08],[1.43,.108,.06,.061],[1.465,.058,.048,.048],[1.51,.047,.044,.044],[1.535,.03,.03,.03],[1.545,.004,.004,.004]],
              f:[[.755,.004,.004,.004],[.77,.095,.06,.068],[.8,.17,.094,.124],[.86,.193,.102,.146],[.93,.18,.098,.13],[1.0,.145,.09,.097],[1.06,.12,.085,.082],[1.12,.126,.09,.084],[1.19,.137,.097,.088],[1.26,.143,.096,.089],[1.32,.148,.088,.086],[1.355,.14,.076,.076],[1.385,.108,.058,.06],[1.41,.064,.043,.045],[1.435,.039,.034,.035],[1.5,.035,.033,.033],[1.53,.026,.026,.026],[1.545,.004,.004,.004]]};
@@ -1592,7 +1618,7 @@ function defTex(o){const W=PERF.fast?128:256,H=PERF.fast?256:512,cv=document.cre
       const c=Math.max(0,Math.min(255,128+h*90)),i=(py*W+px)*4;D[i]=D[i+1]=D[i+2]=c;D[i+3]=255}}
   g.putImageData(img,0,0);const t=new T.CanvasTexture(cv);t.wrapS=T.RepeatWrapping;return t}
 // contour ink on skin: where the surface turns away from the camera (a glute or chest seen at an angle) a thin drawn line appears, in the same colour as the outlines
-function inkify(mat){mat.onBeforeCompile=sh=>{sh.vertexShader='attribute float aNoInk;\nvarying float vNoInk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNoInk=aNoInk;');sh.fragmentShader='varying float vNoInk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float fw=fwidth(ndv)*1.5+.035;float ink=1.0-smoothstep(.15,.15+fw,ndv);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92*(1.0-vNoInk));}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink2'}
+function inkify(mat){mat.onBeforeCompile=sh=>{sh.vertexShader='attribute float aNoInk;\nvarying float vNoInk;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNoInk=aNoInk;');sh.fragmentShader='varying float vNoInk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 nn=normalize(vNormal);float ndv=abs(dot(nn,normalize(vViewPosition)));float gw=fwidth(ndv),fw=gw*1.5+.03;float ink=(1.0-smoothstep(.13,.13+fw,ndv))*smoothstep(.014,.032,gw);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.16,.13,.19),ink*.92*(1.0-vNoInk));}')};mat.extensions={derivatives:true};mat.customProgramCacheKey=()=>'ink3'}
 function shapeSampler(o){
   const SHP=o.shape||{},F=o.fem,P=o.P||TPROF[F?'f':'m'],NODES=o.nodes||[],PF=o.prof||{},B=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
   let HX=(F?.106:.088)*(1+((SHP.hips||1)-1)*.8);const THA=(F?effL(LIMB0.thighF,PF.thigh):effL(LIMB0.thighM,PF.thigh).map(([y,r])=>[y,r*.92])).map(([y,r])=>[y,r*(SHP.legs||1)*(SHP.thigh||1)]).slice().reverse().map(([y,r])=>[y,r,r,r]),thighR=ly=>ly>THA[THA.length-1][0]||ly<THA[0][0]?0:profAt(THA,ly)[0];
@@ -1604,9 +1630,11 @@ function shapeSampler(o){
       else{const A=.014*ch,cy=1.25+((SHP.bustLift||1)-1)*.04,vy=Math.exp(-(((y-cy)/(y>cy?.05*(SHP.bustUpper||1):.022*(SHP.bustLower||1)))**2)),bw=.058*(SHP.bustWidth||1),bs=.075*(SHP.bustSpread||1),lo=xx=>Math.exp(-((xx/bw)**2));a=A*vy*(lo(x-bs)+lo(x+bs))-.003*(SHP.cleavage??1)*Math.exp(-((x/.01)**2))*sstep(1.17,1.2,y)*sstep(1.37,1.33,y)*(bridge?0:1)}
       a+=.005*(B(x,y,.06,1.4,.06,.014)+B(x,y,-.06,1.4,.06,.014));z+=a*cz;if((SHP.bustAngle||1)!==1)x+=a*cz*Math.sign(x)*.7*((SHP.bustAngle||1)-1)}
     else{// two separate glutes: fuller low down, a crisp fold underneath, a cleft between (fabric bridges it)
-      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));if(y>=cy){const t=(y-cy)/(F?.085:.07);return Math.exp(-Math.pow(t,2+.5*rr))}// below the centre line each glute's outline is a semicircle (radius = its distance from the middle, so the two meet at the cleft); the bulge rounds off like a dome at that edge
+      const gs=SHP.glutes||1,A=(F?.034:.024)*gs,cx0=(F?.068:.062)*(SHP.gluteSpread||1),sxg=(F?.07:.06)*(SHP.gluteWidth||1),cy=(F?.848:.862)+((SHP.gluteLift||1)-1)*.04,lobe=xx=>Math.exp(-(((xx)/sxg)**2)),vy=(()=>{const rr=Math.max(0,Math.min(2,SHP.gluteRound??1));const gk=Math.max(.75,1+.6*(gs-1));// bigger glutes get taller as well as deeper, so they stay round instead of turning into a wedge
+      if(y>=cy){const t=(y-cy)/((F?.085:.07)*Math.max(.8,1+.4*(gs-1)));return Math.exp(-Math.pow(t,2+.5*rr))}// below the centre line each glute's outline is a semicircle (radius = its distance from the middle, so the two meet at the cleft); the bulge rounds off like a dome at that edge
       // smooth version: the fold depth below the centre line follows a semicircle (soft-floored so it never pinches to zero), and the bulge eases from 0 at the fold to 1 at the centre line with matching slope there
-      const ax0=Math.abs(x),R=cx0*(SHP.gluteUnder||1),q=Math.min(1,Math.abs(ax0-cx0)/cx0),Dc=R*Math.sqrt(Math.max(0,1-q*q)),D=Math.sqrt(Dc*Dc+.018*.018),u=Math.max(0,Math.min(1,(y-(cy-D))/D));return u*u*(3-2*u)})();
+      const ax0=Math.abs(x),R=cx0*(SHP.gluteUnder||1),q=Math.min(1,Math.abs(ax0-cx0)/cx0),Dc=R*Math.sqrt(Math.max(0,1-q*q)),D=Math.sqrt(Dc*Dc+.018*.018)*gk,u=Math.max(0,Math.min(1,(y-(cy-D))/D)),e=.03,uu=(u+e)/(1+e),v0=Math.sqrt(1-(1-e/(1+e))**2);// round underside: a quarter ellipse from the fullest point down to the fold, with a tiny fillet at the fold
+      return u<=0?0:Math.max(0,(Math.sqrt(1-(1-uu)**2)-v0)/(1-v0))})();
       const ax=Math.abs(x),cleft=A*(.55+.25*sstep(.84,.77,y))*Math.exp(-((x/(.026+.016*sstep(.85,.765,y)))**2))*sstep(.975,.9,y)*sstep(.745,.785,y)*(bridge?.15:1),dimp=0;
       const a=A*(lobe(x-cx0)+lobe(x+cx0))*vy-cleft-dimp*(F?1:.6)-(bridge?0:.0035*Math.exp(-((x/.012)**2))*sstep(.97,1.02,y)*sstep(1.43,1.37,y))+.009*(B(x,y,.075,1.3,.05,.06)+B(x,y,-.075,1.3,.05,.06));z-=a*-cz}
     if(y<.85&&z<0){const hw=(F?.052:.044)*sstep(.85,.765,y)+.006,ax=Math.abs(x);if(ax<hw){const q=1-(ax/hw)**2;z*=1-(bridge?.3:.88)*q*sstep(.85,.78,y)}}
@@ -1655,7 +1683,7 @@ function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thig
     add(rowsFor(-.46,.085,.012,[-.11]),24,tube(TH.map(([y,r])=>[y,r*LG]),.95,'thigh',s),o.M['hip'+s],thighW(s),o.fns.thigh,'thigh',s);
     add(rowsFor(-.43,.03,.012,[]),22,tube(SH.map(([y,r])=>[y,r*LG]),.96,'shin',s),o.M['knee'+s],(lx,ly)=>{const wH=.5*sstep(-.03,.03,ly);return[[I['knee'+s],1-wH],[I['hip'+s],wH]]},o.fns.shin,'shin',s)}
   let gar=null;
-  if(o.gar){const GA=o.gar,thk=GA.thk,GP=[],GN=[],GSI=[],GSW=[],GUV=[],GIM=[],GIT=[],NR=10;
+  if(o.gar){const GA=o.gar,thk=GA.thk,GP=[],GN=[],GSI=[],GSW=[],GUV=[],GIM=[],GIT=[],GHO=[],NR=10;
     const piece=(at,M,wfn,lo,hi,seg,reg,band)=>{const rL=[0,.0025,.006],rH=band?[0,.005,.02]:rL,fs=[.2,.85,1,...Array(NR).fill(1),1,.85,.2],R=fs.length,lp=[],lw=[],uvl=[],base=GP.length/3;
       const xr=th=>profAt(P,1.28)[0]*shapeW(SHP,1.28)*Math.sin(th);
       const wp=reg==='torso'?.22:0;for(let r=0;r<R;r++)for(let i=0;i<=seg;i++){const u0=i/seg,th=Math.PI*2*u0-wp*Math.sin(Math.PI*4*u0),l0=lo(th);let h0=hi(th,xr(th));if(h0<l0)h0=l0;const L=h0-l0,k=Math.min(1,L/.03),a=l0+rL[2]*k,b=h0-rH[2]*k;
@@ -1666,12 +1694,13 @@ function makeSkinBody(o){// o:{fem,bones,M:{...matrices},fns:{torso,up,fore,thig
       g.setAttribute('position',new T.Float32BufferAttribute(lp,3));g.setIndex([...im,...it]);g.computeVertexNormals();const na=g.attributes.normal;
       for(let r=0;r<R;r++){const a=r*(seg+1),b=a+seg;const x=na.getX(a)+na.getX(b),y=na.getY(a)+na.getY(b),z=na.getZ(a)+na.getZ(b),l=Math.hypot(x,y,z)||1;na.setXYZ(a,x/l,y/l,z/l);na.setXYZ(b,x/l,y/l,z/l)}
       N3.getNormalMatrix(M);for(let k=0;k<lp.length/3;k++){v.set(lp[k*3],lp[k*3+1],lp[k*3+2]).applyMatrix4(M);GP.push(v.x,v.y,v.z);n.set(na.getX(k),na.getY(k),na.getZ(k)).applyMatrix3(N3).normalize();GN.push(n.x,n.y,n.z);
-        const W=wfn(lw[k][0],lw[k][1],v);let tot=0;for(const w of W)tot+=w[1];const W4=[...W,[0,0],[0,0],[0,0]].slice(0,4);for(const w of W4){GSI.push(w[0]);GSW.push(w[1]/tot)}GUV.push(uvl[k*2],uvl[k*2+1])}
+        const W=wfn(lw[k][0],lw[k][1],v);let tot=0;for(const w of W)tot+=w[1];const W4=[...W,[0,0],[0,0],[0,0]].slice(0,4);for(const w of W4){GSI.push(w[0]);GSW.push(w[1]/tot)}GUV.push(uvl[k*2],uvl[k*2+1]);const lx=lp[k*3],lyy=lp[k*3+1],lz=lp[k*3+2];GHO.push(reg==='torso'&&((lz>0&&Math.abs(lx)<.05&&lyy>1.1&&lyy<1.34)||(lz<0&&Math.abs(lx)<.032&&lyy>.77&&lyy<.96))?1:0)}
       for(const i of im)GIM.push(i+base);for(const i of it)GIT.push(i+base)};
     const torsoBr=(y,th)=>torsoAt(y,th,true);for(const b of GA.bands.T)piece(torsoBr,new T.Matrix4(),torsoW,b.lo,b.hi,80,'torso',b.band);
     for(const b of GA.bands.L)for(const s of['L','R'])piece(tube(TH.map(([y,r])=>[y,r*LG]),.95,'thigh',s),o.M['hip'+s],thighW(s),b.lo,b.hi,32,'thigh',false);
     if(GP.length){const mk=off=>{const gg=new T.BufferGeometry(),pp=off?GP.map((q,k)=>q+GN[k]*off):GP;gg.setAttribute('position',new T.Float32BufferAttribute(pp,3));gg.setAttribute('normal',new T.Float32BufferAttribute(GN,3));
-        gg.setAttribute('skinIndex',new T.Uint16BufferAttribute(GSI,4));gg.setAttribute('skinWeight',new T.Float32BufferAttribute(GSW,4));gg.setAttribute('uv',new T.Float32BufferAttribute(GUV,2));gg.setIndex(off?GIM:[...GIM,...GIT]);
+        gg.setAttribute('skinIndex',new T.Uint16BufferAttribute(GSI,4));gg.setAttribute('skinWeight',new T.Float32BufferAttribute(GSW,4));gg.setAttribute('uv',new T.Float32BufferAttribute(GUV,2));gg.setIndex(off?GIM.filter((q,i)=>{const t=i-i%3;return !(GHO[GIM[t]]||GHO[GIM[t+1]]||GHO[GIM[t+2]])}):[...GIM,...GIT]);// no garment outline in the valleys between the breasts and between the glutes, where it poked through as squiggles
+        
         if(!off){gg.addGroup(0,GIM.length,0);gg.addGroup(GIM.length,GIT.length,1)}return gg};gar={geo:mk(0),geoO:mk(.005)}}}
   let shell=null;
   if(o.shorts){const Ls=o.shorts.len,FL=o.shorts.flare||0,top=.03,seg=24,A=TH.slice().reverse().map(([y,r])=>[y,r*LG,r*LG,r*LG]),r0=profAt(A,0)[0];
@@ -1916,7 +1945,7 @@ function makeChar(suit,hair,sk,isStaff,name,spec){
   if(!isStaff){const SS=shapeSampler({shape:BD,fem,P:PT,nodes:SP0.nodes}),bot=BANDS.T.find(b=>b.key==='bot'||b.key==='one'||b.key==='men'),lo=bot?bot.lo(Math.PI):9,hi=bot?bot.hi(Math.PI,0):-9,segs=[{cov:null,pts:[]}],inkM=new T.MeshBasicMaterial({color:lin('#2a2230'),toneMapped:false}),fabM=new T.MeshBasicMaterial({color:lin(suit).multiplyScalar(.5),toneMapped:false});let prevC=null;
     // the line between the glutes: outline colour on skin; a darker shade of the fabric where the suit dips into it; it carries on under the body about 3/4 of the way to the front
     const add=(pt,cov)=>{if(prevC!==null&&cov!==prevC)segs.push({cov,pts:[segs[segs.length-1].pts.slice(-1)[0]].filter(Boolean)});prevC=cov;const S0=segs[segs.length-1];S0.cov=cov;S0.pts.push(pt)};
-    for(let y=.952;y>=.79;y-=.006){const cov=y>lo+.006&&y<hi-.006,p=SS.torsoAt(y,Math.PI,cov);add(new T.Vector3(p[0],y,p[2]-(cov?CUT.thk+.0012:.0012)),cov)}
+    for(let y=.89;y>=.79;y-=.006){const cov=y>lo+.006&&y<hi-.006,p=SS.torsoAt(y,Math.PI,cov);add(new T.Vector3(p[0],y,p[2]-(cov?CUT.thk+.0012:.0012)),cov)}
     {const covU=!!bot&&lo<.8,yb=.79,pb=SS.torsoAt(yb,Math.PI,covU),pf=SS.torsoAt(yb,0,covU),zb=pb[2]-(covU?CUT.thk:0),zf=pf[2];const surfY=z=>{for(let y=.756;y<=yb;y+=.0015){const q=SS.torsoAt(y,z<0?Math.PI:0,covU);if(z<0?q[2]<=z:q[2]>=z)return q[1]}return yb};for(let i=1;i<=12;i++){const t=i/12*.75,z=zb+(zf-zb)*t,y=surfY(z);add(new T.Vector3(0,y-(covU?CUT.thk:.0012)-.0006,z),covU)}}
     for(const sg of segs)if(sg.pts.length>2){const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sg.pts),sg.pts.length*2,.0017,5,false),sg.cov?fabM:inkM);body.add(tb);o_straps.push(tb)}
     // the line between the breasts, drawn like the glute line on skin; a top bridges the gap, so no line where it covers
@@ -2437,6 +2466,7 @@ const picker=new T.Raycaster(),ndc=new T.Vector2();
 function handleTap(x,y){if(PREVIEW.on&&ADM&&ADM.nodeMode){admPick(x,y);return}if(!P||!state||!state.on||state.paused)return;ndc.set(x/vw*2-1,-(y/vh)*2+1);picker.setFromCamera(ndc,cam);
   const tags=[...staff,...guests].filter(c=>c.m&&c.m.tag).map(c=>c.m.tag);const hit=picker.intersectObjects(tags,false)[0];
   if(hit){const c=[...staff,...guests].find(c=>c.m.tag===hit.object);if(c){openPerson(c);return}}
+  {const vis=SEATMK.filter(q=>q.visible);if(vis.length){const h=picker.intersectObjects(vis,false)[0];if(h){pickSeat(h.object.userData.seat);return}}}
   {let best=null,bd=46;for(const c of[...staff,...guests]){if(!c.m||!c.m.g.visible||dist(c,P)>260)continue;for(const h of[.5,1.0,1.5]){const v=tmp2.set(c.x*S,(c.m.g.position.y||0)+h,c.y*S).project(cam);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*vw-x,(1-v.y)/2*vh-y);if(d<bd){bd=d;best=c}}}if(best){openPerson(best);return}}
   const st=picker.intersectObjects(stationTags,false)[0];if(st){const a=st.object.userData.act;standUp();P.auto={c:{x:a.x,y:a.y},act:a,path:findPath(P,{x:a.x,y:a.y}),t:0};P.path=P.auto.path;return}
   if(menu.classList.contains('fade')&&PERF.ops&&PERF.ops.length){menu.classList.remove('fade');menuT=performance.now();return}
@@ -2450,12 +2480,12 @@ const pr=document.getElementById('prompt'),menu=document.getElementById('menu');
 const JOINTS=['hL','hR','kL','kR','sL','sR','eL','eR','tilt','sway','y','headX','headY','headZ','fall','armZ','bend','zL','zR'];
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 function pose(c,m,dt){
-  const x=c.x*S,z=c.y*S,isP=c===P,seat=isP?P.sit:c.seat,tub=isP?!!(P.tub&&!P.anim):!!c.tub,anim=isP&&P.anim,cs=c.cs,A=c.atk,jumpA=isP&&P.jump;
+  const CL=c.climb,x=(CL?CL.vx:c.x)*S,z=(CL?CL.vy:c.y)*S,isP=c===P,seat=isP?P.sit:c.seat,tub=isP?!!(P.tub&&!P.anim):!!c.tub,anim=isP&&P.anim,cs=c.cs,A=c.atk,jumpA=isP&&P.jump;
   // per-character personality in how they move
   m.var??={arm:.8+Math.random()*.45,stride:.9+Math.random()*.2,slouch:(Math.random()-.4)*.1,sway:.02+Math.random()*.035,bob:.8+Math.random()*.5,seed:Math.random()*9};const V=m.var;
   m.lx??=x;m.lz??=z;const ddx=x-m.lx,ddz=z-m.lz;m.lx=x;m.lz=z;
   const spd=Math.min(5,Math.hypot(ddx,ddz)/Math.max(dt,1e-3));m.spd??=0;m.spd+=(spd-m.spd)*(1-Math.exp(-dt*8));
-  const v=m.spd,inFight=!!(c.fight||(isP&&state&&state.fightS)),moving=!seat&&!tub&&!anim&&!cs&&!A&&v>.12,runK=Math.max(0,Math.min(1,(v-2.5)/.9)),tm=performance.now()/1000+V.seed;
+  const v=m.spd,inFight=!!(c.fight||(isP&&state&&state.fightS)),moving=!seat&&!tub&&!anim&&!cs&&!A&&!CL&&v>.12,runK=Math.max(0,Math.min(1,(v-2.5)/.9)),tm=performance.now()/1000+V.seed;
   m.g.rotation.order='YXZ';let want=m.yaw??m.g.rotation.y;
   if(moving&&Math.hypot(ddx,ddz)>1e-4)want=Math.atan2(ddx,ddz);if(seat)want=seat.rot;if(tub)want=0;
   if(isP&&(P.act||P.use||anim))want=P.face;if(A||cs)want=c.face;if(c.flirtT>0&&!isP&&!seat)want=Math.atan2(P.x-c.x,P.y-c.y);
@@ -2463,6 +2493,7 @@ function pose(c,m,dt){
   if(isP&&chatC&&!moving&&!seat&&!tub&&!P.act&&!P.use)want=Math.atan2(chatC.x-P.x,chatC.y-P.y);if(!isP&&chatC===c&&!seat&&!tub)want=Math.atan2(P.x-c.x,P.y-c.y);
   {let bl=0;if(inFight&&!cs){bl=-.5;if(A){const M=MOVES[A.m],f2=Math.min(1,A.t/M.d),pk=Math.sin(Math.min(1,f2*1.6)*Math.PI*.5)*(1-Math.max(0,(f2-.6)/.4));if(A.m==='punch'||A.m==='sPunch'||A.m==='gPunch')bl=(A.side??0)?-.5+.75*pk:-.62;if(A.m==='kick')bl=-.5+1.25*pk;if(A.m==='shove'||A.m==='gShove'||A.m==='sGrab')bl=-.5+.5*pk}}c.blade=(c.blade||0)+(bl-(c.blade||0))*Math.min(1,dt*18)}
   if(inFight&&!cs){const o=isP?state.fightS:P;if(o&&!(A&&A.m==='dodge'))want=Math.atan2(o.x-c.x,o.y-c.y)+(c.blade||0)}
+  if(CL)want=CL.yaw;
   m.yaw=(m.yaw??want)+angDiff(m.yaw??want,want)*(1-Math.exp(-dt*(A||cs?20:inFight?12:7)));
   if(moving)m.ph+=v*dt/((1.3+.8*runK)*V.stride)*Math.PI*2;const ph=m.ph,s=Math.sin(ph),co=Math.cos(ph);
   const amp=moving?(.4+.45*runK)*Math.min(1,v/.9):0,kneeA=.8+.9*runK;
@@ -2479,6 +2510,8 @@ function pose(c,m,dt){
   if(anim){const An=P.anim,f=Math.min(1,An.t/An.d),st=Math.sin(f*Math.PI*4);Object.assign(T,{hL:-.7-.5*Math.max(0,st),hR:-.7-.5*Math.max(0,-st),kL:1.1*Math.max(0,st)+.3,kR:1.1*Math.max(0,-st)+.3,sL:-.8,sR:-.8,eL:-.4,eR:-.4,y:P.animH,tilt:.15});
     if(An.k==='cannon')Object.assign(T,{hL:-1.6,hR:-1.6,kL:2.2,kR:2.2,sL:-1.2,sR:-1.2,eL:-1.6,eR:-1.6,tilt:.3});else if(Math.abs(f-.5)<.18){T.hL=T.hR=-1.4;T.kL=T.kR=1.3;T.y=P.animH-.38}}
   if(jumpA){const f=P.jump.t/P.jump.d,h=4*.5*f*(1-f);T.y=h+(f<.12?-.08:0);const tuck=Math.sin(f*Math.PI);T.hL=-.7*tuck;T.hR=-.4*tuck;T.kL=1.3*tuck;T.kR=.9*tuck;T.sL=T.sR=-.4-1.2*tuck;T.eL=T.eR=-.6;T.tilt=.1*tuck;T.armZ=.35*tuck}
+  // climbing the sauna tiers: lead knee lifts high onto the next bench going up; going down the lead foot reaches down and the body leans back a little
+  if(CL){const e=Math.sin(Math.PI*CL.f),up=(CL.dh??0)>=0,ld=CL.i%2,hk=up?-1.2*e:-.55*e,kk=up?1.6*e:.8*e;Object.assign(T,{hL:ld?.1*e:hk,hR:ld?hk:.1*e,kL:ld?.25*e:kk,kR:ld?kk:.25*e,tilt:(up?.2:-.05)*e+.03,sL:ld?-.4*e:.3*e,sR:ld?.3*e:-.4*e,eL:-.4,eR:-.4,y:CL.vh-(up?.02:.04)*e})}
   if(!seat&&!tub&&!inFight&&!anim&&!cs)T.armZ=Math.max(T.armZ,(m.armRest||0)+(moving?.01:.004*Math.sin(tm*.9)));
   if(c.carry){T.sL=T.sR=-1.1;T.eL=T.eR=-.5;T.armZ=.05}
   if(c.task&&c.task.phase==='stock'){const k=Math.sin(tm*5),keg=c.task.r===RES.komb;Object.assign(T,{sL:-1.25+.2*k,sR:-1.25-.2*k,eL:-.55,eR:-.55,armZ:.08,bend:keg?.6:.12,kL:keg?.5:.1,kR:keg?.5:.1})}
@@ -2583,7 +2616,8 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
     if(oth&&!V.fixed){const a=Math.atan2(oth.x-P.x,oth.y-P.y),c1=a+Math.PI/2,c2=a-Math.PI/2,tgt=Math.abs(angDiff(camYaw,c1))<Math.abs(angDiff(camYaw,c2))?c1:c2;camYaw+=angDiff(camYaw,tgt)*Math.min(1,dt*3);lastDrag=performance.now()/1000-.5}
     if(!V.fixed&&(P.mv>0||P.auto)&&performance.now()/1000-lastDrag>1&&(P.auto||(P.inFwd??1)>-.3))camYaw+=angDiff(camYaw,P.dir)*Math.min(1,dt*2.4*(P.auto?1:Math.max(.35,P.inFwd??1)));
     const sk=SIDE.k,so=SIDE.o||P,sdist=Math.hypot(so.x-P.x,so.y-P.y)*S,yaw=V.fixed?Math.PI:camYaw,pit=(V.p??camPitch)*(1-sk)+.13*sk,dd=V.d*k*(1-sk)+Math.max(2.9,sdist*1.15+2.1)*(vh>vw?1.3:1)*sk,ahead=V.fixed?0:.6*(1-sk);
-    tmp.set((P.x+(so.x-P.x)*.5*sk)*S+Math.sin(yaw)*ahead,V.look*(1-sk)+1.1*sk,(P.y+(so.y-P.y)*.5*sk)*S+Math.cos(yaw)*ahead);ct.lerp(tmp,1-Math.exp(-dt*10));
+    const PX=P.climb?P.climb.vx:P.x,PY=P.climb?P.climb.vy:P.y,el=P.climb?P.climb.vh:(P.sit&&P.sit.zone==='sauna'?P.sit.h:0);
+    tmp.set((PX+(so.x-PX)*.5*sk)*S+Math.sin(yaw)*ahead,V.look*(1-sk)+1.1*sk+el*.8,(PY+(so.y-PY)*.5*sk)*S+Math.cos(yaw)*ahead);ct.lerp(tmp,1-Math.exp(-dt*10));
     tmp2.set(ct.x-Math.sin(yaw)*Math.cos(pit)*dd,ct.y+Math.sin(pit)*dd,ct.z-Math.cos(yaw)*Math.cos(pit)*dd);if(tmp2.y<.4)tmp2.y=.4;cp.lerp(tmp2,1-Math.exp(-dt*9));
   }else{cp.set(12+Math.sin(t*.15)*28,20,10+Math.cos(t*.15)*28);ct.set(12,0,10)}
   if(PREVIEW.on&&PREVIEW.c&&PREVIEW.c.m){const c=PREVIEW.c;for(const q of[...guests,...staff])if(q.m&&q.m.tag)q.m.tag.visible=false;c.m.yaw=PREVIEW.yaw;if(c.m.tag)c.m.tag.visible=false;if(c!==P)pose(c,c.m,dt);c.m.g.position.set(c.x*S,c.m.g.position.y,c.y*S);const k2=(vh>vw?1.3:1)*zoom;ct.set(c.x*S,PREVIEW.look,c.y*S);
