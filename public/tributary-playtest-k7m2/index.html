@@ -259,7 +259,7 @@ const W=1300,H=1000,S=0.02;
 const cv=document.getElementById('cv');
 let vw=innerWidth,vh=innerHeight;
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
-const SAUNA={x0:740,y0:305,x1:1020,y1:695},SAUNA2={x0:1120,y0:30,x1:1270,y1:190};
+const SAUNA={x0:740,y0:305,x1:1020,y1:695},SAUNA2={x0:1045,y0:30,x1:1255,y1:190};
 const inLobby=c=>c.y<258&&c.x>395||c.x>725&&c.y<295&&c.x<1030||c.y<160&&c.x>395;
 const inSauna=c=>c.x>SAUNA.x0&&c.x<SAUNA.x1&&c.y>SAUNA.y0&&c.y<SAUNA.y1||c.x>SAUNA2.x0&&c.x<SAUNA2.x1&&c.y>SAUNA2.y0&&c.y<SAUNA2.y1;
 const TF=10; // game seconds per real second (an hour of spa time takes 6 real minutes)
@@ -302,8 +302,8 @@ for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='saunaglass'&&w[0]
 {const kill=w=>(w[0]>=1185&&w[0]<=1200&&w[2]<=10)||(w[4]==='glass'&&w[0]>=1025&&w[0]<=1035&&w[1]>=290&&w[1]<=300&&w[3]<=12)||(w[1]>=990&&w[3]<=10&&w[2]>900);
   for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(kill(w)){walls.splice(i,1);continue}if(w[1]<=2&&w[3]<=8&&w[0]<1005&&w[0]+w[2]>1005)w[2]=1005-w[0]}
   walls.push([0,994,1300,6,'fence'],[1294,0,6,1000,'fence'],[1005,0,289,6,'fence'],[995,135,10,165,'glass'],
-    // the outdoor sauna cabin: cedar, a window to the trees on the east side, the door on the south side facing the balcony
-    [1110,20,170,10,'cedar'],[1110,20,10,180,'cedar'],[1110,190,30,10,'cedar'],[1180,190,100,10,'cedar'],[1270,30,10,30,'cedar'],[1270,60,10,90,'saunaglass'],[1270,150,10,40,'cedar']);
+    // the outdoor sauna: an old-style Finnish log cabin almost the full width of the deck, door in the front facing the balcony
+    [1035,20,230,10,'log'],[1035,20,10,180,'log'],[1255,20,10,180,'log'],[1035,190,115,10,'log'],[1190,190,75,10,'log']);
 }
 // the sauna runs right out to the building's south glass: a wall of cedar-framed windows onto the inlet and the city
 {let ext=false;for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[3]<=12&&w[2]>200&&w[1]>=688&&w[1]<=700&&w[0]>=720&&w[0]<=740){walls.splice(i,1);ext=true}}
@@ -311,7 +311,7 @@ for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='saunaglass'&&w[0]
     for(let i=walls.length-1;i>=0;i--){const w=walls[i];if(w[4]==='glass'&&w[3]<=12&&w[1]>=738&&w[1]<=750&&w[0]<=735&&w[0]+w[2]>=1025){const P2=[],xs=[730,826,922,1022];if(w[0]<730)P2.push([w[0],w[1],730-w[0],w[3],'glass']);for(let k=0;k<3;k++)P2.push([xs[k],w[1],8,w[3],'cedar'],[xs[k]+8,w[1],xs[k+1]-xs[k]-8,w[3],'saunaglass']);P2.push([1022,w[1],8,w[3],'cedar']);if(w[0]+w[2]>1030)P2.push([1030,w[1],w[0]+w[2]-1030,w[3],'glass']);walls.splice(i,1,...P2);break}}
     SAUNA.y1=745}}
 // onsen: a raised stone hot pool on the balcony behind the sauna
-const ONS={x:1075,y:315,w:110,h:190,rim:14,top:.5,water:.44};
+const ONS={x:1165,y:315,w:110,h:190,rim:14,top:.5,water:.44};
 MAP0.tubs=[[100,600],[220,600],[340,600],[460,600]];MAP0.bar=[615,465];
 const BAR=(MAPD&&Array.isArray(MAPD.bar)&&MAPD.bar.length===2)?MAPD.bar.map(Number):[615,465],BDX=BAR[0]-615,BDY=BAR[1]-465;
 const tubs=((MAPD&&Array.isArray(MAPD.tubs))?MAPD.tubs:MAP0.tubs).map(([x,y],i)=>({i,x,y,w:90,h:90,ix:x+10,iw:70,ax:x+45,ay:y-30}));
@@ -320,7 +320,7 @@ const TSTEPS=[];{const row=tubs.slice().sort((a,b)=>a.x-b.x);row.forEach((t,k)=>
   for(let k=0;k<row.length-1;k++){const a=row[k],b=row[k+1],x0=a.ix+a.iw+8,x1=b.ix-8;if(Math.abs(a.y-b.y)<12&&x1-x0>=18&&x1-x0<80)TSTEPS.push({x:x0,y:Math.min(a.y,b.y)-6,w:x1-x0,a,b})}
   for(const t of tubs){const st=TSTEPS.find(q=>q.a===t)||TSTEPS.find(q=>q.b===t);if(st){t.step=st;t.ax=st.x+st.w/2;t.ay=st.y-20;t.side=st.a===t?1:-1}}
   // two cedar-barrel cold plunges on the balcony beside the onsen, stepped into from the walkway
-  for(const [cx,cy,tp] of[[1155,552,7],[1155,616,4]])tubs.push({i:tubs.length,round:1,cx,cy,x:cx-45,y:cy-45,w:90,h:90,ix:cx-28,iw:56,ax:cx-50,ay:cy,base:tp,temp:tp});
+  for(const [cx,cy,tp] of[[1240,552,7],[1240,616,4]])tubs.push({i:tubs.length,round:1,cx,cy,x:cx-45,y:cy-45,w:90,h:90,ix:cx-28,iw:56,ax:cx-50,ay:cy,base:tp,temp:tp});
   for(const t of tubs)t.rect=t.round?[t.cx-30,t.cy-30,60,60]:[t.ix-8,t.y-8,t.iw+16,t.h+16]}
 const angDiff=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 const SW=-Math.PI/2,SE=Math.PI/2,SN=Math.PI,SS=0,TIERH=[0,.45,.85,1.25];
@@ -328,7 +328,7 @@ const seats=[];
 // sauna: three tiers along the north wall (the top leg of the L) and the east wall
 [[405,1],[365,2],[325,3]].forEach(([y,tier])=>[818,868].forEach(x=>seats.push({x,y,t:'bench',rot:SS,h:TIERH[tier],tier,zone:'sauna',sx:x,sy:445})));
 [[920,1],[960,2],[1000,3]].forEach(([x,tier])=>[380,470,560].forEach(y=>seats.push({x,y,t:'bench',rot:SW,h:TIERH[tier],tier,zone:'sauna',sx:880,sy:y})));
-[[90,1],[50,2]].forEach(([y,tier])=>[1165,1205,1245].forEach(x=>seats.push({x,y,t:'bench',rot:SS,h:TIERH[tier],tier,zone:'sauna',sx:x,sy:132,rows:[90],out:1})));
+[[90,1],[50,2]].forEach(([y,tier])=>[1128,1175,1222].forEach(x=>seats.push({x,y,t:'bench',rot:SS,h:TIERH[tier],tier,zone:'sauna',sx:x,sy:132,rows:[90],out:1})));
 seats.push(
  ...[140,220,300,380].map(x=>({x,y:800,t:'lounge',rot:SS,h:.3,sx:x+40,sy:800})),
  ...[100,190,280,370].map(x=>({x,y:945,t:'lounge',rot:SN,h:.3,sx:x+40,sy:945})),
@@ -339,8 +339,9 @@ seats.push(
 [420,520,620].forEach(y=>seats.push({x:1130,y,t:'lounge',rot:SE,h:.3,sx:1130,sy:y+40,deck:1}));
 ROOMS.forEach(R0=>[255,300,325].forEach(x=>seats.push({x,y:R0.y0+81,t:'chair',rot:SS,h:.45,sx:x,sy:R0.y0+112,bench:1})));
 MAP0.seats=seats.filter(edSeat).map(s=>({x:s.x,y:s.y,t:s.t,rot:s.rot}));if(MAPD&&Array.isArray(MAPD.seats)){for(let i=seats.length-1;i>=0;i--)if(edSeat(seats[i]))seats.splice(i,1);for(const q of MAPD.seats)seats.push(mkSeat(q))}
-{const inP=q=>q.x>ONS.x-50&&q.x<ONS.x+ONS.w+50&&q.y>ONS.y-30&&q.y<ONS.y+ONS.h+130;const deck=seats.filter(q=>q.t==='lounge'&&q.deck&&q.x>1040&&q.y>300&&q.y<745).sort((a,b)=>a.y-b.y);if(deck.some(inP)){const slots=[660,716].filter(y=>!seats.some(q=>!deck.includes(q)&&Math.abs(q.y-y)<40&&q.x>1040));deck.forEach((q,i)=>{if(i<slots.length){q.y=slots[i];q.sy=q.y+40}else seats.splice(seats.indexOf(q),1)})}}
-[[1104,380,SE],[1104,450,SE],[1157,360,SW],[1157,420,SW],[1157,475,SW]].forEach(([x,y,rot])=>seats.push({x,y,t:'soak',rot,h:.1,zone:'onsen',sx:1052,sy:y}));
+{const inP=q=>q.x>ONS.x-50&&q.x<ONS.x+ONS.w+50&&q.y>ONS.y-30&&q.y<ONS.y+ONS.h+130;const deck=seats.filter(q=>q.t==='lounge'&&q.deck&&q.x>1040&&q.y>300&&q.y<745).sort((a,b)=>a.y-b.y);if(deck.some(inP)){const slots=[660,716].filter(y=>!seats.some(q=>!deck.includes(q)&&Math.abs(q.y-y)<40&&q.x>1040));deck.forEach((q,i)=>{if(i<slots.length){q.y=slots[i];q.sy=q.y+40}else seats.splice(seats.indexOf(q),1)})}
+  for(const q of seats)if(q.t==='lounge'&&q.deck&&q.x>1040&&q.x<1200&&q.y>640&&q.y<745){q.x=1238;q.sx=1238;if(q.r)q.r=[q.x-35,q.y-16,70,32]}}
+[[1194,380,SE],[1194,450,SE],[1247,360,SW],[1247,420,SW],[1247,475,SW]].forEach(([x,y,rot])=>seats.push({x,y,t:'soak',rot,h:.1,zone:'onsen',sx:ONS.x-23,sy:y}));
 seats.forEach(s=>{s.surf=s.h+(s.zone==='sauna'?.044:s.bench?.004:s.t==='lounge'?.036:.031);if(s.bench){s.r=null;return}s.r=s.t==='lounge'?(s.deck?[s.x-35,s.y-16,70,32]:[s.x-16,s.y-35,32,70]):s.t==='chair'?[s.x-17,s.y-17,34,34]:null});
 // furniture solids
 for(let i=seats.length-1;i>=0;i--){const q=seats[i];if(q.x>1000&&q.y<300&&q.zone!=='sauna')seats.splice(i,1)}// the old lobby corner is outdoors now
@@ -355,7 +356,7 @@ BARR,[690,505,28,60],[700,672,28,32],
 ...ROOMS.flatMap(({y0:y})=>[[232,y+4,110,22],[235,y+72,110,18],[8,y+94,4,46],[62,y+94,4,46],[116,y+94,4,46],[170,y+94,4,46]]),
 ...tubs.map(t=>t.rect),...TSTEPS.map(q=>[q.x,q.y,q.w,56]),...seats.filter(s=>s.r).map(s=>s.r)
 ];
-for(let i=furn.length-1;i>=0;i--){const f=furn[i];if(f[0]>1000&&f[1]<300)furn.splice(i,1)}furn.push([1143,30,127,82],[1121,134,34,38],[1078,38,30,86],[1033,212,56,28],[1153,156,18,18]);
+for(let i=furn.length-1;i>=0;i--){const f=furn[i];if(f[0]>1000&&f[1]<300)furn.splice(i,1)}furn.push([1098,30,157,82],[1051,151,34,36],[1040,206,80,26],[1205,212,56,28],[1089,156,18,18]);
 const solids=[...walls.map(w=>w.slice(0,4)),...furn];
 const plants=[[39,715],[201,715],[331,715],[471,715],[1055,345],[1060,60],[1130,95]];
 const labels=[[190,80,'STAFF ONLY'],[290,215,"MEN'S"],[290,365,"WOMEN'S"],[625,150,'FRONT DESK'],[880,60,'ENTRANCE'],[560,360,'HALLWAY'],[850,520,'SAUNA'],[1110,520,'BALCONY'],[300,560,'COLD PLUNGES'],[670,445,'KOMBUCHA'],[300,935,'FIRE PIT'],[760,975,'PATIO']];
@@ -373,8 +374,8 @@ const acts=[
    {k:'wc',n:'Washroom',x:R0.wc.x,y:R0.wc.y,tx:168,ty:y+40,room:R0},{k:'change',n:'Change',x:R0.cx,y:R0.cy,tx:R0.cx,ty:y+81,room:R0}]}),
  {k:'desk',n:'Front desk',x:625,y:140,tx:625,ty:96},
  {k:'bucket',n:'Sauna bucket',x:840,y:612,tx:812,ty:612,st:{x:770,y0:478,y1:554}},
- {k:'bucket',n:'Sauna bucket',x:1187,y:162,tx:1162,ty:165,st:{x:1137,y0:144,y1:162},out:1},{k:'oil',n:'Essential oil',x:1238,y:160,tx:1254,ty:184,p:2,d:.8,out:1},
- {k:'komb',n:'Kombucha cart',x:1061,y:254,tx:1061,ty:226,res:'komb',p:5,d:1.4,cart:1},
+ {k:'bucket',n:'Sauna bucket',x:1120,y:160,tx:1098,ty:165,st:{x:1068,y0:158,y1:176},out:1},{k:'oil',n:'Essential oil',x:1232,y:160,tx:1252,ty:160,p:2,d:.8,out:1},
+ {k:'komb',n:'Kombucha cart',x:1233,y:254,tx:1233,ty:226,res:'komb',p:5,d:1.4,cart:1},
  {k:'yoga',n:'Yoga mat',x:1222,y:850,tx:1222,ty:800},{k:'yoga',n:'Yoga mat',x:1268,y:850,tx:1268,ty:800},{k:'yoga',n:'Yoga mat',x:1222,y:945,tx:1222,ty:895},{k:'yoga',n:'Yoga mat',x:1268,y:945,tx:1268,ty:895},
  {k:'rinse',n:'Shower',x:120,y:492,tx:120,ty:466,hx:120,hy:481},{k:'rinse',n:'Shower',x:240,y:492,tx:240,ty:466,hx:240,hy:481},{k:'rinse',n:'Shower',x:360,y:492,tx:360,ty:466,hx:360,hy:481},{k:'hooks',n:'Robe rack',x:624,y:620,tx:600,ty:620,rack:0},{k:'hooks',n:'Balcony robe rack',x:1062,y:599,tx:1038,ty:599,rack:2},{k:'hooks',n:'Robe rack',x:624,y:672,tx:600,ty:672,rack:1},
  ...tubs.map(t=>({k:'tub',n:'Cold plunge',x:t.ax,y:t.ay,tx:t.ax,ty:t.y+45,tub:t})),
@@ -391,7 +392,7 @@ function hitWall(x,y,r){for(const w of solids){const cx=Math.max(w[0],Math.min(x
 function moveAssist(c,dx,dy){const ox=c.x,oy=c.y,want=Math.hypot(dx,dy);moveC(c,dx,dy);if(Math.hypot(c.x-ox,c.y-oy)>want*.7)return;c.x=ox;c.y=oy;const r=c.r||11;
   for(const a of[.4,-.4,.8,-.8,1.2,-1.2]){const ca=Math.cos(a),sa=Math.sin(a),rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;if(!hitWall(ox+rx,oy+ry,r)&&!hitWall(ox+rx*3,oy+ry*3,r)){c.x=ox+rx*.85;c.y=oy+ry*.85;return}}moveC(c,dx,dy)}
 function moveC(c,dx,dy){const r=c.r||11;if(hitWall(c.x,c.y,r-3)){c.x+=dx;c.y+=dy;return}if(!hitWall(c.x+dx,c.y,r))c.x+=dx;if(!hitWall(c.x,c.y+dy,r))c.y+=dy}
-const opaque=walls.filter(w=>!['glass','saunaglass','desk','fence'].includes(w[4]));
+const opaque=walls.filter(w=>!['glass','saunaglass','desk','fence'].includes(w[4]));// log walls are opaque
 function los(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/10);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;for(const w of opaque)if(x>w[0]&&x<w[0]+w[2]&&y>w[1]&&y<w[1]+w[3])return false}return true}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -1508,7 +1509,15 @@ const gnd=new T.Mesh(new T.PlaneGeometry(320,140),pbr('grass','#4f6b3d','#5b7446
 // ---- walls ----
 const WH=2.4;
 const wallMeshes=[];
+const LOGB=(()=>{const L=walls.filter(w=>w[4]==='log');if(!L.length)return null;return[Math.min(...L.map(w=>w[0])),Math.min(...L.map(w=>w[1])),Math.max(...L.map(w=>w[0]+w[2])),Math.max(...L.map(w=>w[1]+w[3]))]})();
+const LOGM=[std('#7a6450',.95),std('#6d5845',.95),std('#857059',.95)],LOGE=std('#a48a68',.9);
+function logWall(w){const horiz=w[2]>=w[3],len=(horiz?w[2]:w[3])*S,ext=.16,B=LOGB,
+    e0=horiz?(w[0]<=B[0]+1):(w[1]<=B[1]+1),e1=horiz?(w[0]+w[2]>=B[2]-1):(w[1]+w[3]>=B[3]-1),a=e0?ext:0,b=e1?ext:0,cx=(w[0]+w[2]/2)*S,cz=(w[1]+w[3]/2)*S,off=horiz?0:.1;
+  box(w[0]+1,w[1]+1,w[2]-2,w[3]-2,WH,std('#4a3a2c',1));
+  for(let i=0;i*.2+off<WH-.05;i++){const y=.1+i*.2+off,m=new T.Mesh(CYL,LOGM[(i+(horiz?0:1))%3]),L=len+a+b;m.scale.set(.105,L,.105);if(horiz){m.rotation.z=Math.PI/2;m.position.set(cx+(b-a)/2,y,cz)}else{m.rotation.x=Math.PI/2;m.position.set(cx,y,cz+(b-a)/2)}m.castShadow=true;m.receiveShadow=true;scene.add(m);
+    for(const [on,sg] of[[e0,-1],[e1,1]])if(on){const e=new T.Mesh(new T.CircleGeometry(.1,12),LOGE);if(horiz){e.rotation.y=sg*Math.PI/2;e.position.set(sg>0?(w[0]+w[2])*S+b:w[0]*S-a,y,cz)}else{e.rotation.y=sg>0?0:Math.PI;e.position.set(cx,y,sg>0?(w[1]+w[3])*S+b:w[1]*S-a)}scene.add(e)}}}
 for(const w of walls){const len=Math.max(w[2],w[3])*S;let h=WH,mat;
+  if(w[4]==='log'){logWall(w);continue}
   switch(w[4]){
     case'fence':h=1;mat=pbr('slats','#8a6440','#4e3620',len/1.4,1,.8);break;
     case'cedar':mat=cedar(len/1.4,2);break;
@@ -1554,41 +1563,52 @@ const bucket=new T.Group();bucket.position.set(812*S,0,612*S);scene.add(bucket);
 const bucketLadle=new T.Group();bucket.add(bucketLadle);{const l=cylM(bucketLadle,.12,.42,0,.015,.5,pbr('slats','#b07a45','#6b4524',1,1,.7));l.rotation.z=-.5}
 const door=new T.Group();door.position.set(735*S,0,610*S);scene.add(door);
 boxM(door,0,1.0,30*S,.05,2.0,60*S,glass);boxM(door,0,1.98,30*S,.07,.06,60*S,cedar(1,1));boxM(door,0,.03,30*S,.07,.06,60*S,cedar(1,1));boxM(door,0,1.0,58*S,.07,2.0,.05,cedar(1,1));boxM(door,0,1.0,2*S,.07,2.0,.05,cedar(1,1));cylM(door,.06,1.0,50*S,.012,.4,steel);
-// ---- the outdoor wood-fired sauna on the north-east deck: two tiers, a wood stove fed from outside, bucket and oils; a firewood rack and a kombucha cart outside ----
-const bucket2=bucket.clone(true);bucket2.position.set(1162*S,0,165*S);scene.add(bucket2);const bucketLadle2=bucket2.children[bucket.children.indexOf(bucketLadle)];
-let stoveOut,cabinRoof;const SMOKE=[];
-{const g=new T.Group();scene.add(g);
-  for(const [x,y,w,d,h] of[[1145,70,125,40,.45],[1145,30,125,40,.85]]){box(x,y,w,d,h,benchM(w*S/1.2,1));box(x,y,w,d,.04,benchM(w*S/1.2,1),h)}
-  box(1145,30,125,3,.5,benchM(2,1),1.3);for(const [x,y,w,d,h] of[[1145,108,125,2,.4],[1145,68,125,2,.8]])box(x,y,w,d,.03,led,h,false);
-  // the stove: a black steel firebox with a glass door glowing orange, a cage of rocks on top and a flue going up through the roof
-  stoveOut=new T.Group();stoveOut.position.set(1137*S,0,152*S);scene.add(stoveOut);const sv=stoveOut;
-  boxM(sv,0,.32,0,.55,.64,.62,blackSteel);const fire=new T.MeshStandardMaterial({color:lin('#2a1408'),emissive:lin('#ff7a22'),emissiveIntensity:1.3,roughness:.6});glowMats.push(fire);boxM(sv,.28,.3,0,.01,.3,.36,fire);
-  boxM(sv,.285,.3,0,.012,.36,.42,new T.MeshStandardMaterial({color:lin('#111'),metalness:.7,roughness:.4,transparent:true,opacity:.35}));
+// ---- the outdoor sauna: an old-style Finnish log cabin with a gable roof; the wood stove and its firewood rack are at the front by the door ----
+const bucket2=bucket.clone(true);bucket2.position.set(1098*S,0,165*S);scene.add(bucket2);const bucketLadle2=bucket2.children[bucket.children.indexOf(bucketLadle)];
+let stoveOut,cabinRoof;const SMOKE=[];const CAB={x0:1035,y0:20,x1:1265,y1:200};
+{const g=new T.Group();scene.add(g);const old=pbr('slats','#c9a47a','#8a6a48',1.2,1,.8);
+  // benches along the back wall, aged wood
+  for(const [x,y,w,d,h] of[[1098,70,157,40,.45],[1098,30,157,40,.85]]){box(x,y,w,d,h,old);box(x,y,w,d,.04,old,h)}box(1098,30,157,3,.5,old,1.3);
+  // the stove (kiuas): black iron firebox against the front wall, rock basket on top, flue up through the roof; fed from outside
+  stoveOut=new T.Group();stoveOut.position.set(1068*S,0,169*S);scene.add(stoveOut);const sv=stoveOut;
+  boxM(sv,0,.32,0,.62,.64,.62,blackSteel);const fire=new T.MeshStandardMaterial({color:lin('#2a1408'),emissive:lin('#ff7a22'),emissiveIntensity:1.3,roughness:.6});glowMats.push(fire);
   cylM(sv,0,.95,0,.3,.6,new T.MeshStandardMaterial({color:lin('#1c1c1c'),metalness:.8,roughness:.5,wireframe:true}),new T.CylinderGeometry(1,1,1,16,6,true));
   for(let k=0;k<40;k++){const a=k*2.4,r=.06+(k%4)*.06,yy=.7+(k/40)*.55,hot=k%3===0;const m=hot?new T.MeshStandardMaterial({color:lin('#5a4f46'),emissive:lin('#ff6a1a'),emissiveIntensity:1,roughness:.9}):std(['#6f6a63','#57534e','#8a857c'][k%3],.95);if(hot)glowMats.push(m);const q=new T.Mesh(SPH,m);q.scale.set(.08,.06,.07);q.position.set(Math.cos(a)*r,yy,Math.sin(a)*r);q.castShadow=true;sv.add(q)}
-  cylM(sv,-.18,2.1,-.18,.075,2.6,blackSteel);cylM(sv,-.18,3.45,-.18,.12,.08,blackSteel);
-  {const pl=new T.PointLight(lin('#ff7a2a'),.9,3.2,2);pl.position.set(.3,.5,0);if(!PERF.fast)sv.add(pl)}
-  // outside: the feed door through the west wall and the firewood rack beside it
-  boxM(g,1108.5*S,.45,152*S,.03,.34,.34,blackSteel);boxM(g,1108*S,.45,152*S,.01,.22,.24,fire);
-  {const fr=pbr('slats','#6b4a30','#3e2a1a',1,1,.8);for(const y of[38,124])for(const x of[1078,1108])boxM(g,x*S,.7,y*S,.05,1.4,.05,fr);boxM(g,1093*S,1.42,81*S,.66,.05,1.8,fr);boxM(g,1093*S,.05,81*S,.62,.05,1.74,fr);
-    const lg=[std('#8a6a4a',.95),std('#9c7a52',.95),std('#7a5a3c',.95)],eg=std('#c9a77a',.9);for(let r=0;r<7;r++)for(let c=0;c<7;c++){const L=new T.Mesh(CYL,lg[(r+c)%3]);const rr=.07+((r*7+c)%3)*.01;L.scale.set(rr,.58,rr);L.rotation.z=Math.PI/2;L.position.set(1093*S,.14+r*.175,(44+c*11.6+(r%2)*4)*S);L.castShadow=true;g.add(L);const e=new T.Mesh(new T.CircleGeometry(rr,10),eg);e.rotation.y=-Math.PI/2;e.position.set(1093*S-.291,L.position.y,L.position.z);g.add(e)}
-    cylM(g,1063*S,.25,92*S,.22,.5,std('#7a5a3c',.95));}
-  // the roof over the cabin (hidden when you're inside so you can see)
-  cabinRoof=new T.Group();scene.add(cabinRoof);{const rm=cedar(4,4);const r1=new T.Mesh(BOX,rm);r1.scale.set(180*S,.08,190*S);r1.position.set(1195*S,2.5,110*S);r1.castShadow=true;cabinRoof.add(r1)}
-  // oils shelf
-  boxM(g,1254*S,1.1,186*S,.36,.03,.1,cedar(1,1));for(let i=0;i<3;i++){const b=new T.Mesh(new T.CylinderGeometry(.025,.025,.1,10),std(['#6b3a1c','#2d5a3a','#4a3a6b'][i],.25));b.position.set((1246+i*8)*S,1.17,186*S);g.add(b)}
-  // the door
-  {const dg=new T.Group();dg.position.set(1140*S,0,195*S);scene.add(dg);const pn=new T.Mesh(BOX,pbr('slats','#b5895a','#6e4a2a',1,2,.6));pn.scale.set(38*S,2.0,.045);pn.position.set(19*S,1.02,0);pn.castShadow=true;dg.add(pn);const w=new T.Mesh(BOX,glass);w.scale.set(18*S,.5,.05);w.position.set(19*S,1.45,0);dg.add(w);window.__cabinDoor={g:dg,cx:1160,cy:195,o:0}}
-  {const L=new T.PointLight(lin('#ffb46a'),.9,7,1.6);L.position.set(1195*S,2.1,110*S);scene.add(L)}
-  // kombucha cart: cedar box on wheels with a keg and tap
-  {const cg=new T.Group();cg.position.set(1061*S,0,226*S);scene.add(cg);boxM(cg,0,.55,0,1.05,.7,.5,cedar(1,1));boxM(cg,0,.92,0,1.15,.04,.56,std('#f3f0ea',.3));for(const x of[-.48,.48]){const wh=new T.Mesh(new T.CylinderGeometry(.16,.16,.05,18),blackSteel);wh.rotation.x=Math.PI/2;wh.position.set(x,.16,.27);cg.add(wh)}
+  cylM(sv,-.2,2.35,-.15,.075,3.1,blackSteel);cylM(sv,-.2,3.95,-.15,.12,.1,blackSteel);
+  {const pl=new T.PointLight(lin('#ff7a2a'),.9,3.2,2);pl.position.set(0,.5,-.4);if(!PERF.fast)sv.add(pl)}
+  // the feed door on the outside of the front wall, glowing, and the firewood rack beside it
+  boxM(g,1068*S,.42,201*S,.36,.36,.03,blackSteel);boxM(g,1068*S,.42,201.6*S,.24,.22,.01,fire);
+  {const fr=pbr('slats','#5a3e28','#3e2a1a',1,1,.8);for(const x of[1040,1120])for(const y of[207,231])boxM(g,x*S,.7,y*S,.05,1.4,.05,fr);boxM(g,1080*S,1.42,219*S,1.7,.05,.62,fr);boxM(g,1080*S,.05,219*S,1.66,.05,.56,fr);
+    const lg=[std('#8a6a4a',.95),std('#9c7a52',.95),std('#7a5a3c',.95)],eg=std('#c9a77a',.9);for(let r=0;r<7;r++)for(let c=0;c<7;c++){const L=new T.Mesh(CYL,lg[(r+c)%3]),rr=.07+((r*7+c)%3)*.01;L.scale.set(rr,.48,rr);L.rotation.x=Math.PI/2;L.position.set((1044+c*11.2+(r%2)*4)*S,.14+r*.175,219*S);L.castShadow=true;g.add(L);const e=new T.Mesh(new T.CircleGeometry(rr,10),eg);e.position.set(L.position.x,L.position.y,219*S+.241);g.add(e)}
+    cylM(g,1132*S,.25,238*S,.2,.5,std('#7a5a3c',.95))}
+  // gable roof of dark wood shingles, ridge running across the cabin, deep overhang at the front over the door; gable ends in vertical boards
+  cabinRoof=new T.Group();scene.add(cabinRoof);{const sh=pbr('slats','#4b3a2c','#2e231a',3,6,.9),bd=pbr('slats','#6d5845','#4a3a2c',2,1,.9),x0=1025*S,x1=1275*S,ym=110*S,ridge=3.45,eave=2.35;
+    const plane=(z0,z1)=>{const dz=z1-z0,L=Math.hypot(dz,ridge-eave),m=new T.Mesh(BOX,sh);m.scale.set(x1-x0,.07,L);m.position.set((x0+x1)/2,(ridge+eave)/2+.035,(z0+z1)/2);m.rotation.x=Math.atan2(ridge-eave,dz)*(dz>0?-1:1)*(dz>0?-1:-1)*(z0<z1?-1:1);m.castShadow=true;cabinRoof.add(m);return m};
+    const n=plane(8*S,ym),sth=plane(232*S,ym);n.rotation.x=-Math.atan2(ridge-eave,ym-8*S);sth.rotation.x=Math.atan2(ridge-eave,232*S-ym);
+    const rc=new T.Mesh(BOX,bd);rc.scale.set(x1-x0+.04,.1,.16);rc.position.set((x0+x1)/2,ridge+.07,ym);cabinRoof.add(rc);
+    for(const x of[CAB.x0*S-.01,CAB.x1*S+.01]){const sp=new T.Shape();sp.moveTo(20*S-ym,0);sp.lineTo(200*S-ym,0);sp.lineTo(0,ridge-WH);sp.closePath();const t=new T.Mesh(new T.ShapeGeometry(sp),bd);t.material.side=T.DoubleSide;t.rotation.y=Math.PI/2;t.position.set(x,WH,ym);cabinRoof.add(t)}
+    for(const x of[1030,1270])boxM(cabinRoof,x*S,1.2,226*S,.1,2.4,.1,bd)}
+  // oil shelf inside
+  boxM(g,1252*S,1.1,160*S,.1,.03,.36,old);for(let i=0;i<3;i++){const b=new T.Mesh(new T.CylinderGeometry(.025,.025,.1,10),std(['#6b3a1c','#2d5a3a','#4a3a6b'][i],.25));b.position.set(1252*S,1.17,(152+i*8)*S);g.add(b)}
+  // round windows: one in the door, one in each side wall
+  const rw=(px,py,pz,ry,r)=>{const w=new T.Group();w.position.set(px,py,pz);w.rotation.y=ry;scene.add(w);const fr=new T.Mesh(new T.TorusGeometry(r,.035,8,28),std('#3b2c20',.9));w.add(fr);const gl=new T.Mesh(new T.CircleGeometry(r,28),new T.MeshStandardMaterial({color:lin('#9cc4d6'),roughness:.08,metalness:.2,transparent:true,opacity:.75,side:T.DoubleSide}));w.add(gl);for(const a of[0,Math.PI/2]){const b=new T.Mesh(BOX,std('#3b2c20',.9));b.scale.set(2*r,.025,.02);b.rotation.z=a;w.add(b)}return w};
+  for(const [x,sg] of[[CAB.x0,-1],[CAB.x1,1]]){rw(x*S+sg*.12,1.55,110*S,Math.PI/2,.22);rw(x*S-sg*.22,1.55,110*S,Math.PI/2,.22)}
+  // old plank door with a Z-brace and a small round window
+  {const dg=new T.Group();dg.position.set(1150*S,0,195*S);scene.add(dg);const pk=pbr('slats','#8a6a48','#5a4230',1,2,.8);const pn=new T.Mesh(BOX,pk);pn.scale.set(39*S,2.0,.06);pn.position.set(19.5*S,1.02,.02);pn.castShadow=true;dg.add(pn);
+    for(const yy of[.45,1.7]){const b=new T.Mesh(BOX,pk);b.scale.set(36*S,.1,.04);b.position.set(19.5*S,yy,.07);dg.add(b)}const dgn=new T.Mesh(BOX,pk);dgn.scale.set(.09,1.4,.04);dgn.position.set(19.5*S,1.07,.07);dgn.rotation.z=.62;dg.add(dgn);
+    const w=rw(0,0,0,0,.11);dg.add(w);w.position.set(19.5*S,1.55,.06);cylM(dg,34*S,1.0,.09,.012,.16,steel);window.__cabinDoor={g:dg,cx:1170,cy:195,o:0}}
+  {const L=new T.PointLight(lin('#ffb46a'),.9,7,1.6);L.position.set(1150*S,2.1,110*S);scene.add(L)}
+  // lantern by the door
+  {const lm=new T.MeshBasicMaterial({color:lin('#ffcf86'),toneMapped:false});lm.userData.c0=lm.color.clone();window.__cabinLamp=lm;boxM(g,1196*S,1.85,203*S,.14,.2,.14,lm);boxM(g,1196*S,1.98,203*S,.18,.04,.18,blackSteel)}
+  // kombucha cart to the right of the door
+  {const cg=new T.Group();cg.position.set(1233*S,0,226*S);scene.add(cg);boxM(cg,0,.55,0,1.05,.7,.5,cedar(1,1));boxM(cg,0,.92,0,1.15,.04,.56,std('#f3f0ea',.3));for(const x of[-.48,.48]){const wh=new T.Mesh(new T.CylinderGeometry(.16,.16,.05,18),blackSteel);wh.rotation.x=Math.PI/2;wh.position.set(x,.16,.27);cg.add(wh)}
     const kg=kegMesh();kg.position.set(-.2,.94,-.05);cg.add(kg);cylM(cg,.1,1.12,.12,.012,.12,steel);boxM(cg,.1,1.2,.14,.03,.08,.03,std('#d9a441',.4));for(let i=0;i<4;i++)cylM(cg,.35,.98+i*.05,0,.04,.05,std('#f4f1ea',.6));
     const sgc=document.createElement('canvas');sgc.width=256;sgc.height=96;const q=sgc.getContext('2d');q.fillStyle='#1E5A8A';q.fillRect(0,0,256,96);q.fillStyle='#fff';q.font='800 40px Nunito,sans-serif';q.textAlign='center';q.fillText('KOMBUCHA',128,62);const tx=new T.CanvasTexture(sgc);tx.encoding=T.sRGBEncoding;const sg=new T.Mesh(new T.PlaneGeometry(.8,.3),new T.MeshBasicMaterial({map:tx}));sg.position.set(0,.6,.252);cg.add(sg)}
   // yoga mats in the south-east corner of the balcony
   for(const [i,[x,y]] of[[1222,850],[1268,850],[1222,945],[1268,945]].entries()){const m=new T.Mesh(BOX,std(['#7aa6a1','#b98aa6','#8f9fd1','#c2a56f'][i],.85));m.scale.set(30*S,.012,88*S);m.position.set(x*S,.036,y*S);m.receiveShadow=true;g.add(m)}
   {const sc=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(120,120,120,.8)');gr.addColorStop(1,'rgba(120,120,120,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);return c})());
     for(let i=0;i<10;i++){const m=new T.Sprite(new T.SpriteMaterial({map:sc,transparent:true,depthWrite:false,opacity:0}));m.userData={p:i/10};scene.add(m);SMOKE.push(m)}}}
-function cabinTick(dt){if(cabinRoof)cabinRoof.visible=!(P&&inSauna(P)&&P.x>1100)&&!(P&&P.x>1080&&P.y<215&&P.x<1290);for(const m of SMOKE){const u=m.userData;u.p=(u.p+dt*.09)%1;const k=u.p;m.position.set((1137-9)*S+k*.6+Math.sin(k*5)*.1,3.5+k*2.2,(152-9)*S+k*.3);const sc=.25+k*1.4;m.scale.set(sc,sc,1);m.material.opacity=.42*Math.sin(Math.PI*k)}}
+function cabinTick(dt){if(cabinRoof)cabinRoof.visible=!(P&&P.x>CAB.x0-20&&P.x<CAB.x1+20&&P.y>CAB.y0-20&&P.y<CAB.y1+30);for(const m of SMOKE){const u=m.userData;u.p=(u.p+dt*.09)%1;const k=u.p;m.position.set((1068-10)*S+k*.6+Math.sin(k*5)*.1,4.0+k*2.2,(169-7.5)*S+k*.3);const sc=.25+k*1.4;m.scale.set(sc,sc,1);m.material.opacity=.42*Math.sin(Math.PI*k)}}
 // the plunge-hall showers are the three on the cedar wall of the women's change room (built with the wall fixtures)
 // a simple water stream for guests using the wall showers
 const NSHW=acts.filter(a=>a.k==='rinse').map(a=>{const m=new T.Mesh(new T.CylinderGeometry(.08,.26,2,14,1,true),new T.MeshBasicMaterial({color:'#8fcdf0',transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide}));m.position.set(a.hx*S,1.03,a.hy*S);m.visible=false;scene.add(m);a.fx=m;return a});
@@ -1675,7 +1695,7 @@ const viewMats=[],mists=[];let WATERM=null;
 const LT={sx:10,sy:22,sz:6};
 const SKY=[[16,'#a9d4ec',1.05,'#ffe1b8','#fff3e0',.45,0],[16.3,'#f2b07e',.75,'#ff9c5c','#ffd6b4',.42,.12],[16.8,'#56628f',.18,'#8d9bd8','#8089b8',.34,.32],[17.3,'#0e182b',.12,'#8fa6d8','#3d4b72',.3,.5],[23,'#0b1424',.12,'#8fa6d8','#38466b',.3,.5]];
 const cA=new T.Color(),cB=new T.Color();
-const MOODL=[],MOODB=[];
+const MOODL=[],MOODB=[];if(window.__cabinLamp)MOODB.push(window.__cabinLamp);
 function lightTick(){const h=Math.max(16,Math.min(22.9,state?clockH():18));let i=0;while(i<SKY.length-2&&h>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0])));
   const mix=(x,y)=>cA.copy(lin(x)).lerp(cB.copy(lin(y)),k);scene.background.copy(mix(a[1],b[1]));scene.fog.color.copy(scene.background).lerp(cB.set(0x808a96),.15);
   sun.intensity=a[2]+(b[2]-a[2])*k;sun.color.copy(mix(a[3],b[3]));hemi.color.copy(mix(a[4],b[4]));hemi.intensity=a[5]+(b[5]-a[5])*k;amb.intensity=a[6]+(b[6]-a[6])*k;
@@ -1689,7 +1709,7 @@ lightTick();
   for(let c=0;c<6;c++){const r=cylM(scene,(428+c*16)*S,.9,17*S,.06,.28,std('#f4f2ec',.95));r.rotation.z=Math.PI/2;const r2=cylM(scene,(428+c*16)*S,1.02,17*S,.06,.28,std('#f4f2ec',.95));r2.rotation.z=Math.PI/2}
   for(let c=0;c<8;c++){box(424+c*12,10,9,13,.03,std('#d5d8dc',.9),1.27);box(424+c*12,10,9,13,.03,std('#d5d8dc',.9),1.31)}}
 // ---- a little more lived-in: baseboards, warm wall lights, a lobby rug and the logo behind the desk ----
-{const bb=std('#4e3a2a',.7);for(const w of walls){if(['glass','saunaglass','desk','fence'].includes(w[4]))continue;box(w[0]-1,w[1]-1,w[2]+2,w[3]+2,.1,bb,0,false)}
+{const bb=std('#4e3a2a',.7);for(const w of walls){if(['glass','saunaglass','desk','fence','log'].includes(w[4]))continue;box(w[0]-1,w[1]-1,w[2]+2,w[3]+2,.1,bb,0,false)}
   const sconceM=new T.MeshStandardMaterial({color:lin('#fff1d6'),emissive:lin('#ffcf8a'),emissiveIntensity:.9});
   for(const [x,y,r] of [[396,330,1],[396,420,1],[724,350,2],[724,420,2],[1100,8,0],[150,467,0],[450,467,0]]){if(!walls.some(w=>!['glass','saunaglass','fence','desk'].includes(w[4])&&x>=w[0]-3&&x<=w[0]+w[2]+3&&y>=w[1]-3&&y<=w[1]+w[3]+3))continue;const m=new T.Mesh(BOX,sconceM);m.scale.set(r?.04:.18,.12,r?.18:.04);m.position.set(x*S,1.9,y*S);scene.add(m)}
   const rug=box(800,165,140,80,.012,pbr('mosaic','#c9b79c','#a99474',1,1,.95),.012,false);
@@ -1772,12 +1792,12 @@ for(const [x,y] of plants){box(x-15,y-15,30,30,.55,cedar(1,1));box(x-13,y-13,26,
   const strand=(x0,z0,y0,x1,z1,y1,n,sag)=>{const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new T.Vector3(x0+(x1-x0)*t,y0+(y1-y0)*t-sag*4*t*(1-t),z0+(z1-z0)*t))}scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),wireM));for(let i=1;i<n;i++){const t=i/n,b=new T.Mesh(bulb,bulbM);b.position.set(x0+(x1-x0)*t,y0+(y1-y0)*t-sag*4*t*(1-t)-.06,z0+(z1-z0)*t);scene.add(b)}};
   const post=(x,z,h)=>{const g=new T.Group();scene.add(g);cylM(g,x,h/2,z,.04,h,blackSteel)};
   for(const x of[60,300,560,800,1010]){post(x*S,985*S,2.7);strand(x*S,760*S,2.6,x*S,985*S,2.7,13,.35)}
-  strand(60*S,985*S,2.7,1010*S,985*S,2.7,46,.25);strand(1185*S,315*S,2.5,1185*S,740*S,2.5,20,.3);post(1185*S,740*S,2.5);
+  strand(60*S,985*S,2.7,1010*S,985*S,2.7,46,.25);for(const x of[1105,1215]){strand(x*S,312*S,2.75,x*S,745*S,2.75,22,.32);post(x*S,745*S,2.75)}
   const pl=(x,y,h,i,c='#ffbf73',d=7)=>{const L=new T.PointLight(lin(c),i,d,1.8);L.position.set(x*S,h,y*S);L.userData.i0=i;if(!PERF.fast){scene.add(L);MOODL.push(L)}};
-  pl(560,870,2.3,.9);pl(880,890,2.3,.8);pl(1130,600,2.2,.6);pl(1060,160,2.2,.6);pl(1245,900,2.1,.5);pl(1125,410,1.5,.7,'#ffb36b',6);pl(300,560,2.4,.5,'#ffc98a',8);
+  pl(560,870,2.3,.9);pl(880,890,2.3,.8);pl(1130,600,2.2,.6);pl(1060,160,2.2,.6);pl(1245,900,2.1,.5);pl(ONS.x+50,410,1.5,.7,'#ffb36b',6);pl(300,560,2.4,.5,'#ffc98a',8);
   // stone lanterns at the onsen
   const stM=std('#8a867f',.9),litM=new T.MeshBasicMaterial({color:lin('#ffcf86'),toneMapped:false});litM.userData.c0=litM.color.clone();MOODB.push(litM);
-  for(const [x,y] of[[1178,322],[1178,498]]){const g=new T.Group();g.position.y=.5;scene.add(g);cylM(g,x*S,.05,y*S,.2,.1,stM);cylM(g,x*S,.32,y*S,.07,.44,stM);boxM(g,x*S,.6,y*S,.3,.06,.3,stM);boxM(g,x*S,.72,y*S,.2,.18,.2,litM);const rf=new T.Mesh(CONE,stM);rf.scale.set(.26,.16,.26);rf.position.set(x*S,.89,y*S);rf.rotation.y=Math.PI/4;g.add(rf)}}
+  for(const [x,y] of[[ONS.x+ONS.w-7,322],[ONS.x+ONS.w-7,498]]){const g=new T.Group();g.position.y=.5;scene.add(g);cylM(g,x*S,.05,y*S,.2,.1,stM);cylM(g,x*S,.32,y*S,.07,.44,stM);boxM(g,x*S,.6,y*S,.3,.06,.3,stM);boxM(g,x*S,.72,y*S,.2,.18,.2,litM);const rf=new T.Mesh(CONE,stM);rf.scale.set(.26,.16,.26);rf.position.set(x*S,.89,y*S);rf.rotation.y=Math.PI/4;g.add(rf)}}
 // ---- fire table, patio heaters, dining table ----
 box(230,862,150,40,.42,pbr('concrete','#c9c4bb','#c9c4bb',2,1,.85));box(244,870,122,24,.02,std('#2b2b2b',.9),.42);
 box(250,870,110,3,.25,glass,.42,false);box(250,891,110,3,.25,glass,.42,false);
@@ -2732,7 +2752,7 @@ async function admSave(){const tok=admTok();
   catch(e){admStatus(String(e.message||e),1)}}
 
 // ================= spa map editor (admin) =================
-const MPATH='public/tributary-playtest-k7m2/map.json',MATS=[['plaster','Plaster wall'],['cedar','Cedar wall'],['tile','Tile wall'],['glass','Glass wall'],['saunaglass','Sauna glass'],['fence','Low fence'],['desk','Desk counter']];
+const MPATH='public/tributary-playtest-k7m2/map.json',MATS=[['plaster','Plaster wall'],['cedar','Cedar wall'],['tile','Tile wall'],['glass','Glass wall'],['saunaglass','Sauna glass'],['fence','Low fence'],['log','Log wall'],['desk','Desk counter']];
 const MATC={plaster:'#e2dbd0',cedar:'#b07a4a',tile:'#c9d4d8',glass:'rgba(110,190,230,.75)',saunaglass:'rgba(120,200,190,.8)',fence:'#8a6440',desk:'#a0703f',gym:'#a7aeb2'};
 let ME=null;
 function mapLive(){return{walls:JSON.parse(JSON.stringify(walls)),tubs:tubs.filter(t=>!t.round).map(t=>[t.x,t.y]),seats:seats.filter(edSeat).map(q=>({x:q.x,y:q.y,t:q.t,rot:+q.rot.toFixed(4)})),plants:JSON.parse(JSON.stringify(plants)),labels:JSON.parse(JSON.stringify(labels)),
