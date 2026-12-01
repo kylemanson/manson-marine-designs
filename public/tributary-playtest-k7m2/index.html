@@ -190,6 +190,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
  <label class="aopt"><input type="radio" name="brain" value="basic"><span><b>Basic</b> Built-in lines and rules. Instant, works on every device.</span></label>
  <label class="aopt"><input type="radio" name="brain" value="smart"><span><b>Smart</b> A small AI that runs on this device. Free and private. Needs a recent browser with WebGPU.</span></label>
  <div class="aload"><button type="button" id="aiload">Download AI brain</button><div class="abar"><i id="aibar"></i></div><button type="button" id="aitest">Test it: ask Marco to say hi</button></div>
+ <label class="aopt" id="server-opt"><input type="radio" name="brain" value="server"><span><b>Online spa AI</b> Smart replies from the spa's server. Free for players; limited each day, then NPCs use Basic.</span></label>
  <label class="aopt" id="online-opt"><input type="radio" name="brain" value="online"><span><b>Online</b> Claude, the best replies. Works inside Claude now; for your website, coming later.</span></label>
  <div class="aset"><b>AI brain size</b><label><input type="radio" name="size" value="lite"> Lite: smaller download, faster, best for phones</label><label><input type="radio" name="size" value="std"> Standard (~700 MB): smarter, needs a stronger device</label></div>
  <div class="aset"><b>How much the AI thinks</b><label><input type="radio" name="effort" value="light"> Light: AI only writes chat replies; NPC reactions use quick built-in rules (smoothest)</label><label><input type="radio" name="effort" value="normal"> Normal: AI also decides NPC reactions, a few at a time</label></div>
@@ -1148,10 +1149,12 @@ function scripted(c,said=''){const t=String(said).toLowerCase(),isS=staff.includ
   return{reply:r,mood:/cute|sorry|thank|nice|love|great|beautiful/.test(t)?1:/stupid|hate|ugly|shut up/.test(t)?-1:0,action:'none'}}
 // On your own website: set window.TRIBUTARY_CHAT_ENDPOINT to a small server/worker URL that takes {prompt} and returns {reply,mood,action}.
 const CHAT_ENDPOINT=window.TRIBUTARY_CHAT_ENDPOINT||null;
-async function viaEndpoint(prompt){const r=await fetch(CHAT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok)throw new Error('chat '+r.status);return r.json()}
+// the online spa server answers NPC chat when it has an AI key (Render env), so no key ever reaches the browser
+function npcEndpoint(){if(CHAT_ENDPOINT)return CHAT_ENDPOINT;try{if(MP.ready&&MP.ai&&!MP.aiDown)return MP.url.replace(/\/$/,'')+'/npc'}catch(e){}return null}
+async function viaEndpoint(prompt){const r=await fetch(npcEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok){let w='';try{w=(await r.json()).error||''}catch(e){}throw new Error('chat '+r.status+' '+w)}return r.json()}
 async function askNPC(c,said){
-  const useSmart=BRAIN.mode==='smart'&&BRAIN.engine,useOnline=BRAIN.mode==='online'&&ai;
-  if(!useSmart&&!useOnline&&!CHAT_ENDPOINT)return scripted(c,said);
+  const useEp=!!npcEndpoint()&&BRAIN.mode==='server',useSmart=!useEp&&BRAIN.mode==='smart'&&BRAIN.engine,useOnline=!useEp&&BRAIN.mode==='online'&&ai;
+  if(!useSmart&&!useOnline&&!useEp)return scripted(c,said);
   const isStaff=staff.includes(c),like=c.like||0,saw=c.saw||0;
   const ctx=[`You are ${PERSONA[c.n]||c.n}`,`Setting: Tributary, a cozy cedar sauna and cold-plunge bathhouse, in a lighthearted cartoon video game. It is ${document.getElementById('clock').textContent}.`,
     `You are ${placeOf(c)}. ${isStaff?'You are on shift as staff.':'You are a guest.'} ${doingOf(c)}`,
@@ -1165,7 +1168,7 @@ async function askNPC(c,said){
     'Respond ONLY with JSON: {"reply": string, "mood": integer from -2 to 2 for how this exchange changes your feelings toward the player, "action": "none" | "flirt" | "tip" | "report"}. Use "report" only if you are staff or Gwen and the player admits rule-breaking or is rude. Use "tip" when you share a useful tip about the spa (sauna 10–15 min, plunge 1–3 min, rest, hydrate, oils).'].filter(Boolean).join('\n');
   const hist=c.chat.slice(-8).map(m=>`${m.me?'Player':c.n}: ${m.text}`).join('\n');
   const prompt=`${ctx}\n\nConversation so far:\n${hist||'(none)'}\n\nPlayer: ${said}\n${c.n}:`;
-  try{const v=useSmart?await llm((()=>{const h=c.chat.slice(-6).map(m=>({role:m.me?'user':'assistant',content:m.text}));if(!h.length||h[h.length-1].content!==said||h[h.length-1].role!=='user')h.push({role:'user',content:said});return[{role:'system',content:ctx},...h]})(),90):useOnline?await ai.json(prompt,{modelTier:'quick',cache:false}):await viaEndpoint(prompt);if(v&&typeof v.reply==='string')return{reply:v.reply.slice(0,240),mood:Math.max(-2,Math.min(2,parseInt(v.mood)||0)),action:['flirt','tip','report'].includes(v.action)?v.action:'none'};return scripted(c,said)}
+  try{const v=useSmart?await llm((()=>{const h=c.chat.slice(-6).map(m=>({role:m.me?'user':'assistant',content:m.text}));if(!h.length||h[h.length-1].content!==said||h[h.length-1].role!=='user')h.push({role:'user',content:said});return[{role:'system',content:ctx},...h]})(),90):useOnline?await ai.json(prompt,{modelTier:'quick',cache:false}):await viaEndpoint(prompt).catch(e=>{const m=String(e&&e.message);if(/daily limit|503/.test(m)){MP.aiDown=1;setTimeout(()=>MP.aiDown=0,600000)}throw e});if(v&&typeof v.reply==='string')return{reply:v.reply.slice(0,240),mood:Math.max(-2,Math.min(2,parseInt(v.mood)||0)),action:['flirt','tip','report'].includes(v.action)?v.action:'none'};return scripted(c,said)}
   catch(e){if(e&&e.code==='not_granted')ai=null;return scripted(c,said)}
 }
 async function sendChat(text,opening){if(!chatC||chatBusy)return;const c=chatC;text=String(text).trim().slice(0,160);if(!text)return;
@@ -1187,7 +1190,7 @@ const MODELS={lite:{id:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'},std:{id:'Llama-3.2-1
 const BRAIN={mode:'basic',engine:null,loading:false,pending:0,size:'std',effort:'normal',lastMind:0,lock:Promise.resolve()};
 setTimeout(()=>{if(PERF.fast){BRAIN.size='lite';BRAIN.effort='light'}try{BRAIN.size=localStorage.getItem('tributary.size')||BRAIN.size;BRAIN.effort=localStorage.getItem('tributary.effort')||BRAIN.effort}catch(e){}},0);
 try{const m=localStorage.getItem('tributary.brain');if(m)BRAIN.want=m}catch(e){}
-const brainLabel=()=>BRAIN.mode==='online'&&ai?'Claude (online)':BRAIN.engine&&BRAIN.mode==='smart'?'Smart AI (on this device)':'Programmed replies';
+const brainLabel=()=>BRAIN.mode==='server'&&npcEndpoint()?'Online spa AI':BRAIN.mode==='online'&&ai?'Claude (online)':BRAIN.engine&&BRAIN.mode==='smart'?'Smart AI (on this device)':'Programmed replies';
 const brainText=()=>BRAIN.mode==='online'&&ai?'Replies: Claude':BRAIN.engine&&BRAIN.mode==='smart'?'Replies: Smart AI':BRAIN.loading?`Replies: programmed · AI ${BRAIN.pct||0}%`:'Replies: programmed';
 function llm(messages,max=80){const run=()=>BRAIN.engine.chat.completions.create({messages,temperature:.8,max_tokens:Math.min(max,PERF.fast?60:90),response_format:{type:'json_object'}}).then(r=>JSON.parse(r.choices[0].message.content));
   BRAIN.pending++;const p=BRAIN.lock.then(run);BRAIN.lock=p.catch(()=>{}).then(()=>{BRAIN.pending--});return p}
@@ -1253,8 +1256,8 @@ function mindTick(dt){
 // ---------- AI settings panel ----------
 const aiEl=document.getElementById('ai'),aiStat=document.getElementById('aistat'),aiBar=document.getElementById('aibar');
 function aiUI(){for(const r of document.querySelectorAll('#ai input[name=brain]'))r.checked=r.value===BRAIN.mode;
-  document.getElementById('online-opt').classList.toggle('off',!ai);document.querySelector('#ai input[value=online]').disabled=!ai;
-  document.getElementById('aibtn').textContent='AI: '+(BRAIN.mode==='smart'?(BRAIN.engine?'Smart':'Smart…'):BRAIN.mode==='online'?'Online':'Basic');
+  document.getElementById('online-opt').classList.toggle('off',!ai);{const so=!!(typeof MP!=='undefined'&&MP.ai);document.getElementById('server-opt').classList.toggle('off',!so);document.querySelector('#ai input[value=server]').disabled=!so}document.querySelector('#ai input[value=online]').disabled=!ai;
+  document.getElementById('aibtn').textContent='AI: '+(BRAIN.mode==='smart'?(BRAIN.engine?'Smart':'Smart…'):BRAIN.mode==='online'?'Online':BRAIN.mode==='server'?'Online spa':'Basic');
   document.getElementById('aitest').disabled=!BRAIN.engine;document.getElementById('aiload').disabled=BRAIN.loading||!!BRAIN.engine;
   document.getElementById('aiload').textContent=BRAIN.engine?'AI brain ready':BRAIN.loading?'Downloading…':'Download AI brain: '+(BRAIN.size==='lite'?'Lite':'Standard (~700 MB)')+', one time'}
 function setMode(m){BRAIN.mode=m;try{localStorage.setItem('tributary.brain',m)}catch(e){}if(m==='smart'&&!BRAIN.engine&&!BRAIN.loading)aiStat.textContent='Tap "Download AI brain" to load it. Until it is ready, NPCs use Basic.';aiUI()}
@@ -3267,7 +3270,7 @@ window.MP=null;const MP={lastIn:performance.now(),url:(()=>{try{return localStor
 (function mpWake(){const el=document.getElementById('mpStat');if(!el)return;const show=(cls,html)=>{el.className='mpstat '+cls;el.innerHTML='<span class="dot"></span>'+html};
   show('','Online spa: waking up… (can take about a minute)');let tries=0;
   const go=()=>{tries++;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
-    fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on')&&performance.now()-(MP.lastIn||0)<600000)setTimeout(go,30000)})
+    fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;MP.ai=j.ai||null;if(MP.ai&&(!BRAIN.want||BRAIN.want==='server')&&BRAIN.mode==='basic'){BRAIN.mode='server'}try{aiUI()}catch(e){}show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on')&&performance.now()-(MP.lastIn||0)<600000)setTimeout(go,30000)})
       .catch(()=>{clearTimeout(to);if(MP.ready){MP.ready=false}if(Date.now()-MP.t0>180000&&!MP.ready){show('off','Online spa unavailable right now · solo play works as usual');setTimeout(go,60000);return}show('','Online spa: waking up… ('+Math.round((Date.now()-MP.t0)/1000)+' s)');setTimeout(go,4000)})};
   go()})();
 
