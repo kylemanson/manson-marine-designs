@@ -155,6 +155,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
 #adm .afoot .btn{background:#1E5A8A;color:#fff;min-height:44px}#adm details{border-top:1px solid #E6F0F7;padding:6px 0}#adm summary{font-weight:800;cursor:pointer;padding:6px 0}
 #adm .fl{display:grid;gap:4px;margin:8px 0;font-weight:700}#adm .fl.ck{display:flex;align-items:center;gap:8px}#adm input[type=color]{width:56px;height:34px;border:0;background:none;padding:0}
 #admStat{font-weight:700;color:#1E5A8A;min-height:18px;margin:4px 0}#admStat.bad{color:#a23a28}#adm .small{font-size:12px;color:#3D5A70}
+.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
 </style>
 </head>
 <body>
@@ -209,6 +210,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
     <button type="button" class="slot on" data-h="18" role="radio" aria-checked="true"><b>6:00 – 8:00 PM</b><span>Busy · peak hours</span></button>
     <button type="button" class="slot" data-h="20" role="radio" aria-checked="false"><b>8:00 – 10:00 PM</b><span>Winding down · city lights</span></button>
   </div>
+  <p id="mpStat" class="mpstat" aria-live="polite"></p>
   <div class="passes" role="radiogroup" aria-label="Pass type">
     <button type="button" class="pass on" data-fee="25" role="radio" aria-checked="true"><b>Class pass</b><span>$25</span></button>
     <button type="button" class="pass" data-fee="50" role="radio" aria-checked="false"><b>Drop-in</b><span>$50</span></button>
@@ -2189,7 +2191,7 @@ function sndInit(){if(SND.ctx||!SND.on)return;const AC=window.AudioContext||wind
   const len=c.sampleRate*3.2,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const rv=c.createConvolver();rv.buffer=ir;const rvg=c.createGain();rvg.gain.value=.35;rv.connect(rvg);rvg.connect(m);SND.rv=rv;
   const nb=c.createBuffer(1,c.sampleRate*4,c.sampleRate),nd=nb.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;nd[i]=(b0+b1+b2+w*.1848)*.16}SND.nb=nb;
   const noiseLayer=(type,f,q,g0)=>{const src=c.createBufferSource();src.buffer=nb;src.loop=true;src.playbackRate.value=.8+Math.random()*.4;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(m);g.connect(rv);src.start();return{g,fl,g0}};
-  SND.L.water=noiseLayer('bandpass',1500,.8,.22);SND.L.shower=noiseLayer('bandpass',2600,.6,.16);SND.L.wind=noiseLayer('lowpass',420,.5,.12);SND.L.hum=noiseLayer('lowpass',170,.9,.16);SND.L.fire=noiseLayer('lowpass',260,.7,.34);
+  SND.L.water=noiseLayer('bandpass',1500,.8,.22);SND.L.shower=noiseLayer('bandpass',2600,.6,.16);SND.L.wind=noiseLayer('lowpass',420,.5,.12);SND.L.hum=noiseLayer('lowpass',170,.9,.16);SND.L.fire=noiseLayer('lowpass',260,.7,.14);
   // the pad: four soft voices, each a pair of detuned sines through a gentle low-pass
   const pf=c.createBiquadFilter();pf.type='lowpass';pf.frequency.value=900;pf.Q.value=.3;const pg=c.createGain();pg.gain.value=.05;pf.connect(pg);pg.connect(m);pg.connect(rv);SND.pg=pg;SND.voices=[];
   for(let i=0;i<4;i++){const g=c.createGain();g.gain.value=.25;g.connect(pf);const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sine';o2.type='triangle';o2.detune.value=6;const g2=c.createGain();g2.gain.value=.35;o1.connect(g);o2.connect(g2);g2.connect(g);o1.start();o2.start();
@@ -2208,7 +2210,7 @@ function sndOne(kind,vol=1){const c=SND.ctx;if(!c||!SND.on)return;const t=c.curr
   else if(kind==='thud'){bell(90,.35,.35);noise('lowpass',600,.7,.005,.25,.25)}
   else if(kind==='soft'){bell(523.25,.6,.05)}
   else if(kind==='chop'){bell(140,.2,.3);noise('bandpass',1800,1.2,.003,.12,.3)}
-  else if(kind==='crackOld'){noise('highpass',3500,.8,.002,.05,(.3+.3*Math.random())*Math.min(1,vol*1.2))}
+  else if(kind==='crackOld'){noise('highpass',3500,.8,.002,.05,.25*Math.random())}
   else if(kind==='crack'){const f=noise('bandpass',1800+Math.random()*3500,2+Math.random()*3,.001,.02+Math.random()*.05,(.12+Math.random()*.3)*vol);}
   else if(kind==='pop'){noise('bandpass',700+Math.random()*900,3,.002,.08+Math.random()*.08,.35*vol);bell(90+Math.random()*60,.12,.12)}
   else if(kind==='settle'){noise('lowpass',300,.7,.02,.6,.3*vol);for(let i=0;i<5;i++){const s2=c.createBufferSource();s2.buffer=SND.nb;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2000+Math.random()*2500;fl.Q.value=4;const e=c.createGain(),tt=t+.1+i*.06+Math.random()*.08;e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.18*vol,tt+.002);e.gain.exponentialRampToValueAtTime(.0005,tt+.05);s2.connect(fl);fl.connect(e);e.connect(g);s2.start(tt);s2.stop(tt+.1)}}}
@@ -3254,6 +3256,15 @@ function batchTick(dt){if(PERF.noBatch||!state||!state.on||!P||!P.m)return;BATCH
     for(const k of BATCH.groups.keys())bBuild(k);BATCH.items=BATCH.items.filter(o=>o.userData.bIn);BATCH.cand=null;BATCH.st=2;return}
   if(BATCH.st===2){const dirty=new Set();for(const o of BATCH.items){if(!bSame(o,o.userData.bSnap)){o.userData.bOut=1;if(o.userData.bLay!=null)o.layers.mask=o.userData.bLay;o.userData.bIn=0;dirty.add(o.userData.bKey);BATCH.evicted++}}
     if(dirty.size){BATCH.items=BATCH.items.filter(o=>!o.userData.bOut);for(const k of dirty)bBuild(k)}}}
+
+// ---- online spa: wake the Render server while the player books and builds their character ----
+const MP={url:(()=>{try{return localStorage.getItem('tributary.server')||'https://tributary-spa.onrender.com'}catch(e){return 'https://tributary-spa.onrender.com'}})(),ready:false,players:0,t0:Date.now()};
+(function mpWake(){const el=document.getElementById('mpStat');if(!el)return;const show=(cls,html)=>{el.className='mpstat '+cls;el.innerHTML='<span class="dot"></span>'+html};
+  show('','Online spa: waking up… (can take about a minute)');let tries=0;
+  const go=()=>{tries++;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+    fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on'))setTimeout(go,30000)})
+      .catch(()=>{clearTimeout(to);if(MP.ready){MP.ready=false}if(Date.now()-MP.t0>180000&&!MP.ready){show('off','Online spa unavailable right now · solo play works as usual');setTimeout(go,60000);return}show('','Online spa: waking up… ('+Math.round((Date.now()-MP.t0)/1000)+' s)');setTimeout(go,4000)})};
+  go()})();
 let last=performance.now();
 const fpsEl=document.getElementById('fps');let acc=0,fpsT=0,fpsN=0,lodT=0;
 function perfTick(dt){fpsT+=dt;fpsN++;lodT+=dt;
