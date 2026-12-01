@@ -1,0 +1,11 @@
+{
+  "name": "tributary-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Online room server for the Tributary bathhouse game (one shared session).",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
