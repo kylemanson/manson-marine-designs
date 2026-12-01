@@ -3237,7 +3237,7 @@ function bOK(o){if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.userData.bBa
 function bExcl(){const s=new Set();const add=a=>{if(a)for(const o of a)if(o)o.traverse?o.traverse(q=>s.add(q)):s.add(o)};add(typeof wallMeshes!=='undefined'?wallMeshes:null);add(typeof SEATMK!=='undefined'?SEATMK:null);add(typeof stationTags!=='undefined'?stationTags:null);add(typeof markers!=='undefined'?markers:null);add(typeof admMk!=='undefined'?admMk:null);for(const c of[P,...(Array.isArray(guests)?guests:[]),...(Array.isArray(staff)?staff:[])])if(c&&c.m&&c.m.g)add([c.m.g]);return s}
 function bKey(o){const g=o.geometry,e=o.matrixWorld.elements,cx=Math.floor(e[12]/6),cz=Math.floor(e[14]/6);return o.material.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+(o.frustumCulled?1:0)+'|'+o.renderOrder+'|'+(g.attributes.uv?1:0)+(g.attributes.color?1:0)+'|'+cx+','+cz}
 const _bN=new T.Matrix3(),_bV=new T.Vector3();
-function bBuild(key){const G=BATCH.groups.get(key);if(G.mesh){scene.remove(G.mesh);G.mesh.geometry.dispose();G.mesh=null}const its=G.items.filter(o=>!o.userData.bOut);G.items=its;if(its.length<2){for(const o of its){o.layers.mask=o.userData.bLay;o.userData.bIn=0}G.items=[];return}
+function bBuild(key){const G=BATCH.groups.get(key);if(G.mesh){scene.remove(G.mesh);G.mesh.geometry.dispose();G.mesh=null}const its=G.items.filter(o=>!o.userData.bOut);G.items=its;if(its.length<2){for(const o of its){if(o.userData.bIn){o.layers.mask=o.userData.bLay;o.userData.bIn=0}}G.items=[];return}
   let nv=0,ni=0;for(const o of its){const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
   const f0=its[0].geometry.attributes,hasUV=!!f0.uv,hasC=!!f0.color,P3=new Float32Array(nv*3),N3=new Float32Array(nv*3),U2=hasUV?new Float32Array(nv*2):null,C3=hasC?new Float32Array(nv*3):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
   for(const o of its){const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ca=g.attributes.color,M=o.matrixWorld;_bN.getNormalMatrix(M);const neg=M.determinant()<0;
@@ -3252,7 +3252,7 @@ function batchTick(dt){if(PERF.noBatch||!state||!state.on||!P||!P.m)return;BATCH
   if(BATCH.st===1){if(BATCH.t<3){BATCH.cand=BATCH.cand.filter(([o,a])=>bSame(o,a));return}
     for(const [o,a] of BATCH.cand){const k=bKey(o);let G=BATCH.groups.get(k);if(!G){G={items:[],mesh:null};BATCH.groups.set(k,G)}G.items.push(o);o.userData.bKey=k;o.userData.bSnap=a;BATCH.items.push(o)}
     for(const k of BATCH.groups.keys())bBuild(k);BATCH.items=BATCH.items.filter(o=>o.userData.bIn);BATCH.cand=null;BATCH.st=2;return}
-  if(BATCH.st===2){const dirty=new Set();for(const o of BATCH.items){if(!bSame(o,o.userData.bSnap)){o.userData.bOut=1;o.layers.mask=o.userData.bLay;o.userData.bIn=0;dirty.add(o.userData.bKey);BATCH.evicted++}}
+  if(BATCH.st===2){const dirty=new Set();for(const o of BATCH.items){if(!bSame(o,o.userData.bSnap)){o.userData.bOut=1;if(o.userData.bLay!=null)o.layers.mask=o.userData.bLay;o.userData.bIn=0;dirty.add(o.userData.bKey);BATCH.evicted++}}
     if(dirty.size){BATCH.items=BATCH.items.filter(o=>!o.userData.bOut);for(const k of dirty)bBuild(k)}}}
 let last=performance.now();
 const fpsEl=document.getElementById('fps');let acc=0,fpsT=0,fpsN=0,lodT=0;
