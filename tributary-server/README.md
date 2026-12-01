@@ -20,3 +20,12 @@ pings `/health` as soon as the booking screen opens so it's awake by the time yo
 Client → server: `hello {name, spec}`, `state {s}` (~5/s), `npcs {s}` (host only), `say {text}`, `ev {e}`.
 Server → client: `welcome {id, host, players, started}`, `join`, `leave`, `state`, `npcs`, `host`, `say`, `ev`, `full`.
 The first player in is the host and runs the NPCs; if they leave the next player takes over.
+
+## NPC chat AI (optional)
+Add ONE of these in Render → Environment (never put keys in the code or the game):
+- `XAI_API_KEY` (xAI / Grok, paid per token): optional `XAI_MODEL`; otherwise the server lists the account's models and picks a fast/mini one
+- `GROQ_API_KEY` (Groq, free tier): optional `GROQ_MODEL` (default `openai/gpt-oss-120b`)
+
+Limits: `NPC_DAILY` replies per day for the whole game (default 1000), `NPC_HOURLY` per player address (default 60), at least 1.2 s between messages.
+`GET /health` reports `ai: "xai" | "groq" | null`; the game switches NPCs to "Online spa AI" when it's set,
+and falls back to the built-in lines when the server is asleep, over its limit or errors.

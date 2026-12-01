@@ -8,6 +8,32 @@ const PORT = process.env.PORT || 10000;
 const ALLOWED = (process.env.ALLOWED_ORIGINS || 'https://kylemanson.com,https://www.kylemanson.com,http://localhost')
   .split(',').map(s => s.trim()).filter(Boolean);
 const MAX_PLAYERS = 12, MAX_MSG = 32768;
+// ---- NPC chat through an AI API. The key lives only in Render's environment (never in the game). ----
+const AI = (() => {
+  if (process.env.XAI_API_KEY) return { name: 'xai', url: process.env.AI_BASE_URL || 'https://api.x.ai/v1', key: process.env.XAI_API_KEY, model: process.env.XAI_MODEL || null };
+  if (process.env.GROQ_API_KEY) return { name: 'groq', url: 'https://api.groq.com/openai/v1', key: process.env.GROQ_API_KEY, model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b' };
+  return null;
+})();
+const NPC_DAILY = +(process.env.NPC_DAILY || 1000);      // replies per day for the whole game
+const NPC_HOURLY_PER_IP = +(process.env.NPC_HOURLY || 60); // per player connection address
+let npcDay = { d: new Date().toISOString().slice(0, 10), n: 0 }; const npcIp = new Map();
+async function pickModel() {
+  if (!AI || AI.model) return;
+  try { const r = await fetch(AI.url + '/models', { headers: { authorization: 'Bearer ' + AI.key } }); const j = await r.json(); const ids = (j.data || []).map(m => m.id);
+    AI.model = ids.find(i => /fast/i.test(i) && /non-reasoning/i.test(i)) || ids.find(i => /mini/i.test(i)) || ids.find(i => /fast/i.test(i)) || ids[0] || null;
+    console.log('NPC model:', AI.model, '(from', ids.length, 'models)'); } catch (e) { console.log('model list failed', e.message); }
+}
+async function npcReply(prompt) {
+  await pickModel(); if (!AI || !AI.model) throw new Error('no model');
+  const r = await fetch(AI.url + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + AI.key },
+    body: JSON.stringify({ model: AI.model, max_tokens: 160, temperature: 0.8, messages: [{ role: 'user', content: prompt }] }) });
+  if (!r.ok) throw new Error('ai ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  const j = await r.json(); const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  const m = t.match(/\{[\s\S]*\}/); let o = null; try { o = m && JSON.parse(m[0]); } catch {}
+  if (!o || typeof o.reply !== 'string') o = { reply: t.replace(/^\s*["']|["']\s*$/g, '').slice(0, 240), mood: 0, action: 'none' };
+  return { reply: String(o.reply).slice(0, 240), mood: Math.max(-2, Math.min(2, parseInt(o.mood) || 0)), action: ['flirt', 'tip', 'report'].includes(o.action) ? o.action : 'none' };
+}
+
 const IDLE_MS = +(process.env.IDLE_MINUTES || 20) * 60000; // backstop: drop players who haven't moved or chatted for this long
 
 const okOrigin = o => !o || ALLOWED.some(a => o === a || o.startsWith(a + ':') || (a.startsWith('http://localhost') && o.startsWith('http://localhost')) || o.endsWith('.claudeusercontent.com'));
@@ -22,10 +48,29 @@ const started = Date.now();
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (req.method === 'OPTIONS') { res.writeHead(204, { ...cors(req), 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': 'content-type' }); return res.end(); }
+  if (req.method === 'OPTIONS') { res.writeHead(204, { ...cors(req), 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'content-type' }); return res.end(); }
   if (url.pathname === '/health' || url.pathname === '/') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) });
-    return res.end(JSON.stringify({ ok: true, players: players.size, max: MAX_PLAYERS, up: Math.round((Date.now() - started) / 1000) }));
+    return res.end(JSON.stringify({ ok: true, players: players.size, max: MAX_PLAYERS, up: Math.round((Date.now() - started) / 1000), ai: AI ? AI.name : null }));
+  }
+  if (url.pathname === '/npc' && req.method === 'POST') {
+    const h = { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) };
+    const fail = (code, why) => { res.writeHead(code, h); res.end(JSON.stringify({ error: why })); };
+    if (!AI) return fail(503, 'no ai key');
+    if (!okOrigin(req.headers.origin) || !req.headers.origin) return fail(403, 'origin');
+    const today = new Date().toISOString().slice(0, 10); if (npcDay.d !== today) npcDay = { d: today, n: 0 };
+    if (npcDay.n >= NPC_DAILY) return fail(429, 'daily limit');
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now();
+    const q = (npcIp.get(ip) || []).filter(t => now - t < 3600000); if (q.length >= NPC_HOURLY_PER_IP || (q.length && now - q[q.length - 1] < 1200)) return fail(429, 'slow down');
+    let body = ''; req.on('data', c => { body += c; if (body.length > 12000) req.destroy(); });
+    req.on('end', async () => {
+      let prompt = ''; try { prompt = String(JSON.parse(body).prompt || '').slice(0, 8000); } catch {}
+      if (!prompt) return fail(400, 'no prompt');
+      q.push(now); npcIp.set(ip, q); npcDay.n++;
+      try { const out = await npcReply(prompt); res.writeHead(200, h); res.end(JSON.stringify(out)); }
+      catch (e) { console.log('npc error', e.message); fail(502, 'ai error'); }
+    });
+    return;
   }
   res.writeHead(404); res.end();
 });
