@@ -155,7 +155,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
 #adm .afoot .btn{background:#1E5A8A;color:#fff;min-height:44px}#adm details{border-top:1px solid #E6F0F7;padding:6px 0}#adm summary{font-weight:800;cursor:pointer;padding:6px 0}
 #adm .fl{display:grid;gap:4px;margin:8px 0;font-weight:700}#adm .fl.ck{display:flex;align-items:center;gap:8px}#adm input[type=color]{width:56px;height:34px;border:0;background:none;padding:0}
 #admStat{font-weight:700;color:#1E5A8A;min-height:18px;margin:4px 0}#admStat.bad{color:#a23a28}#adm .small{font-size:12px;color:#3D5A70}
-.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
+.mprow{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 8px;font-size:13px;color:#2c4a60}.mpjoin{display:flex;gap:5px;align-items:center;white-space:nowrap}#mpName{width:120px;padding:6px 9px;border:1px solid #c9d8e3;border-radius:9px;font:inherit;font-size:13px}.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
 </style>
 </head>
 <body>
@@ -211,6 +211,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
     <button type="button" class="slot" data-h="20" role="radio" aria-checked="false"><b>8:00 – 10:00 PM</b><span>Winding down · city lights</span></button>
   </div>
   <p id="mpStat" class="mpstat" aria-live="polite"></p>
+  <div class="mprow"><label class="mpjoin"><input type="checkbox" id="mpJoin" checked> Join the online spa</label><input id="mpName" maxlength="16" placeholder="Your name" autocomplete="off" aria-label="Your name shown to other players"></div>
   <div class="passes" role="radiogroup" aria-label="Pass type">
     <button type="button" class="pass on" data-fee="25" role="radio" aria-checked="true"><b>Class pass</b><span>$25</span></button>
     <button type="button" class="pass" data-fee="50" role="radio" aria-checked="false"><b>Drop-in</b><span>$50</span></button>
@@ -3168,7 +3169,7 @@ let sweepT=0;const SIDE={k:0,o:null};
 // side camera: how far the camera can pull back from a point before a wall gets in the way (glass and the desk don't count)
 const CAMTALL=[[536,332,24,124,'t'],[690,270,30,70,'t']];// tall furniture the camera can't sit inside (lockers)
 function camClear(mx,my,yw){const dx=-Math.sin(yw),dy=-Math.cos(yw);for(let d=8;d<=340;d+=8){const x=mx+dx*d,y=my+dy*d;for(const w of walls.concat(CAMTALL)){if(w[4]==='glass'||w[4]==='desk'||w[4]==='saunaglass')continue;if(x>w[0]-4&&x<w[0]+w[2]+4&&y>w[1]-4&&y<w[1]+w[3]+4)return d}}return 340}
-function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([P,...staff,...guests,...(typeof ADM!=='undefined'&&ADM&&ADM.c?[ADM.c]:[])].map(c=>c.m&&c.m.g).filter(Boolean));for(const o of scene.children.slice())if(o.userData&&o.userData.charModel&&!live.has(o)){scene.remove(o);if(o.userData.ring)scene.remove(o.userData.ring)}}
+function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([P,...staff,...guests,...mpList(),...[...MP.peers.values()],...(typeof ADM!=='undefined'&&ADM&&ADM.c?[ADM.c]:[])].map(c=>c.m&&c.m.g).filter(Boolean));for(const o of scene.children.slice())if(o.userData&&o.userData.charModel&&!live.has(o)){scene.remove(o);if(o.userData.ring)scene.remove(o.userData.ring)}}
   const t=now/1000;if(goalArrow.visible&&goalArrow.userData.p){const g=goalArrow.userData.p;goalArrow.position.set(g.x*S,2.35+.12*Math.sin(t*3),g.y*S);goalArrow.visible=dist(P,g)>40}
   flames.forEach((f,i)=>{const k=.75+.35*Math.abs(Math.sin(t*5.3+i*1.9))+.1*Math.sin(t*13+i);f.scale.set(.18+.04*Math.sin(t*7+i),.32*k,1);f.position.y=.43+.16*k;f.material.opacity=.75+.25*Math.sin(t*9+i*2.3)});fl.intensity=.9+.2*Math.sin(t*9);
   glowBoost=Math.max(0,glowBoost-dt*.4);const heat=(SAU.t-80)/20;
@@ -3189,6 +3190,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
   doorA+=((state&&state.doorOpen?-1.3:0)-doorA)*Math.min(1,dt*10);door.rotation.y=doorA;
   frontA+=((state&&state.frontOpen?1:0)-frontA)*Math.min(1,dt*7);frontL.position.x=(865-28*frontA)*S;frontR.position.x=(895+28*frontA)*S;
   if(P&&P.m){
+    for(const c of mpList()){pose(c,c.m,dt);const m=c.m;if(m.robe){const sw=c.dressed==='swim',busy=!!(c.tub||c.seat&&c.seat.zone==='sauna');m.robe.visible=sw&&!!c.robe&&!busy;if(m.AL&&m.AL.sh.userData.sleeve)m.AL.sh.userData.sleeve.visible=m.AR.sh.userData.sleeve.visible=m.robe.visible}if(m.tag)m.tag.visible=!c.hidden&&!occluded(c.x,c.y,2.0)}
     for(const c of [P,...staff,...guests]){const m=c.m;pose(c,m,dt);
       if(m.ex&&c.n==='Kira'){const on=!c.fight;m.robe.visible=on;m.AL.sh.userData.sleeve.visible=m.AR.sh.userData.sleeve.visible=on}
       if(m.ex){m.carryT.visible=c.carry==='towels'||c.carry==='kit';if(m.carryT.visible){const tk=c.task,n=tk&&tk.phase==='stock'?Math.ceil(4*(tk.r.max-tk.r.stock)/tk.r.max):4;m.carryT.children.forEach((t,i)=>t.visible=t.userData.robe?c.carry==='kit':i<(c.carry==='kit'?1:n));m.carryT.position.set(0,c.handOut?-.12:0,c.handOut?.2:0)}m.carryK.visible=c.carry==='kombucha';m.ex.visible=!!c.chase&&c.stun<=0;m.st.visible=c.stun>0;if(c.stun>0)m.g.rotation.y+=dt*6;
@@ -3215,7 +3217,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
   if(P&&P.m&&PERF.frame%3===0){const hits=new Set(),tg=[[P.x,P.y]];if(SIDE.k>.2&&SIDE.o)tg.push([SIDE.o.x,SIDE.o.y],[(P.x+SIDE.o.x)/2,(P.y+SIDE.o.y)/2]);for(const [qx,qy] of tg){tmp.set(qx*S,1.2,qy*S);ray.set(cam.position,tmp2.copy(tmp).sub(cam.position).normalize());ray.far=cam.position.distanceTo(tmp);for(const h of ray.intersectObjects(wallMeshes,false))hits.add(h.object)}
     for(const w of wallMeshes){const o=hits.has(w)?.18:1;w.material.opacity+=(o-w.material.opacity)*Math.min(1,dt*24);w.material.depthWrite=w.material.opacity>.9}}
   labelTick();aimUiTick();sndTick(dt);if(P&&P.m&&Array.isArray(staff))for(const s of staff)if(s.m)squeegeeTick(s,s.m);rackSlotsTick();if(P&&P.m)for(const c of[P,...guests])if(c.m)handTowelTick(c,c.m,!!c._dry&&c.m.g.visible,c===P?'#8CC8EE':BTOWC[[...(c.n||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%BTOWC.length]);
-  batchTick(dt);R.render(scene,cam);
+  mpTick(dt);batchTick(dt);R.render(scene,cam);
   const v=P?tmp.set(P.x*S,2.3,P.y*S).project(cam):null,sx=v?(v.x+1)/2*vw:0,sy=v?(1-v.y)/2*vh:0;
   if(P&&state.on&&P.use){pr.style.display='block';pr.style.left=sx+'px';pr.style.top=sy+'px';pr.innerHTML='<span class="pb"><i style="width:'+Math.round(P.use.t/P.use.a.d*100)+'%"></i></span>'}else pr.style.display='none';
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;if(f.t>=f.d||f.bub&&f.c!==P&&!(f.c.m&&f.c.m.g.parent)){f.el.remove();fxs.splice(i,1);continue}if(f.c){f.x=f.c.x;f.y=f.c.y}
@@ -3258,13 +3260,44 @@ function batchTick(dt){if(PERF.noBatch||!state||!state.on||!P||!P.m)return;BATCH
     if(dirty.size){BATCH.items=BATCH.items.filter(o=>!o.userData.bOut);for(const k of dirty)bBuild(k)}}}
 
 // ---- online spa: wake the Render server while the player books and builds their character ----
-const MP={url:(()=>{try{return localStorage.getItem('tributary.server')||'https://tributary-spa.onrender.com'}catch(e){return 'https://tributary-spa.onrender.com'}})(),ready:false,players:0,t0:Date.now()};
+window.MP=null;const MP={url:(()=>{try{return localStorage.getItem('tributary.server')||'https://tributary-spa.onrender.com'}catch(e){return 'https://tributary-spa.onrender.com'}})(),ready:false,players:0,t0:Date.now()};
 (function mpWake(){const el=document.getElementById('mpStat');if(!el)return;const show=(cls,html)=>{el.className='mpstat '+cls;el.innerHTML='<span class="dot"></span>'+html};
   show('','Online spa: waking up… (can take about a minute)');let tries=0;
   const go=()=>{tries++;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
     fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on'))setTimeout(go,30000)})
       .catch(()=>{clearTimeout(to);if(MP.ready){MP.ready=false}if(Date.now()-MP.t0>180000&&!MP.ready){show('off','Online spa unavailable right now · solo play works as usual');setTimeout(go,60000);return}show('','Online spa: waking up… ('+Math.round((Date.now()-MP.t0)/1000)+' s)');setTimeout(go,4000)})};
   go()})();
+
+// ---- online spa, step 2: see other players (one shared room) ----
+window.MP=MP;Object.assign(MP,{ws:null,id:null,host:null,peers:new Map(),sendT:0,want:true,name:'',tries:0,retryT:0,last:''});
+(function(){const cb=document.getElementById('mpJoin'),nm=document.getElementById('mpName');try{nm.value=localStorage.getItem('tributary.name')||'';cb.checked=localStorage.getItem('tributary.online')!=='0'}catch(e){}
+  nm.addEventListener('input',()=>{try{localStorage.setItem('tributary.name',nm.value.trim())}catch(e){}});cb.addEventListener('change',()=>{try{localStorage.setItem('tributary.online',cb.checked?'1':'0')}catch(e){}})})();
+function mpName(){const v=(document.getElementById('mpName')||{}).value;return String(v||'').trim().slice(0,16)||'Guest'}
+function mpConnect(){if(MP.ws||!MP.ready)return;MP.name=mpName();let ws;try{ws=new WebSocket(MP.url.replace(/^http/,'ws').replace(/\/$/,'')+'/ws')}catch(e){return}MP.ws=ws;
+  ws.onopen=()=>{MP.tries=0;let spec=null;try{spec=playerSpec()}catch(e){}ws.send(JSON.stringify({t:'hello',name:MP.name,spec}))};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}mpMsg(m)};
+  ws.onclose=()=>{MP.ws=null;MP.id=null;for(const id of[...MP.peers.keys()])mpLeave(id,true);if(state&&state.on&&MP.want){MP.retryT=Math.min(30,3*(++MP.tries))}};ws.onerror=()=>{}}
+function mpSpawn(id,name,spec){if(MP.peers.has(id))mpLeave(id,true);let sp=null;try{sp=fillSpec({...(spec||baseSpec('YOU')),n:name,role:'guest'})}catch(e){sp=null}
+  const c={n:name,remote:id,x:870,y:60,face:0,dressed:'street',robe:0,towel:0,r:11,st:'remote',react:{k:'remote'},tx:870,ty:60,seen:false};
+  try{c.m=sp?makeChar(sp.suit,sp.hair,sp.skin,0,name,sp):makeChar('#2f7fb8','#2b211c','#e9c4a6',0,name)}catch(e){c.m=makeChar('#2f7fb8','#2b211c','#e9c4a6',0,name)}
+  c.m.g.userData.remote=1;if(c.m.tag){c.m.tag.parent&&c.m.tag.parent.remove(c.m.tag)}const tg=label(name,.6,'#ffffff','rgba(46,140,90,.92)');tg.userData.tag=1;tg.position.y=2.15;c.m.g.add(tg);c.m.tag=tg;c.m.g.visible=false;
+  MP.peers.set(id,c);return c}
+function mpLeave(id,quiet){const c=MP.peers.get(id);if(!c)return;MP.peers.delete(id);if(c.m){scene.remove(c.m.g);if(c.m.ring)scene.remove(c.m.ring)}if(!quiet)toast(`${c.n} left the spa.`)}
+function mpApply(c,s){if(!s)return;c.tx=+s.x||c.tx;c.ty=+s.y||c.ty;if(!c.seen){c.x=c.tx;c.y=c.ty;c.seen=true;c.m.g.visible=!s.h}c.face=+s.f||0;c.dressed=s.d==='swim'?'swim':'street';c.robe=s.r?1:0;c.towel=s.w?1:0;c.seat=(s.s!=null&&seats[s.s])||null;c.tub=(s.b!=null&&tubs[s.b])||null;c.hidden=!!s.h}
+function mpMsg(m){switch(m.t){
+  case'welcome':MP.id=m.id;MP.host=m.host;for(const q of m.players||[]){const c=mpSpawn(q.id,q.name,q.spec);mpApply(c,q.state)}toast(MP.peers.size?`You're in the online spa with ${[...MP.peers.values()].map(c=>c.n).join(', ')}.`:"You're in the online spa. No one else is here yet.",'good');break;
+  case'join':mpSpawn(m.id,m.name,m.spec);toast(`${m.name} arrived at the spa.`,'good');break;
+  case'leave':mpLeave(m.id);break;
+  case'host':MP.host=m.id;break;
+  case'state':{const c=MP.peers.get(m.id);if(c)mpApply(c,m.s);break}
+  case'say':{const c=MP.peers.get(m.id);if(c&&m.text)bubble(c,m.text);break}
+  case'full':toast('The online spa is full right now, so this is a solo visit.');MP.want=false;break}}
+function mpState(){const si=P.sit?seats.indexOf(P.sit):-1,ti=P.tub?tubs.indexOf(P.tub):-1;return{x:Math.round(P.x),y:Math.round(P.y),f:+(((P.m&&P.m.yaw)??P.face??0)).toFixed(2),d:P.dressed==='street'?'street':'swim',r:P.robe?1:0,w:P.towel?1:0,s:si>=0?si:null,b:ti>=0?ti:null,h:P.hide?1:0}}
+function mpTick(dt){if(!state||!state.on||!P||!P.m){return}
+  if(!MP.ws&&MP.want&&MP.ready&&document.getElementById('mpJoin')&&document.getElementById('mpJoin').checked){if(MP.retryT>0)MP.retryT-=dt;else mpConnect()}
+  if(MP.ws&&MP.ws.readyState===1&&MP.id){MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.2;const s=mpState(),k=JSON.stringify(s);if(k!==MP.last||Math.random()<.05){MP.last=k;MP.ws.send(JSON.stringify({t:'state',s}))}}}
+  for(const c of MP.peers.values()){if(!c.seen)continue;const k=Math.min(1,dt*8),d=Math.hypot(c.tx-c.x,c.ty-c.y);if(d>220){c.x=c.tx;c.y=c.ty}else{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}c.m.g.visible=!c.hidden}}
+const mpList=()=>[...MP.peers.values()].filter(c=>c.m&&c.seen);
 let last=performance.now();
 const fpsEl=document.getElementById('fps');let acc=0,fpsT=0,fpsN=0,lodT=0;
 function perfTick(dt){fpsT+=dt;fpsN++;lodT+=dt;
