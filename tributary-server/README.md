@@ -11,6 +11,8 @@ One shared room for the Tributary playtest. Players connect with a WebSocket at 
 - Build filters (Settings → Build & Deploy): include `tributary-server/**` so site-only changes don't redeploy it
 - Optional env var `ALLOWED_ORIGINS` (comma-separated); defaults allow kylemanson.com and localhost
 
+Players are dropped after 20 minutes without moving or chatting (IDLE_MINUTES env var); the game itself asks "Still soaking?" after 10 minutes without input and signs out after 3 minutes in a background tab.
+
 Free instances sleep after 15 idle minutes and take about a minute to wake. The game
 pings `/health` as soon as the booking screen opens so it's awake by the time you're in.
 

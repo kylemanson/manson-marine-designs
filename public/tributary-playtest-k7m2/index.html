@@ -3263,11 +3263,11 @@ function batchTick(dt){if(PERF.noBatch||!state||!state.on||!P||!P.m)return;BATCH
     if(dirty.size){BATCH.items=BATCH.items.filter(o=>!o.userData.bOut);for(const k of dirty)bBuild(k)}}}
 
 // ---- online spa: wake the Render server while the player books and builds their character ----
-window.MP=null;const MP={url:(()=>{try{return localStorage.getItem('tributary.server')||'https://tributary-spa.onrender.com'}catch(e){return 'https://tributary-spa.onrender.com'}})(),ready:false,players:0,t0:Date.now()};
+window.MP=null;const MP={lastIn:performance.now(),url:(()=>{try{return localStorage.getItem('tributary.server')||'https://tributary-spa.onrender.com'}catch(e){return 'https://tributary-spa.onrender.com'}})(),ready:false,players:0,t0:Date.now()};
 (function mpWake(){const el=document.getElementById('mpStat');if(!el)return;const show=(cls,html)=>{el.className='mpstat '+cls;el.innerHTML='<span class="dot"></span>'+html};
   show('','Online spa: waking up… (can take about a minute)');let tries=0;
   const go=()=>{tries++;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
-    fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on'))setTimeout(go,30000)})
+    fetch(MP.url.replace(/\/$/,'')+'/health',{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{clearTimeout(to);MP.ready=true;MP.players=j.players|0;show('ok','Online spa: <b>open</b> · '+(MP.players?MP.players+' in the spa':'no one else here yet'));const st=document.getElementById('start');if(st&&st.classList.contains('on')&&performance.now()-(MP.lastIn||0)<600000)setTimeout(go,30000)})
       .catch(()=>{clearTimeout(to);if(MP.ready){MP.ready=false}if(Date.now()-MP.t0>180000&&!MP.ready){show('off','Online spa unavailable right now · solo play works as usual');setTimeout(go,60000);return}show('','Online spa: waking up… ('+Math.round((Date.now()-MP.t0)/1000)+' s)');setTimeout(go,4000)})};
   go()})();
 
@@ -3296,9 +3296,10 @@ function mpMsg(m){switch(m.t){
   case'ev':if(m.e&&m.e.k==='own')mpOwnApply(m.e.n);break;
   case'state':{const c=MP.peers.get(m.id);if(c)mpApply(c,m.s);break}
   case'say':{if(!m.text)break;if(m.npc){const n=[...staff,...guests].find(q=>q.n===m.npc);if(n)bubble(n,m.text);break}const c=MP.peers.get(m.id);if(!c)break;bubble(c,m.text);if(m.to){c.chat=c.chat||[];c.chat.push({text:m.text});if(chatC===c)drawChat();else toast(`💬 ${c.n}: ${m.text}  (tap them to reply)`)}break}
+  case'kick':mpKick(m.why||'idle');break;
   case'full':toast('The online spa is full right now, so this is a solo visit.');MP.want=false;break}}
 function mpState(){const si=P.sit?seats.indexOf(P.sit):-1,ti=P.tub?tubs.indexOf(P.tub):-1;return{x:Math.round(P.x),y:Math.round(P.y),f:+(((P.m&&P.m.yaw)??P.face??0)).toFixed(2),d:P.dressed==='street'?'street':'swim',r:P.robe?1:0,w:P.towel?1:0,s:si>=0?si:null,b:ti>=0?ti:null,a:P.act&&P.act.a&&P.act.k==='rinse'?nIdx(acts,P.act.a):null,h:P.hide?1:0}}
-function mpTick(dt){if(!state||!state.on||!P||!P.m){return}
+function mpTick(dt){if(!state||!state.on||!P||!P.m){if(MP.ws&&state&&!state.on&&MP.id){MP.want=false;try{MP.ws.close()}catch(e){}}return}
   const crOpen=document.getElementById('creator')&&document.getElementById('creator').classList.contains('on');
   if(!crOpen&&!MP.ws&&MP.want&&MP.ready&&document.getElementById('mpJoin')&&document.getElementById('mpJoin').checked){if(MP.retryT>0)MP.retryT-=dt;else mpConnect()}
   if(MP.ws&&MP.ws.readyState===1&&MP.id){MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.2;const s=mpState(),k=JSON.stringify(s);if(k!==MP.last||Math.random()<.05){MP.last=k;MP.ws.send(JSON.stringify({t:'state',s}))}}}
@@ -3306,6 +3307,20 @@ function mpTick(dt){if(!state||!state.on||!P||!P.m){return}
   if(mpClient()){MP.ownT=(MP.ownT||0)-dt;if(MP.ownT<=0){MP.ownT=.2;const mine=[...staff,...guests].filter(mpOwned);if(mine.length)mpSend({t:'ev',e:{k:'own',n:mine.map(mpOne)}})}}
   mpNpcLerp(dt);
   for(const c of MP.peers.values()){if(!c.seen)continue;const k=Math.min(1,dt*8),d=Math.hypot(c.tx-c.x,c.ty-c.y);if(d>220){c.x=c.tx;c.y=c.ty}else{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}c.m.g.visible=!c.hidden}}
+
+// ---- online spa: boot idle players so an abandoned tab doesn't keep the server awake ----
+['keydown','pointerdown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{MP.lastIn=performance.now();if(MP.idleAsk)mpIdleHide()},{passive:true,capture:true}));
+const MPIDLE={ask:10*60e3,grace:60e3,hidden:3*60e3};window.MPIDLE=MPIDLE;
+function mpIdleHide(){const d=document.getElementById('mpIdle');if(d)d.remove();MP.idleAsk=0}
+function mpKick(why){MP.want=false;mpIdleHide();try{MP.ws&&MP.ws.close()}catch(e){}toast(why==='hidden'?'You left the online spa because the game was in the background. Your solo visit carries on.':'You were signed out of the online spa for being idle. Your solo visit carries on.');
+  let b=document.getElementById('mpRejoin');if(!b){b=document.createElement('button');b.id='mpRejoin';b.type='button';b.textContent='Rejoin the online spa';b.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:20px;border:0;background:#2e8c5a;color:#fff;font:700 14px Nunito,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)';document.body.appendChild(b)}
+  b.style.display='block';b.onclick=()=>{b.style.display='none';MP.lastIn=performance.now();MP.want=true;MP.retryT=0;MP.tries=0}}
+setInterval(()=>{const now=performance.now();if(document.hidden){MP.hidAt=MP.hidAt||now}else MP.hidAt=0;
+  if(!MP.ws||!MP.id)return;
+  if(MP.hidAt&&now-MP.hidAt>MPIDLE.hidden){mpKick('hidden');return}
+  const idle=now-MP.lastIn;
+  if(idle>MPIDLE.ask&&!MP.idleAsk){MP.idleAsk=now;const d=document.createElement('div');d.id='mpIdle';d.style.cssText='position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(10,25,40,.45)';d.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px 20px;max-width:300px;text-align:center;font:15px Nunito,sans-serif;color:#17344a"><b style="font-size:17px">Still soaking?</b><p style="margin:8px 0 12px">You\'ll leave the online spa in <span id="mpIdleN">60</span> s unless you tap.</p><button type="button" style="padding:9px 18px;border-radius:20px;border:0;background:#1E5A8A;color:#fff;font:700 14px Nunito,sans-serif">I\'m here</button></div>';document.body.appendChild(d)}
+  if(MP.idleAsk){const left=Math.max(0,Math.ceil((MPIDLE.grace-(now-MP.idleAsk))/1000)),n=document.getElementById('mpIdleN');if(n)n.textContent=left;if(left<=0)mpKick('idle')}},1000);
 const mpList=()=>[...MP.peers.values()].filter(c=>c.m&&c.seen);
 function mpSend(m){if(MP.ws&&MP.ws.readyState===1&&MP.id)try{MP.ws.send(JSON.stringify(m))}catch(e){}}
 function mpClient(){return !!(MP.ws&&MP.id&&MP.host!=null&&MP.host!==MP.id)}
