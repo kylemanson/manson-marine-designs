@@ -555,10 +555,10 @@ function getOptions0(){OPT_AT=null;
   if(P.use)return[];
   if(P.x>exitZ.x&&P.x<exitZ.x+exitZ.w&&P.y<exitZ.y+30)return[opt('Leave the spa',()=>finish('left'),{b:'EXIT'})];
   let best=null,bd=1e9;const cand=(d,o)=>{if(d<bd){bd=d;best=o}};
-  for(const a of acts){const d=dist(a,P);if(d<30)cand(d,{k:'act',a})}
-  for(const s of seats){const d=Math.hypot(s.sx-P.x,s.sy-P.y);if(d<28&&!s.by)cand(d+2,{k:'seat',s})}
+  for(const a of acts){const d=dist(a,P);if(d<44)cand(d,{k:'act',a})}
+  for(const s of seats){const d=Math.hypot(s.sx-P.x,s.sy-P.y);if(d<36&&!s.by)cand(d+2,{k:'seat',s})}
   // anywhere in your change room you can get changed (you walk to the nearest free stall)
-  if(!best||bd>18){const R0=ROOMS.find(r=>P.x>8&&P.x<383&&P.y>r.y0+4&&P.y<r.y0+138);const ca=R0&&acts.find(q=>q.k==='change'&&q.room===R0);if(ca&&(!best||best.k!=='act'||best.a.k!=='wc')){best={k:'act',a:ca,any:1};bd=29}}
+  if(!best||bd>18||best.k==='seat'&&bd>6){const R0=ROOMS.find(r=>P.x>8&&P.x<383&&P.y>r.y0+4&&P.y<r.y0+138);const ca=R0&&acts.find(q=>q.k==='change'&&q.room===R0);if(ca&&(!best||best.k!=='act'||best.a.k!=='wc')){best={k:'act',a:ca,any:1};bd=29}}
   if(!best)return[];
   OPT_AT=best.any?{x:P.x,y:P.y,h:1.75}:best.k==='seat'?{x:best.s.x,y:best.s.y,h:best.s.h+.95}:{x:best.a.x,y:best.a.y,h:1.55};
   if(best.k==='seat'){const s=best.s;return[opt(s.zone==='sauna'?'Sit on the '+tierName[s.tier]:s.zone==='onsen'?(P.dressed==='street'?'Onsen (change into swimwear first)':'Soak in the onsen'):s.t==='chair'?'Sit down':'Relax on the lounger',()=>{if(s.zone==='onsen'&&P.dressed==='street'){toast('Swimwear only in the onsen. Change first.');return}sitAt(s)},{b:'SIT'})]}
@@ -3232,7 +3232,7 @@ function render(dt,now){if((sweepT+=dt)>2&&P&&P.m){sweepT=0;const live=new Set([
   if(state&&state.fightS){document.getElementById('fyou').textContent=Math.round(P.dmg||0)+'%';document.getElementById('fthem').textContent=Math.round(state.fightS.dmg||0)+'%'}
   if(PERF.frame%4===0||!PERF.ops)PERF.ops=P&&state.on&&!state.paused?getOptions():[];const ops=PERF.ops;const key=ops.map(o=>o.l).join('|');
   if(key!==menuKey){menuKey=key;menuT=performance.now();menu.classList.remove('fade');menu.innerHTML='';ops.slice(0,4).forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='mopt'+(o.risky?' risky':'');const n=document.createElement('span');n.className='mk';n.textContent=i+1;b.append(n,document.createTextNode(o.l));b.addEventListener('click',ev=>{ev.stopPropagation();const cur=getOptions()[i];if(cur&&cur.l===o.l)cur.f()});menu.appendChild(b)})}
-  if(P){const lp=P._lp||(P._lp={x:P.x,y:P.y});if(Math.hypot(P.x-lp.x,P.y-lp.y)>.4)P.movedAt=performance.now();lp.x=P.x;lp.y=P.y}const still=P&&!P.auto&&!P.climb&&performance.now()-(P.movedAt||0)>800;if(ops.length&&P&&!P.act&&!P.use&&!P.anim&&(still||state.pm&&OPT_AT)){menu.style.display='flex';menu.classList.remove('fade');const at=OPT_AT||{x:P.x,y:P.y,h:(P.sit?P.sit.h+1.05:P.tub?.9:2.05)};const v3=tmp2.set(at.x*S,at.h,at.y*S).project(cam);
+  if(P){const lp=P._lp||(P._lp={x:P.x,y:P.y});if(Math.hypot(P.x-lp.x,P.y-lp.y)>2.5){P.movedAt=performance.now();lp.x=P.x;lp.y=P.y}}const still=P&&!P.auto&&!P.climb&&performance.now()-(P.movedAt||0)>350;if(ops.length&&P&&!P.act&&!P.use&&!P.anim&&(still||state.pm&&OPT_AT)){menu.style.display='flex';menu.classList.remove('fade');const at=OPT_AT||{x:P.x,y:P.y,h:(P.sit?P.sit.h+1.05:P.tub?.9:2.05)};const v3=tmp2.set(at.x*S,at.h,at.y*S).project(cam);
     const mw=menu.offsetWidth||160,mh=menu.offsetHeight||44;let mx2=(v3.x+1)/2*vw,my2=(1-v3.y)/2*vh;if(v3.z>1){mx2=vw/2;my2=vh*.62}
     const side=!!(state.pm&&OPT_AT);menu.classList.toggle('side',side);
     if(side){let lx=mx2+34;if(lx+mw>vw-8)lx=mx2-34-mw;lx=Math.max(8,lx);my2=Math.max(90+mh/2,Math.min(vh-130-mh/2,my2+40));menu.style.transform=`translate(${lx|0}px,${my2|0}px) translate(0,-50%)`}
