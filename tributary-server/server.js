@@ -7,7 +7,7 @@ import { WebSocketServer } from 'ws';
 const PORT = process.env.PORT || 10000;
 const ALLOWED = (process.env.ALLOWED_ORIGINS || 'https://kylemanson.com,https://www.kylemanson.com,http://localhost')
   .split(',').map(s => s.trim()).filter(Boolean);
-const MAX_PLAYERS = 12, MAX_MSG = 8192;
+const MAX_PLAYERS = 12, MAX_MSG = 32768;
 
 const okOrigin = o => !o || ALLOWED.some(a => o === a || o.startsWith(a + ':') || (a.startsWith('http://localhost') && o.startsWith('http://localhost')) || o.endsWith('.claudeusercontent.com'));
 const cors = (req) => {
@@ -57,7 +57,12 @@ wss.on('connection', (ws, req) => {
     if (!p) return;
     if (m.t === 'state') { p.state = m.s; broadcast({ t: 'state', id, s: m.s }, id); return; }
     if (m.t === 'npcs' && id === hostId) { broadcast({ t: 'npcs', s: m.s }, id); return; }
-    if (m.t === 'say') { broadcast({ t: 'say', id, text: String(m.text || '').slice(0, 200) }, id); return; }
+    if (m.t === 'say') {
+      const out = { t: 'say', id, text: String(m.text || '').slice(0, 220) };
+      if (typeof m.npc === 'string') out.npc = m.npc.slice(0, 24);
+      if (m.to != null) { const q = players.get(+m.to); if (q) send(q.ws, { ...out, to: +m.to }); return; } // private message
+      broadcast(out, id); return;
+    }
     if (m.t === 'ev') { broadcast({ t: 'ev', id, e: m.e }, id); return; } // throws, hits, grabs
   });
 

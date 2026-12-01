@@ -155,7 +155,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
 #adm .afoot .btn{background:#1E5A8A;color:#fff;min-height:44px}#adm details{border-top:1px solid #E6F0F7;padding:6px 0}#adm summary{font-weight:800;cursor:pointer;padding:6px 0}
 #adm .fl{display:grid;gap:4px;margin:8px 0;font-weight:700}#adm .fl.ck{display:flex;align-items:center;gap:8px}#adm input[type=color]{width:56px;height:34px;border:0;background:none;padding:0}
 #admStat{font-weight:700;color:#1E5A8A;min-height:18px;margin:4px 0}#admStat.bad{color:#a23a28}#adm .small{font-size:12px;color:#3D5A70}
-.mprow{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 8px;font-size:13px;color:#2c4a60}.mpjoin{display:flex;gap:5px;align-items:center;white-space:nowrap}#mpName{width:120px;padding:6px 9px;border:1px solid #c9d8e3;border-radius:9px;font:inherit;font-size:13px}.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
+.crname{width:100%;max-width:240px;padding:8px 11px;border:1px solid #c9d8e3;border-radius:10px;font:inherit;font-size:14px}.mprow{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 8px;font-size:13px;color:#2c4a60}.mpjoin{display:flex;gap:5px;align-items:center;white-space:nowrap}#mpName{width:120px;padding:6px 9px;border:1px solid #c9d8e3;border-radius:9px;font:inherit;font-size:13px}.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
 </style>
 </head>
 <body>
@@ -1127,7 +1127,7 @@ function placeOf(c){return inSauna(c)?'inside the hot sauna (everyone should whi
 function openChat(c){if(!state.on)return;if(chatC)closeChat();chatC=c;c.chat=c.chat||[];hideIncoming();state.pm=null;chatEl.classList.add('on');document.getElementById('chname').textContent=(staff.includes(c)?'STAFF · ':'')+c.n;drawChat();
   c.look=P;P.look=c;if(!c.seat&&!c.tub){c.path=null;c.face=Math.atan2(P.x-c.x,P.y-c.y)}
   if(!P.sit&&!P.tub&&dist(P,c)>46){const d=dist(P,c),k=36/d,spot={x:c.x+(P.x-c.x)*k,y:c.y+(P.y-c.y)*k};P.path=findPath(P,hitWall(spot.x,spot.y,11)?c:spot);P.talkGo={t:0}}else faceAt(c);
-  chIn.focus();if(!c.chat.length)sendChat('(walks up to you and says hi)',true)}
+  chIn.focus();if(c.remote){document.getElementById('chname').textContent=c.n+' · player';return}if(!c.chat.length)sendChat('(walks up to you and says hi)',true)}
 function closeChat(){chatEl.classList.remove('on');if(chatC){chatC.look=null}P.look=null;P.talkGo=null;chatC=null;chIn.blur()}
 function drawChat(){chLog.textContent='';for(const m of chatC.chat){const p=document.createElement('p');p.className=m.me?'me':'them';const b=document.createElement('b');b.textContent=m.me?'You: ':chatC.n+': ';p.append(b,document.createTextNode(m.text));chLog.appendChild(p)}
   if(chatBusy){const p=document.createElement('p');p.className='them typing';p.textContent=chatC.n+' is thinking…';chLog.appendChild(p)}chLog.scrollTop=chLog.scrollHeight;
@@ -1169,9 +1169,10 @@ async function askNPC(c,said){
   catch(e){if(e&&e.code==='not_granted')ai=null;return scripted(c,said)}
 }
 async function sendChat(text,opening){if(!chatC||chatBusy)return;const c=chatC;text=String(text).trim().slice(0,160);if(!text)return;
-  if(!opening){c.chat.push({me:1,text});bubble(P,text,{d:5+text.length/14})}chatBusy=1;drawChat();bubble(c,'• • •',{typing:1,d:30});
+  if(c.remote){c.chat.push({me:1,text});bubble(P,text,{d:5+text.length/14});mpSend({t:'say',to:c.remote,text});drawChat();return}
+  if(!opening){c.chat.push({me:1,text});bubble(P,text,{d:5+text.length/14});mpSend({t:'say',text})}chatBusy=1;drawChat();bubble(c,'• • •',{typing:1,d:30});
   if(inSauna(P)){SAU.anger=Math.min(100,SAU.anger+12)}
-  const r=await askNPC(c,text);chatBusy=0;c.chat.push({text:r.reply});bubble(c,r.reply);setExpr(c,r.mood>0?'h':r.mood<0?'a':'n',3);
+  const r=await askNPC(c,text);chatBusy=0;c.chat.push({text:r.reply});bubble(c,r.reply);mpSend({t:'say',npc:c.n,text:r.reply});setExpr(c,r.mood>0?'h':r.mood<0?'a':'n',3);
   c.like=Math.max(-60,Math.min(100,(c.like||0)+r.mood*8));
   if(r.action==='flirt'){fx(c,'♥','heart');fx(P,'♥','heart');c.flirtT=2}
   if(r.action==='report'&&(staff.includes(c)||c.n==='Gwen')){P.sus=Math.min(100,P.sus+15);toast(`${c.n} is reporting you to staff! +15 suspicion`,'bad')}
@@ -1319,7 +1320,7 @@ function update(dt){
     P.x=a[0]+(b[0]-a[0])*u;P.y=a[1]+(b[1]-a[1])*u;P.animH=a[2]+(b[2]-a[2])*u;P.face=Math.hypot(b[0]-a[0],b[1]-a[1])>2?Math.atan2(b[0]-a[0],b[1]-a[1]):P.face;
     if(A.t>=A.d){if(A.k==='out'){P.wet=1}if(A.k!=='out'){P.tub=A.tub;if(A.k==='cannon')cannonSplash(A.tub);else toast(`Brrr! This plunge is ${Math.round(A.tub.temp)}°C${A.tub.temp<=5?', the coldest one':A.tub.temp>=9.5?', the mildest one':''}. 1–3 minutes is ideal.`)}else{P.tub=null}P.anim=null}}
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
-  climbTick(P,dt);seatMkTick();onsenTick(dt);iceTick(dt);stokeTick(dt);flyTick(dt);looseTick(dt);doorTick(dt);if(P.sit&&P.sit.zone==='onsen'){P.onsT=(P.onsT||0)+dt;P.health=Math.min(100,P.health+.35*dt);P.core+=(37.7-P.core)*Math.min(1,dt*.02);P.wet=1;if(P.onsT>40){P.onsT=0;svcUse('Onsen soak',8,true)}}if(P.pendSeat&&!P.auto&&!P.climb){if(P.pendSeat.claim===P)P.pendSeat.claim=null;P.pendSeat=null}
+  climbTick(P,dt);seatMkTick();onsenTick(dt);if(!mpClient()){iceTick(dt);stokeTick(dt)}flyTick(dt);looseTick(dt);doorTick(dt);if(P.sit&&P.sit.zone==='onsen'){P.onsT=(P.onsT||0)+dt;P.health=Math.min(100,P.health+.35*dt);P.core+=(37.7-P.core)*Math.min(1,dt*.02);P.wet=1;if(P.onsT>40){P.onsT=0;svcUse('Onsen soak',8,true)}}if(P.pendSeat&&!P.auto&&!P.climb){if(P.pendSeat.claim===P)P.pendSeat.claim=null;P.pendSeat=null}
   const m=Math.hypot(mx,my),busy=P.anim||P.tub||(P.act&&P.act.k!=='drink')||P.cs||P.atk||state.faint||P.chg||P.climb;
   if(m>.15&&!busy&&P.sit){standUp();P.mv=0}
   if(m>.15&&!busy&&!P.climb){P.movedAt=performance.now();if(P.use)P.use=null;mx/=Math.max(1,m);my/=Math.max(1,m);const sp=((keys.shift||joy.run)?175:110)*(P.hold&&P.hold.k==='keg'?.7:1),yw=VIEWS[view].fixed?Math.PI:camYaw,fw=-my,rt=mx,wx=Math.sin(yw)*fw-Math.cos(yw)*rt,wz=Math.cos(yw)*fw+Math.sin(yw)*rt;const dzk=P.dizzy||0,dr=dzk*.7*Math.sin(state.t*1.3),cw=Math.cos(dr),sw2=Math.sin(dr);moveAssist(P,(wx*cw-wz*sw2)*sp*dt*(1-.35*dzk),(wx*sw2+wz*cw)*sp*dt*(1-.35*dzk));P.dir=Math.atan2(wx,wz);P.inFwd=fw/Math.max(.01,Math.hypot(fw,rt));P.mv=sp}else P.mv=0;
@@ -1369,8 +1370,8 @@ function update(dt){
   if(SAU.anger>=100){SAU.anger=30;P.sus=Math.min(100,P.sus+25);toast('Sauna guests complain to staff about you! Suspicion +25','bad');if(P.sus>=100)alarm()}
   const chasing=staff.find(s=>s.chase);
   if(!chasing)P.sus=Math.max(0,P.sus-((P.sit||P.tub)?7:2)*dt);
-  state.rs+=dt;if(state.rs>1){state.rs=0;checkRestock()}
-  for(const s of staff){
+  state.rs+=dt;if(state.rs>1&&!mpClient()){state.rs=0;checkRestock()}
+  if(!mpClient())for(const s of staff){
     if(s.stun>0){s.stun-=dt;continue}
     if(s.cs||s.aid)continue;
     if((chatC===s||state.ia&&state.ia.c===s)&&!s.chase&&!s.fight){s.face=Math.atan2(P.x-s.x,P.y-s.y);continue}
@@ -1400,7 +1401,7 @@ function update(dt){
         if(follow(s,s.speed,dt)){const p=s.patrol[s.i],wet=p[1]>465;if(s.role==='desk'||s.patrol.length<2){s.i=(s.i+1)%s.patrol.length;s.path=null}else s.job={k:wet?'squeegee':'tidy',t:0,d:wet?randBetween(6,10):randBetween(2.5,4),face:Math.random()*Math.PI*2}}}
     }
   }
-  for(const g of [...guests]){
+  if(!mpClient())for(const g of [...guests]){
     if(g.cs||g.atk||g.aid)continue;
     if((chatC===g||state.ia&&state.ia.c===g)&&!g.fight){if(!g.seat&&!g.tub)g.face=Math.atan2(P.x-g.x,P.y-g.y);continue}
     if(g.fight){fightAI(g,dt);continue}
@@ -1408,7 +1409,7 @@ function update(dt){
     if(g.grudge){standG(g);if(g.tub){g.tub.by=null;g.x=g.tub.ax;g.y=g.tub.ay;g.tub=null;g.phase='rest';g.sub='go'}guestAI(g,dt);continue}
     guestRoutine(g,dt);
   }
-  spawnTick(dt);
+  if(!mpClient())spawnTick(dt);
   if(state.kitT>0){state.kitT-=dt;const m=deskStaff();if(m&&state.kitT<2.5){P.face=Math.atan2(m.x-P.x,m.y-P.y)}if(state.kitT<.9&&!state.kitOut&&m){state.kitOut=1;m.face=Math.atan2(P.x-m.x,P.y-m.y);m.handOut=1;P.face=Math.atan2(m.x-P.x,m.y-P.y);P.reach=1}if(state.kitT<=0){state.kitOut=0;giveKit()}}
   bodyTick(P,dt);for(const g of guests)bodyTick(g,dt);for(const sf of staff)if(sf.talkT>0)sf.talkT-=dt;
   hud();
@@ -2543,6 +2544,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   const chip=(k,v,l)=>`<button type="button" class="chp${sp[k]===v?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   const pats=PATS.filter(([v])=>sp.sex==='f'?v!=='hawaii'&&v!=='sidestripe'&&v!=='block':v!=='floral'&&v!=='trim');
   el.innerHTML=`<h2>Create your character</h2>
+   <p class="lab">Your name</p><div class="crow"><input id="crName" class="crname" maxlength="16" placeholder="Shown to other players" autocomplete="off" value="${esc((()=>{try{return localStorage.getItem('tributary.name')||''}catch(e){return ''}})())}"></div>
    <div class="crow">${chip('sex','m','Man')}${chip('sex','f','Woman')}</div>
    <p class="lab">Body</p><div class="crow">${[1,2,3,4,5].map(n=>`<button type="button" class="chp num${(CR.b5||2)===n?' on':''}" data-b5="${n}">${n}</button>`).join('')}</div>
    <p class="lab">Skin</p><div class="crow">${sw('skin',PAL.skin)}</div>
@@ -2558,6 +2560,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   for(const b of el.querySelectorAll('[data-cut]'))b.onclick=()=>{const [g,k]=b.dataset.cut.split(':');sp.cut={...fullCut(sp),...CUTP[g][k][1]};crRebuild();drawCreator()};
   for(const b of el.querySelectorAll('[data-design]'))b.onclick=()=>{const d=SUITS[+b.dataset.design];Object.assign(sp,{swim:d.swim,pat:d.pat,suit:d.suit,acc:d.acc,cut:{...CUT0,...d.cut}});crRebuild();drawCreator()};
   for(const b of el.querySelectorAll('[data-b5]'))b.onclick=()=>{CR.b5=+b.dataset.b5;applyBuild();crRebuild();drawCreator()};
+  {const ni=document.getElementById('crName');ni.oninput=()=>{const v=ni.value.trim().slice(0,16);try{localStorage.setItem('tributary.name',v)}catch(e){}const b=document.getElementById('mpName');if(b)b.value=v}}
   document.getElementById('crGo').onclick=closeCreator}
 // the player builder keeps it simple: five general body shapes, numbered so nobody's body gets a label
 const BODY5={f:['Slim','Average','Hourglass','Curvy','Plus curvy'],m:['Slim','Average','Athletic','Stocky','Heavy-set']};
@@ -3010,10 +3013,10 @@ const vb=document.getElementById('view');vb.textContent='Camera: Follow';vb.addE
 // drag (touch or mouse) on the scene to orbit the camera, wheel to zoom
 const picker=new T.Raycaster(),ndc=new T.Vector2();
 function handleTap(x,y){if(PREVIEW.on&&ADM&&ADM.nodeMode){admPick(x,y);return}if(!P||!state||!state.on||state.paused)return;if(AIM.on||performance.now()-AIM.last<400)return;ndc.set(x/vw*2-1,-(y/vh)*2+1);picker.setFromCamera(ndc,cam);
-  const tags=[...staff,...guests].filter(c=>c.m&&c.m.tag).map(c=>c.m.tag);const hit=picker.intersectObjects(tags,false)[0];
-  if(hit){const c=[...staff,...guests].find(c=>c.m.tag===hit.object);if(c){openPerson(c);return}}
+  const tags=[...staff,...guests,...mpList()].filter(c=>c.m&&c.m.tag&&c.m.tag.visible).map(c=>c.m.tag);const hit=picker.intersectObjects(tags,false)[0];
+  if(hit){const c=[...staff,...guests,...mpList()].find(c=>c.m.tag===hit.object);if(c){if(c.remote)openChat(c);else openPerson(c);return}}
   {const vis=SEATMK.filter(q=>q.visible);if(vis.length){const h=picker.intersectObjects(vis,false)[0];if(h){pickSeat(h.object.userData.seat);return}}}
-  {let best=null,bd=46;for(const c of[...staff,...guests]){if(!c.m||!c.m.g.visible||dist(c,P)>260)continue;for(const h of[.5,1.0,1.5]){const v=tmp2.set(c.x*S,(c.m.g.position.y||0)+h,c.y*S).project(cam);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*vw-x,(1-v.y)/2*vh-y);if(d<bd){bd=d;best=c}}}if(best){openPerson(best);return}}
+  {let best=null,bd=46;for(const c of[...staff,...guests,...mpList()]){if(!c.m||!c.m.g.visible||dist(c,P)>260)continue;for(const h of[.5,1.0,1.5]){const v=tmp2.set(c.x*S,(c.m.g.position.y||0)+h,c.y*S).project(cam);if(v.z>1)continue;const d=Math.hypot((v.x+1)/2*vw-x,(1-v.y)/2*vh-y);if(d<bd){bd=d;best=c}}}if(best){if(best.remote)openChat(best);else openPerson(best);return}}
   const st=picker.intersectObjects(stationTags,false)[0];if(st){const a=st.object.userData.act;standUp();P.auto={c:{x:a.x,y:a.y},act:a,path:findPath(P,{x:a.x,y:a.y}),t:0};P.path=P.auto.path;return}
   if(menu.classList.contains('fade')&&PERF.ops&&PERF.ops.length){menu.classList.remove('fade');menuT=performance.now();return}
   jump()}
@@ -3272,7 +3275,7 @@ window.MP=null;const MP={url:(()=>{try{return localStorage.getItem('tributary.se
 window.MP=MP;Object.assign(MP,{ws:null,id:null,host:null,peers:new Map(),sendT:0,want:true,name:'',tries:0,retryT:0,last:''});
 (function(){const cb=document.getElementById('mpJoin'),nm=document.getElementById('mpName');try{nm.value=localStorage.getItem('tributary.name')||'';cb.checked=localStorage.getItem('tributary.online')!=='0'}catch(e){}
   nm.addEventListener('input',()=>{try{localStorage.setItem('tributary.name',nm.value.trim())}catch(e){}});cb.addEventListener('change',()=>{try{localStorage.setItem('tributary.online',cb.checked?'1':'0')}catch(e){}})})();
-function mpName(){const v=(document.getElementById('mpName')||{}).value;return String(v||'').trim().slice(0,16)||'Guest'}
+function mpName(){let v=(document.getElementById('mpName')||{}).value;try{v=v||localStorage.getItem('tributary.name')}catch(e){}return String(v||'').trim().slice(0,16)||'Guest'}
 function mpConnect(){if(MP.ws||!MP.ready)return;MP.name=mpName();let ws;try{ws=new WebSocket(MP.url.replace(/^http/,'ws').replace(/\/$/,'')+'/ws')}catch(e){return}MP.ws=ws;
   ws.onopen=()=>{MP.tries=0;let spec=null;try{spec=playerSpec()}catch(e){}ws.send(JSON.stringify({t:'hello',name:MP.name,spec}))};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}mpMsg(m)};
@@ -3288,16 +3291,41 @@ function mpMsg(m){switch(m.t){
   case'welcome':MP.id=m.id;MP.host=m.host;for(const q of m.players||[]){const c=mpSpawn(q.id,q.name,q.spec);mpApply(c,q.state)}toast(MP.peers.size?`You're in the online spa with ${[...MP.peers.values()].map(c=>c.n).join(', ')}.`:"You're in the online spa. No one else is here yet.",'good');break;
   case'join':mpSpawn(m.id,m.name,m.spec);toast(`${m.name} arrived at the spa.`,'good');break;
   case'leave':mpLeave(m.id);break;
-  case'host':MP.host=m.id;break;
+  case'host':{const was=mpClient();MP.host=m.id;if(was&&!mpClient()){mpBecomeHost();toast('You are now running the NPCs for the online spa.')}break}
+  case'npcs':if(mpClient())mpNpcApply(m.s);break;
   case'state':{const c=MP.peers.get(m.id);if(c)mpApply(c,m.s);break}
-  case'say':{const c=MP.peers.get(m.id);if(c&&m.text)bubble(c,m.text);break}
+  case'say':{if(!m.text)break;if(m.npc){const n=[...staff,...guests].find(q=>q.n===m.npc);if(n)bubble(n,m.text);break}const c=MP.peers.get(m.id);if(!c)break;bubble(c,m.text);if(m.to){c.chat=c.chat||[];c.chat.push({text:m.text});if(chatC===c)drawChat();else toast(`💬 ${c.n}: ${m.text}  (tap them to reply)`)}break}
   case'full':toast('The online spa is full right now, so this is a solo visit.');MP.want=false;break}}
 function mpState(){const si=P.sit?seats.indexOf(P.sit):-1,ti=P.tub?tubs.indexOf(P.tub):-1;return{x:Math.round(P.x),y:Math.round(P.y),f:+(((P.m&&P.m.yaw)??P.face??0)).toFixed(2),d:P.dressed==='street'?'street':'swim',r:P.robe?1:0,w:P.towel?1:0,s:si>=0?si:null,b:ti>=0?ti:null,h:P.hide?1:0}}
 function mpTick(dt){if(!state||!state.on||!P||!P.m){return}
-  if(!MP.ws&&MP.want&&MP.ready&&document.getElementById('mpJoin')&&document.getElementById('mpJoin').checked){if(MP.retryT>0)MP.retryT-=dt;else mpConnect()}
+  const crOpen=document.getElementById('creator')&&document.getElementById('creator').classList.contains('on');
+  if(!crOpen&&!MP.ws&&MP.want&&MP.ready&&document.getElementById('mpJoin')&&document.getElementById('mpJoin').checked){if(MP.retryT>0)MP.retryT-=dt;else mpConnect()}
   if(MP.ws&&MP.ws.readyState===1&&MP.id){MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.2;const s=mpState(),k=JSON.stringify(s);if(k!==MP.last||Math.random()<.05){MP.last=k;MP.ws.send(JSON.stringify({t:'state',s}))}}}
+  if(MP.ws&&MP.id&&MP.host===MP.id&&MP.peers.size){MP.npcT=(MP.npcT||0)-dt;if(MP.npcT<=0){MP.npcT=.2;mpSend({t:'npcs',s:mpNpcSnap()})}}
+  mpNpcLerp(dt);
   for(const c of MP.peers.values()){if(!c.seen)continue;const k=Math.min(1,dt*8),d=Math.hypot(c.tx-c.x,c.ty-c.y);if(d>220){c.x=c.tx;c.y=c.ty}else{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}c.m.g.visible=!c.hidden}}
 const mpList=()=>[...MP.peers.values()].filter(c=>c.m&&c.seen);
+function mpSend(m){if(MP.ws&&MP.ws.readyState===1&&MP.id)try{MP.ws.send(JSON.stringify(m))}catch(e){}}
+function mpClient(){return !!(MP.ws&&MP.id&&MP.host!=null&&MP.host!==MP.id)}
+// host → everyone: NPC snapshot (names, spots, poses-relevant flags) plus the shared clock
+const nIdx=(arr,o)=>{if(!o)return null;const i=arr.indexOf(o);return i>=0?i:null};
+function mpNpcSnap(){const one=c=>{const o={n:c.n,x:Math.round(c.x),y:Math.round(c.y),f:+((c.m&&c.m.yaw)??c.face??0).toFixed(2)};if(c.dressed)o.d=c.dressed==='swim'?1:0;if(c.robe)o.r=1;if(c.towel)o.w=1;const si=nIdx(seats,c.seat);if(si!=null)o.s=si;const ti=nIdx(tubs,c.tub);if(ti!=null)o.b=ti;if(c.carry)o.c=c.carry;if(c.job)o.j=[c.job.k,+(c.job.face||0).toFixed(2)];if(c.svc)o.v=[c.svc.k,c.svc.ph||''];if(c.cup)o.u=1;if(c.chase)o.h=1;if(c.stun>0)o.z=1;const sh=c.shA?nIdx(acts,c.shA):null;if(sh!=null&&c.sub==='in')o.a=sh;if(c.massage&&c.massage.on)o.m=1;return o};
+  return{h0:state.h0,t:+state.t.toFixed(1),len:state.len,end:state.end,st:staff.map(one),g:guests.map(one)}}
+function mpNpcApply(S){if(!S||!state||!state.on)return;
+  if(Math.abs((state.h0+state.t*TF/3600)-(S.h0+S.t*TF/3600))>.02||state.h0!==S.h0){state.h0=S.h0;state.t=S.t;state.len=S.len;state.end=S.end}
+  const fit=(c,o)=>{c._tx=o.x;c._ty=o.y;if(c._seen!==1){c.x=o.x;c.y=o.y;c._seen=1}c.face=o.f;c.react={k:'remote'};
+    if(o.d!=null)c.dressed=o.d?'swim':'street';c.robe=o.r?1:0;c.towel=o.w?1:0;
+    const ns=o.s!=null?seats[o.s]:null;if(c.seat!==ns){if(c.seat&&c.seat.by===c)c.seat.by=null;c.seat=ns||null;if(ns)ns.by=c}
+    const nt=o.b!=null?tubs[o.b]:null;if(c.tub!==nt){if(c.tub&&c.tub.by===c)c.tub.by=null;c.tub=nt||null;if(nt)nt.by=c}
+    c.carry=o.c||null;c.job=o.j?{k:o.j[0],face:o.j[1],t:0,d:999}:null;c.svc=o.v?{k:o.v[0],ph:o.v[1],age:0}:null;c.cup=o.u?1:0;c.chase=o.h?1:0;c.stun=o.z?.5:0;
+    const sh=o.a!=null?acts[o.a]:null;if(c.shA!==sh){if(c.shA&&c.shA.by===c)c.shA.by=null;c.shA=sh;if(sh){sh.by=c;c.sub='in'}else if(c.sub==='in')c.sub=null}
+    c.massage=o.m?{on:1}:null};
+  for(const o of S.st||[]){const c=staff.find(q=>q.n===o.n);if(c)fit(c,o)}
+  const want=new Set((S.g||[]).map(o=>o.n));
+  for(const g of [...guests])if(!want.has(g.n)){try{despawn(g)}catch(e){const i=guests.indexOf(g);if(i>=0)guests.splice(i,1);if(g.m)scene.remove(g.m.g)}}
+  for(const o of S.g||[]){let g=guests.find(q=>q.n===o.n);if(!g){const def=BANK.find(b=>b.n===o.n);if(!def)continue;g=spawnGuest(def,true);g.x=o.x;g.y=o.y}fit(g,o)}}
+function mpNpcLerp(dt){if(!mpClient())return;const k=Math.min(1,dt*8);for(const c of[...staff,...guests]){if(c._tx==null)continue;const d=Math.hypot(c._tx-c.x,c._ty-c.y);if(d>200){c.x=c._tx;c.y=c._ty}else{c.x+=(c._tx-c.x)*k;c.y+=(c._ty-c.y)*k}}}
+function mpBecomeHost(){for(const c of[...staff,...guests]){c.react=null;c._tx=null;c._seen=0;c.path=null}for(const g of guests){if(!g.st||g.st==='remote')g.st='routine';g.sub='go'}}
 let last=performance.now();
 const fpsEl=document.getElementById('fps');let acc=0,fpsT=0,fpsN=0,lodT=0;
 function perfTick(dt){fpsT+=dt;fpsN++;lodT+=dt;
