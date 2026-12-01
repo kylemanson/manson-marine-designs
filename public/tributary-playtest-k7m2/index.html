@@ -2189,7 +2189,7 @@ function sndInit(){if(SND.ctx||!SND.on)return;const AC=window.AudioContext||wind
   const len=c.sampleRate*3.2,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const rv=c.createConvolver();rv.buffer=ir;const rvg=c.createGain();rvg.gain.value=.35;rv.connect(rvg);rvg.connect(m);SND.rv=rv;
   const nb=c.createBuffer(1,c.sampleRate*4,c.sampleRate),nd=nb.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;nd[i]=(b0+b1+b2+w*.1848)*.16}SND.nb=nb;
   const noiseLayer=(type,f,q,g0)=>{const src=c.createBufferSource();src.buffer=nb;src.loop=true;src.playbackRate.value=.8+Math.random()*.4;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(m);g.connect(rv);src.start();return{g,fl,g0}};
-  SND.L.water=noiseLayer('bandpass',1500,.8,.22);SND.L.shower=noiseLayer('bandpass',2600,.6,.16);SND.L.wind=noiseLayer('lowpass',420,.5,.12);SND.L.hum=noiseLayer('lowpass',170,.9,.16);SND.L.fire=noiseLayer('lowpass',260,.7,.34);
+  SND.L.water=noiseLayer('bandpass',1500,.8,.22);SND.L.shower=noiseLayer('bandpass',2600,.6,.16);SND.L.wind=noiseLayer('lowpass',420,.5,.12);SND.L.hum=noiseLayer('lowpass',170,.9,.16);SND.L.fire=noiseLayer('lowpass',260,.7,.14);
   // the pad: four soft voices, each a pair of detuned sines through a gentle low-pass
   const pf=c.createBiquadFilter();pf.type='lowpass';pf.frequency.value=900;pf.Q.value=.3;const pg=c.createGain();pg.gain.value=.05;pf.connect(pg);pg.connect(m);pg.connect(rv);SND.pg=pg;SND.voices=[];
   for(let i=0;i<4;i++){const g=c.createGain();g.gain.value=.25;g.connect(pf);const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sine';o2.type='triangle';o2.detune.value=6;const g2=c.createGain();g2.gain.value=.35;o1.connect(g);o2.connect(g2);g2.connect(g);o1.start();o2.start();
@@ -2208,7 +2208,7 @@ function sndOne(kind,vol=1){const c=SND.ctx;if(!c||!SND.on)return;const t=c.curr
   else if(kind==='thud'){bell(90,.35,.35);noise('lowpass',600,.7,.005,.25,.25)}
   else if(kind==='soft'){bell(523.25,.6,.05)}
   else if(kind==='chop'){bell(140,.2,.3);noise('bandpass',1800,1.2,.003,.12,.3)}
-  else if(kind==='crackOld'){noise('highpass',3500,.8,.002,.05,(.3+.3*Math.random())*Math.min(1,vol*1.2))}
+  else if(kind==='crackOld'){noise('highpass',3500,.8,.002,.05,.25*Math.random())}
   else if(kind==='crack'){const f=noise('bandpass',1800+Math.random()*3500,2+Math.random()*3,.001,.02+Math.random()*.05,(.12+Math.random()*.3)*vol);}
   else if(kind==='pop'){noise('bandpass',700+Math.random()*900,3,.002,.08+Math.random()*.08,.35*vol);bell(90+Math.random()*60,.12,.12)}
   else if(kind==='settle'){noise('lowpass',300,.7,.02,.6,.3*vol);for(let i=0;i<5;i++){const s2=c.createBufferSource();s2.buffer=SND.nb;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2000+Math.random()*2500;fl.Q.value=4;const e=c.createGain(),tt=t+.1+i*.06+Math.random()*.08;e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.18*vol,tt+.002);e.gain.exponentialRampToValueAtTime(.0005,tt+.05);s2.connect(fl);fl.connect(e);e.connect(g);s2.start(tt);s2.stop(tt+.1)}}}
