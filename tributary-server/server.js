@@ -17,6 +17,7 @@ const AI = (() => {
 })();
 const NPC_DAILY = +(process.env.NPC_DAILY || 1000);      // replies per day for the whole game
 const NPC_HOURLY_PER_IP = +(process.env.NPC_HOURLY || 60); // per player connection address
+let npcTest = [];
 let npcDay = { d: new Date().toISOString().slice(0, 10), n: 0 }; const npcIp = new Map();
 async function pickModel() {
   if (!AI || AI.model) return;
@@ -34,6 +35,7 @@ async function npcReply(prompt) {
   const j = await r.json(); const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
   const m = t.match(/\{[\s\S]*\}/); let o = null; try { o = m && JSON.parse(m[0]); } catch {}
   if (!o || typeof o.reply !== 'string') o = { reply: t.replace(/^\s*["']|["']\s*$/g, '').slice(0, 240), mood: 0, action: 'none' };
+  if (!String(o.reply).trim()) throw new Error('empty reply (finish: ' + ((j.choices && j.choices[0] && j.choices[0].finish_reason) || '?') + ')');
   return { reply: String(o.reply).slice(0, 240), mood: Math.max(-2, Math.min(2, parseInt(o.mood) || 0)), action: ['flirt', 'tip', 'report'].includes(o.action) ? o.action : 'none' };
 }
 
@@ -56,6 +58,17 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) });
     return res.end(JSON.stringify({ ok: true, players: players.size, max: MAX_PLAYERS, up: Math.round((Date.now() - started) / 1000), ai: AI ? AI.name : null }));
   }
+  if (url.pathname === '/npctest') { // diagnostics: one tiny AI call, at most 10 an hour; shows the model and any error (never the key)
+    const h = { 'content-type': 'application/json', 'cache-control': 'no-store' }, now = Date.now();
+    npcTest = npcTest.filter(t => now - t < 3600000);
+    if (!AI) { res.writeHead(200, h); return res.end(JSON.stringify({ ai: null, error: 'no AI key set in Render' })); }
+    if (npcTest.length >= 10) { res.writeHead(429, h); return res.end(JSON.stringify({ error: 'test limit, try later', lastError: AI.lastError || null })); }
+    npcTest.push(now);
+    npcReply('You are Marco, a cheerful sauna regular. Respond ONLY with JSON: {"reply": string, "mood": 0, "action": "none"}.\nPlayer: hi!\nMarco:')
+      .then(o => { res.writeHead(200, h); res.end(JSON.stringify({ ai: AI.name, model: AI.model, ok: true, reply: o.reply, today: npcDay.n })); })
+      .catch(e => { res.writeHead(200, h); res.end(JSON.stringify({ ai: AI.name, model: AI.model, ok: false, error: String(e.message).slice(0, 300) })); });
+    return;
+  }
   if (url.pathname === '/npc' && req.method === 'POST') {
     const h = { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) };
     const fail = (code, why) => { res.writeHead(code, h); res.end(JSON.stringify({ error: why })); };
@@ -71,7 +84,7 @@ const server = http.createServer((req, res) => {
       if (!prompt) return fail(400, 'no prompt');
       q.push(now); npcIp.set(ip, q); npcDay.n++;
       try { const out = await npcReply(prompt); res.writeHead(200, h); res.end(JSON.stringify(out)); }
-      catch (e) { console.log('npc error', e.message); fail(502, 'ai error'); }
+      catch (e) { console.log('npc error', e.message); AI.lastError = String(e.message).slice(0, 200); fail(502, 'ai error'); }
     });
     return;
   }
