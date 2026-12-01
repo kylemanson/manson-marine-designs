@@ -155,7 +155,7 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
 #adm .afoot .btn{background:#1E5A8A;color:#fff;min-height:44px}#adm details{border-top:1px solid #E6F0F7;padding:6px 0}#adm summary{font-weight:800;cursor:pointer;padding:6px 0}
 #adm .fl{display:grid;gap:4px;margin:8px 0;font-weight:700}#adm .fl.ck{display:flex;align-items:center;gap:8px}#adm input[type=color]{width:56px;height:34px;border:0;background:none;padding:0}
 #admStat{font-weight:700;color:#1E5A8A;min-height:18px;margin:4px 0}#admStat.bad{color:#a23a28}#adm .small{font-size:12px;color:#3D5A70}
-.crname{width:100%;max-width:240px;padding:8px 11px;border:1px solid #c9d8e3;border-radius:10px;font:inherit;font-size:14px}.mprow{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 8px;font-size:13px;color:#2c4a60}.mpjoin{display:flex;gap:5px;align-items:center;white-space:nowrap}#mpName{width:120px;padding:6px 9px;border:1px solid #c9d8e3;border-radius:9px;font:inherit;font-size:13px}.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
+.crnamebox{background:#eefaf3;border:2px solid #2e8c5a;border-radius:12px;padding:6px 10px 2px;margin:0 0 8px}.crnamebox .lab{margin:2px 0 4px}.crname.need{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.2)}.crname{width:100%;max-width:240px;padding:8px 11px;border:1px solid #c9d8e3;border-radius:10px;font:inherit;font-size:14px}.slot.online{border:2px solid #2e8c5a;background:linear-gradient(180deg,#eefaf3,#fff)}.slot.online.on{box-shadow:0 0 0 3px rgba(46,140,90,.25)}.slot .otag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:#2e8c5a;border-radius:8px;padding:2px 8px;margin-bottom:3px}.slot .mpstat{margin:4px 0 0}.mprow{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 8px;font-size:13px;color:#2c4a60}.mpjoin{display:flex;gap:5px;align-items:center;white-space:nowrap}#mpName{width:120px;padding:6px 9px;border:1px solid #c9d8e3;border-radius:9px;font:inherit;font-size:13px}.mpstat{margin:6px 0 2px;font-size:12px;color:#5d7486;min-height:16px}.mpstat b{color:#1E5A8A}.mpstat .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c9a23a;vertical-align:1px}.mpstat.ok .dot{background:#3aa66a}.mpstat.off .dot{background:#b9c3cb}
 </style>
 </head>
 <body>
@@ -207,12 +207,10 @@ body.editing #hud,body.editing #goal,body.editing #menu,body.editing #pad,body.e
   <h1>TRIBUTARY</h1><div class="sub">Shipyards · Book a session</div>
   <p class="pdate">Friday, November 27</p>
   <div class="slots" role="radiogroup" aria-label="Session time">
-    <button type="button" class="slot" data-h="16" role="radio" aria-checked="false"><b>4:00 – 6:00 PM</b><span>Quiet · sunset over the water</span></button>
-    <button type="button" class="slot on" data-h="18" role="radio" aria-checked="true"><b>6:00 – 8:00 PM</b><span>Busy · peak hours</span></button>
-    <button type="button" class="slot" data-h="20" role="radio" aria-checked="false"><b>8:00 – 10:00 PM</b><span>Winding down · city lights</span></button>
+    <button type="button" class="slot online on" data-h="18" data-online="1" role="radio" aria-checked="true"><span class="otag">● ONLINE</span><b>Online spa · 6:00 – 8:00 PM</b><span>Play with friends. Everyone who picks this one is in the same spa.</span><span id="mpStat" class="mpstat" aria-live="polite"></span></button>
+    <button type="button" class="slot" data-h="18" data-online="0" role="radio" aria-checked="false"><b>Solo visit · 6:00 – 8:00 PM</b><span>Just you and the regulars. No other players.</span></button>
   </div>
-  <p id="mpStat" class="mpstat" aria-live="polite"></p>
-  <div class="mprow"><label class="mpjoin"><input type="checkbox" id="mpJoin" checked> Join the online spa</label><input id="mpName" maxlength="16" placeholder="Your name" autocomplete="off" aria-label="Your name shown to other players"></div>
+  <div class="mprow" hidden style="display:none"><input type="checkbox" id="mpJoin" checked><input id="mpName" maxlength="16"></div>
   <div class="passes" role="radiogroup" aria-label="Pass type">
     <button type="button" class="pass on" data-fee="25" role="radio" aria-checked="true"><b>Class pass</b><span>$25</span></button>
     <button type="button" class="pass" data-fee="50" role="radio" aria-checked="false"><b>Drop-in</b><span>$50</span></button>
@@ -1305,9 +1303,9 @@ function finish(why){if(!state.on)return;if(why==='left'&&P.hold&&P.hold.k==='ke
   const hl=Math.round(P.health);msg+=` Health ${hl}/100 (${P.cycles||0} full cycle${P.cycles===1?'':'s'}).`;
   document.getElementById('etitle').textContent=t;document.getElementById('etext').textContent=msg+(P.fights?` Fights won: ${P.fights}.`:'');endEl.classList.add('on')}
 document.getElementById('again').onclick=()=>{endEl.classList.remove('on');document.getElementById('start').classList.add('on')};
-const BOOK={h:18,fee:25};
+const BOOK={h:18,fee:25,online:true};
 document.getElementById('start').addEventListener('click',e=>{const sl=e.target.closest('.slot'),ps=e.target.closest('.pass');
-  if(sl||ps){const grp=sl?'.slot':'.pass';for(const b of document.querySelectorAll(grp)){b.classList.toggle('on',b===(sl||ps));b.setAttribute('aria-checked',b===(sl||ps))}if(sl)BOOK.h=+sl.dataset.h;else BOOK.fee=+ps.dataset.fee;return}
+  if(sl||ps){const grp=sl?'.slot':'.pass';for(const b of document.querySelectorAll(grp)){b.classList.toggle('on',b===(sl||ps));b.setAttribute('aria-checked',b===(sl||ps))}if(sl){BOOK.h=+sl.dataset.h;BOOK.online=sl.dataset.online==='1';const cb=document.getElementById('mpJoin');if(cb)cb.checked=BOOK.online;try{localStorage.setItem('tributary.online',BOOK.online?'1':'0')}catch(e){}}else BOOK.fee=+ps.dataset.fee;return}
   const v=e.target.dataset.entry;if(!v)return;document.getElementById('start').classList.remove('on');newGame(+v);openCreator()});
 
 // ---------- update ----------
@@ -2547,7 +2545,7 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   const chip=(k,v,l)=>`<button type="button" class="chp${sp[k]===v?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   const pats=PATS.filter(([v])=>sp.sex==='f'?v!=='hawaii'&&v!=='sidestripe'&&v!=='block':v!=='floral'&&v!=='trim');
   el.innerHTML=`<button type="button" id="crHide" class="crhide" aria-expanded="true">Hide editor ▾</button><h2>Create your character</h2>
-   <p class="lab">Your name</p><div class="crow"><input id="crName" class="crname" maxlength="16" placeholder="Shown to other players" autocomplete="off" value="${esc((()=>{try{return localStorage.getItem('tributary.name')||''}catch(e){return ''}})())}"></div>
+   <div class="crnamebox" ${BOOK.online?'':'hidden'}><p class="lab"><b>Your name for the online spa</b> · other players see it above your head</p><div class="crow"><input id="crName" class="crname" maxlength="16" placeholder="Type your name" autocomplete="off" value="${esc((()=>{try{return localStorage.getItem('tributary.name')||''}catch(e){return ''}})())}"></div></div>
    <div class="crow">${chip('sex','m','Man')}${chip('sex','f','Woman')}</div>
    <p class="lab">Body</p><div class="crow">${[1,2,3,4,5].map(n=>`<button type="button" class="chp num${(CR.b5||2)===n?' on':''}" data-b5="${n}">${n}</button>`).join('')}</div>
    <p class="lab">Skin</p><div class="crow">${sw('skin',PAL.skin)}</div>
@@ -2565,7 +2563,8 @@ function drawCreator(){const sp=CR.sp,el=document.getElementById('creator');el.c
   for(const b of el.querySelectorAll('[data-b5]'))b.onclick=()=>{CR.b5=+b.dataset.b5;applyBuild();crRebuild();drawCreator()};
   {const ni=document.getElementById('crName');ni.oninput=()=>{const v=ni.value.trim().slice(0,16);try{localStorage.setItem('tributary.name',v)}catch(e){}const b=document.getElementById('mpName');if(b)b.value=v}}
   {const hb=document.getElementById('crHide');el.classList.remove('min');hb.onclick=()=>{const m=el.classList.toggle('min');if(m)el.scrollTop=0;hb.textContent=m?'Show editor ▴':'Hide editor ▾';hb.setAttribute('aria-expanded',m?'false':'true')}}
-  document.getElementById('crGo').onclick=closeCreator}
+  {const ni=document.getElementById('crName');if(BOOK.online&&!ni.value.trim())setTimeout(()=>{try{ni.focus()}catch(e){}},300)}
+  document.getElementById('crGo').onclick=()=>{const ni=document.getElementById('crName');if(BOOK.online&&!ni.value.trim()){ni.classList.add('need');ni.focus();toast('Type a name so your friends can find you in the online spa.');return}closeCreator()}}
 // the player builder keeps it simple: five general body shapes, numbered so nobody's body gets a label
 const BODY5={f:['Slim','Average','Hourglass','Curvy','Plus curvy'],m:['Slim','Average','Athletic','Stocky','Heavy-set']};
 function applyBuild(){const sp=CR.sp,f=sp.sex==='f',L=BTYPES[f?'f':'m'],i=L.findIndex(([n])=>n===BODY5[f?'f':'m'][(CR.b5||2)-1]);if(i>=0)applyBType(sp,i);else sp.body={...BODY0}}
@@ -3277,7 +3276,7 @@ window.MP=null;const MP={lastIn:performance.now(),url:(()=>{try{return localStor
 
 // ---- online spa, step 2: see other players (one shared room) ----
 window.MP=MP;Object.assign(MP,{ws:null,id:null,host:null,peers:new Map(),sendT:0,want:true,name:'',tries:0,retryT:0,last:''});
-(function(){const cb=document.getElementById('mpJoin'),nm=document.getElementById('mpName');try{nm.value=localStorage.getItem('tributary.name')||'';cb.checked=localStorage.getItem('tributary.online')!=='0'}catch(e){}
+(function(){const cb=document.getElementById('mpJoin'),nm=document.getElementById('mpName');try{nm.value=localStorage.getItem('tributary.name')||'';cb.checked=localStorage.getItem('tributary.online')!=='0';BOOK.online=cb.checked;for(const b of document.querySelectorAll('#start .slot')){const on=(b.dataset.online==='1')===BOOK.online;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}}catch(e){}
   nm.addEventListener('input',()=>{try{localStorage.setItem('tributary.name',nm.value.trim())}catch(e){}});cb.addEventListener('change',()=>{try{localStorage.setItem('tributary.online',cb.checked?'1':'0')}catch(e){}})})();
 function mpName(){let v=(document.getElementById('mpName')||{}).value;try{v=v||localStorage.getItem('tributary.name')}catch(e){}return String(v||'').trim().slice(0,16)||'Guest'}
 function mpConnect(){if(MP.ws||!MP.ready)return;MP.name=mpName();let ws;try{ws=new WebSocket(MP.url.replace(/^http/,'ws').replace(/\/$/,'')+'/ws')}catch(e){return}MP.ws=ws;
