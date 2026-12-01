@@ -25,6 +25,7 @@ The first player in is the host and runs the NPCs; if they leave the next player
 Add ONE of these in Render → Environment (never put keys in the code or the game):
 - `XAI_API_KEY` (xAI / Grok, paid per token): optional `XAI_MODEL`; otherwise the server lists the account's models and picks a fast/mini one
 - `GROQ_API_KEY` (Groq, free tier): optional `GROQ_MODEL` (default `openai/gpt-oss-120b`)
+- `GEMINI_API_KEY` (Google AI Studio, free tier): optional `GEMINI_MODEL`; otherwise a Flash-Lite/Flash model is picked from the account's list
 
 Limits: `NPC_DAILY` replies per day for the whole game (default 1000), `NPC_HOURLY` per player address (default 60), at least 1.2 s between messages.
 `GET /health` reports `ai: "xai" | "groq" | null`; the game switches NPCs to "Online spa AI" when it's set,

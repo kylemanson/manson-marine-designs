@@ -12,6 +12,7 @@ const MAX_PLAYERS = 12, MAX_MSG = 32768;
 const AI = (() => {
   if (process.env.XAI_API_KEY) return { name: 'xai', url: process.env.AI_BASE_URL || 'https://api.x.ai/v1', key: process.env.XAI_API_KEY, model: process.env.XAI_MODEL || null };
   if (process.env.GROQ_API_KEY) return { name: 'groq', url: 'https://api.groq.com/openai/v1', key: process.env.GROQ_API_KEY, model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b' };
+  if (process.env.GEMINI_API_KEY) return { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai', key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || null };
   return null;
 })();
 const NPC_DAILY = +(process.env.NPC_DAILY || 1000);      // replies per day for the whole game
@@ -19,14 +20,16 @@ const NPC_HOURLY_PER_IP = +(process.env.NPC_HOURLY || 60); // per player connect
 let npcDay = { d: new Date().toISOString().slice(0, 10), n: 0 }; const npcIp = new Map();
 async function pickModel() {
   if (!AI || AI.model) return;
-  try { const r = await fetch(AI.url + '/models', { headers: { authorization: 'Bearer ' + AI.key } }); const j = await r.json(); const ids = (j.data || []).map(m => m.id);
-    AI.model = ids.find(i => /fast/i.test(i) && /non-reasoning/i.test(i)) || ids.find(i => /mini/i.test(i)) || ids.find(i => /fast/i.test(i)) || ids[0] || null;
+  try { const r = await fetch(AI.url + '/models', { headers: { authorization: 'Bearer ' + AI.key } }); const j = await r.json(); const ids = (j.data || []).map(m => m.id).filter(i => !/whisper|tts|guard|embed|audio|image|vision|moderation/i.test(i));
+    const pick = AI.name === 'gemini' ? (ids.find(i => /flash-lite/i.test(i) && !/preview|image|tts|live/i.test(i)) || ids.find(i => /flash/i.test(i) && !/preview|image|tts|live/i.test(i))) : null;
+    AI.model = (pick || ids.find(i => /fast/i.test(i) && /non-reasoning/i.test(i)) || ids.find(i => /mini/i.test(i)) || ids.find(i => /fast/i.test(i)) || ids[0] || '').replace(/^models\//, '') || null;
     console.log('NPC model:', AI.model, '(from', ids.length, 'models)'); } catch (e) { console.log('model list failed', e.message); }
 }
 async function npcReply(prompt) {
   await pickModel(); if (!AI || !AI.model) throw new Error('no model');
   const r = await fetch(AI.url + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + AI.key },
-    body: JSON.stringify({ model: AI.model, max_tokens: 160, temperature: 0.8, messages: [{ role: 'user', content: prompt }] }) });
+    body: JSON.stringify({ model: AI.model, max_tokens: /gpt-oss|reason/i.test(AI.model) ? 600 : 220, temperature: 0.8, ...(/gpt-oss/i.test(AI.model) ? { reasoning_effort: 'low' } : {}), messages: [{ role: 'user', content: prompt }] }) });
+  if (r.status === 404 && AI.name !== 'xai') { AI.model = null; } // model retired: re-pick next time
   if (!r.ok) throw new Error('ai ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const j = await r.json(); const t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
   const m = t.match(/\{[\s\S]*\}/); let o = null; try { o = m && JSON.parse(m[0]); } catch {}
