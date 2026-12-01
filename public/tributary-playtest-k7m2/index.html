@@ -369,12 +369,12 @@ const labels=[[190,80,'STAFF ONLY'],[290,215,"MEN'S"],[290,365,"WOMEN'S"],[625,1
 MAP0.plants=JSON.parse(JSON.stringify(plants));MAP0.labels=JSON.parse(JSON.stringify(labels));if(MAPD&&Array.isArray(MAPD.plants)){plants.length=0;plants.push(...MAPD.plants)}if(MAPD&&Array.isArray(MAPD.labels)){labels.length=0;labels.push(...MAPD.labels)}
 for(let i=plants.length-1;i>=0;i--){const q=plants[i];if(q[0]>1000&&q[1]<300||q[0]>1025&&q[0]<1090&&q[1]>320&&q[1]<470)plants.splice(i,1)}plants.push([1022,20],[1020,280]);
 {const so=labels.find(l=>l[2]==='STAFF ONLY'&&l[0]<390&&l[1]<150);if(so){so[2]='MASSAGE';so[0]=190}else if(!labels.some(l=>l[2]==='MASSAGE'))labels.push([190,80,'MASSAGE']);if(!labels.some(l=>l[2]==='STAFF ONLY'&&l[0]>560))labels.push([645,355,'STAFF ONLY']);if(!labels.some(l=>l[2]==='ONSEN'))labels.push([1130,300,'ONSEN']);for(const l of labels)if(l[2]==='ONSEN'){l[0]=ONS.x+ONS.w/2;l[1]=ONS.y+ONS.h/2}if(!labels.some(l=>l[2]==='WOOD SAUNA'))labels.push([1150,110,'WOOD SAUNA']);if(!labels.some(l=>l[2]==='YOGA'))labels.push([1245,895,'YOGA']);const bl=labels.find(l=>l[2]==='BALCONY'&&l[0]>1050&&l[1]>ONS.y&&l[1]<ONS.y+ONS.h);if(bl)bl[1]=600}
-const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[512,356],shelf:[549,356]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},towC:{n:'towels',stock:8,max:8,low:2,stand:[1280,258],shelf:[1280,226]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
+const RES={towA:{n:'towels',stock:8,max:8,low:2,stand:[512,356],shelf:[549,356]},towB:{n:'towels',stock:8,max:8,low:2,stand:[680,688],shelf:[714,688]},towC:{n:'towels',stock:8,max:8,low:2,stand:[1280,258],shelf:[1280,226]},towD:{n:'towels',stock:8,max:8,low:2,stand:[470,54],shelf:[470,20]},komb:{n:'kombucha',stock:10,max:10,low:2,stand:[660+BDX,515+BDY]}};
 const LINEN={x:640,y:300};
 const acts=[
  {k:'towel',n:'Towels',x:512,y:356,tx:549,ty:356,res:'towA',p:3,d:.8},{k:'towel',n:'Towels',x:680,y:688,tx:714,ty:688,res:'towB',p:3,d:.8},
  {k:'svc',n:'Robe',x:428,y:316,tx:400,ty:316,p:6,d:1},{k:'svc',n:'Slippers',x:432,y:367,tx:406,ty:367,p:4,d:.8},
- {k:'svc',n:'Robe',x:440,y:54,tx:440,ty:20,p:6,d:1},{k:'towel',n:'Towels',x:470,y:54,tx:470,ty:20,p:3,d:.8},{k:'svc',n:'Slippers',x:500,y:54,tx:500,ty:20,p:4,d:.8},
+ {k:'svc',n:'Robe',x:440,y:54,tx:440,ty:20,p:6,d:1},{k:'towel',n:'Towels',x:470,y:54,tx:470,ty:20,res:'towD',p:3,d:.8},{k:'svc',n:'Slippers',x:500,y:54,tx:500,ty:20,p:4,d:.8},
  {k:'komb',n:'Kombucha',x:660+BDX,y:515+BDY,tx:665+BDX,ty:478+BDY,res:'komb',p:5,d:1.4},
  {k:'oil',n:'Essential oil',x:672,y:548,tx:704,ty:535,p:2,d:.8},
  ...ROOMS.flatMap(R0=>{const y=R0.y0;return[{k:'svc',n:'Shampoo & conditioner',x:40,y:y+30,tx:40,ty:y+4,p:4,d:1.5},{k:'svc',n:'Body scrub',x:103,y:y+30,tx:103,ty:y+4,p:6,d:2},
@@ -764,7 +764,7 @@ function throwAim(){if(!AIM.on||!canThrow())return;const pt=aimProbe(),tg=AIM.ho
 function throwAt(pt){const k=P.hold.k;P.hold=null;P.face=Math.atan2(pt.x-P.x,pt.y-P.y);P.act={k:'throw',t:0,d:k==='keg'?.5:.45,small:k!=='keg'};const m=itemMesh(k);scene.add(m);const d=Math.hypot(pt.x-P.x,pt.y-P.y);FLY.push({m,k,x0:P.x,y0:P.y,tg:null,x1:pt.x,y1:pt.y,t:-.15,d:Math.max(.25,Math.min(.7,d/420))})}
 function swing(){if(!P.hold||!['ladle','axe'].includes(P.hold.k)||P.act||P.sit||P.tub)return;let tg=null,bd=78;const fw=P.m?P.m.g.rotation.y:P.face;for(const c of[...guests,...staff]){if(!c.m||!c.m.g.visible||c.hide)continue;const d=dist(c,P),a=Math.abs(angDiff(fw,Math.atan2(c.x-P.x,c.y-P.y)));const dd=d+(a>1.1?25:0);if(dd<bd){bd=dd;tg=c}}if(tg)bonk(tg);else{P.act={k:'bonk',t:0,d:.55,tg:null}}}
 function throwItem(tg){const k=P.hold.k;if(k==='keg'){throwKeg(tg);return}P.hold=null;P.face=Math.atan2(tg.x-P.x,tg.y-P.y);P.act={k:'throw',t:0,d:.45,small:1};const m=itemMesh(k);scene.add(m);FLY.push({m,k,x0:P.x,y0:P.y,tg,x1:tg.x,y1:tg.y,t:-.15,d:.32})}
-function smallHit(tg,ang,k,how){sndOne(k==='kombucha'&&how!=='bonk'?'splash':'thud',.7);const isS=staff.includes(tg);if(k==='axe'){knock(tg,ang,230,true);fx(tg,'THWACK!','pow');shake=.25;remember(tg,'the player hit you with the axe handle');witness('hit '+tg.n+' with an axe',tg);tg.like=(tg.like||0)-12;tg.mad=Math.min(100,(tg.mad||0)+60);P.sus=Math.min(100,P.sus+(isS?100:50));if(P.sus>=100)alarm();setTimeout(()=>say(tg,isS?'That\'s it. You\'re OUT.':rpick(['AH! Did you just hit me with an AXE?!','Are you out of your MIND?!'])),450);return}knock(tg,ang,how==='bonk'?150:k==='kombucha'?110:140,false);fx(tg,k==='kombucha'?'SPLASH!':'BONK!','pow');shake=.12;tg.mad=Math.min(100,(tg.mad||0)+30);
+function smallHit(tg,ang,k,how){mpOwn(tg);sndOne(k==='kombucha'&&how!=='bonk'?'splash':'thud',.7);const isS=staff.includes(tg);if(k==='axe'){knock(tg,ang,230,true);fx(tg,'THWACK!','pow');shake=.25;remember(tg,'the player hit you with the axe handle');witness('hit '+tg.n+' with an axe',tg);tg.like=(tg.like||0)-12;tg.mad=Math.min(100,(tg.mad||0)+60);P.sus=Math.min(100,P.sus+(isS?100:50));if(P.sus>=100)alarm();setTimeout(()=>say(tg,isS?'That\'s it. You\'re OUT.':rpick(['AH! Did you just hit me with an AXE?!','Are you out of your MIND?!'])),450);return}knock(tg,ang,how==='bonk'?150:k==='kombucha'?110:140,false);fx(tg,k==='kombucha'?'SPLASH!':'BONK!','pow');shake=.12;tg.mad=Math.min(100,(tg.mad||0)+30);
   if(k==='kombucha')spray(tg.x*S,1.5,tg.y*S,'#e0b45a',14,1.2,.9);
   const what=how==='bonk'?'bonk you with the sauna ladle':`throw a ${HOLDN[k]} at you`;remember(tg,'the player '+(how==='bonk'?'bonked you with the sauna ladle':'threw a '+HOLDN[k]+' at you'));witness((how==='bonk'?'bonk ':'throw a '+HOLDN[k]+' at ')+tg.n+(how==='bonk'?' with the ladle':''),tg);tg.like=(tg.like||0)-6;
   P.sus=Math.min(100,P.sus+(isS?(how==='bonk'?70:55):(how==='bonk'?30:22)));if(P.sus>=100)alarm();
@@ -802,7 +802,7 @@ function stokeTick(dt){state.stokeT=(state.stokeT??(150+Math.random()*120))-dt;i
 function iceTick(dt){for(const t of tubs)t.temp=Math.min(t.base+3,t.temp+dt*.004);state.iceT=(state.iceT??45)-dt;if(state.iceT>0)return;state.iceT=55+Math.random()*50;
   const row=tubs.slice().sort((a,b)=>a.base-b.base),t=Math.random()<.7?row[0]:row[Math.floor(Math.random()*row.length)],s=freeStaff(LINEN);if(!s){state.iceT=15;return}s.job=null;s.svc={k:'ice',ph:'fetch',t};s.path=findPath(s,LINEN)}
 function dropTask(s){if(s.task){s.task.r.claimed=null;s.task=null}s.carry=null;s.path=null}
-function alarm(){if(staff.some(s=>s.chase))return;let b=null,bd=1e9;for(const s of staff){if(s.stun>0)continue;const d=dist(s,P)*(s.role==='desk'?1.6:1);if(d<bd){bd=d;b=s}}if(b){dropTask(b);b.chase=1;b.rp=0;state.lost=0;toast(`${b.n} is coming for you! Hide in the sauna?`,'bad')}}
+function alarm(){if(staff.some(s=>s.chase&&!s._hc))return;let b=null,bd=1e9;for(const s of staff){if(s.stun>0)continue;const d=dist(s,P)*(s.role==='desk'?1.6:1);if(d<bd){bd=d;b=s}}if(b){dropTask(b);b.chase=1;b.rp=0;state.lost=0;toast(`${b.n} is coming for you! Hide in the sauna?`,'bad')}}
 
 // ---------- health: timed hot–cold–rest technique ----------
 // Targets from common contrast-therapy guidance: sauna 10–15 min, cold plunge 1–3 min (3–11 °C water), then rest.
@@ -867,10 +867,10 @@ let shake=0;
 function attack(c,mv){if(c.atk||c.cs)return;if(c===P){if(P.anim||P.tub)return;standUp(true);P.use=null;P.face=P.dir??P.face??0;const o=state.fightS||[...staff,...guests].filter(q=>dist(q,P)<70&&!(q.cs&&q.cs.k==='down')).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(o&&dist(o,P)<110&&mv!=='dodge')P.face=Math.atan2(o.x-P.x,o.y-P.y)}else{c.face=Math.atan2(P.x-c.x,P.y-c.y);if(c.seat){c.x=c.seat.sx;c.y=c.seat.sy;c.seat.by=null;c.seat=null}}
   c.combo=(c.combo||0)+1;c.atk={m:mv,t:0,hit:new Set(),side:c.combo%2};if(mv==='dodge')c.iframe=.4}
 function pAttack(mv){if(!state||!state.on||state.paused)return;attack(P,mv)}
-function knock(tgt,ang,sp,down){if(tgt!==P&&tgt.tub){tgt.tub.by=null;tgt.x=tgt.tub.ax;tgt.y=tgt.tub.ay;tgt.tub=null;tgt.phase='rest';tgt.sub='go'}tgt.kv={x:Math.sin(ang)*sp,y:Math.cos(ang)*sp};tgt.face=ang+Math.PI;tgt.atk=null;
+function knock(tgt,ang,sp,down){mpOwn(tgt);if(tgt!==P&&tgt.tub){tgt.tub.by=null;tgt.x=tgt.tub.ax;tgt.y=tgt.tub.ay;tgt.tub=null;tgt.phase='rest';tgt.sub='go'}tgt.kv={x:Math.sin(ang)*sp,y:Math.cos(ang)*sp};tgt.face=ang+Math.PI;tgt.atk=null;
   if(tgt.seat){tgt.x=tgt.seat.sx;tgt.y=tgt.seat.sy;tgt.seat.by=null;tgt.seat=null}if(tgt===P){standUp(true);P.use=null;P.act=null}
   tgt.cs=down?{k:'down',t:0,d:.9+(tgt.dmg||0)/110}:{k:'stagger',t:0,d:sp>120?.6:.32}}
-function hit(att,tgt,M){
+function hit(att,tgt,M){mpOwn(att===P?tgt:att);
   if(tgt.iframe>0){fx(tgt,'MISS','miss');return}
   const ang=Math.atan2(tgt.x-att.x,tgt.y-att.y);tgt.dmg=(tgt.dmg||0)+M.dmg;const sp=M.kb*(1+tgt.dmg/90);knock(tgt,ang,sp,sp>185);if(sp>150){tgt.airV=Math.min(4.2,1.2+sp/110);tgt.airY=Math.max(tgt.airY||0,.01)}
   state.hitStop=M.dmg>=8?.09:.05;fx(tgt,M.fx,'pow');fx(tgt,`${Math.round(tgt.dmg)}%`,'pct');if(att===P||tgt===P)shake=Math.min(.35,shake+(M.dmg>8?.22:.12));
@@ -882,7 +882,7 @@ function hit(att,tgt,M){
     else{tgt.mad=100;tgt.grudge=1;const w=seenBy();
       if(w&&!w.fight&&!staff.some(s=>s.fight)){startFight(w,'security')}else{const add=tgt.n==='Gwen'?28:M.push?12:20;P.sus=Math.min(100,P.sus+add);toast(`${tgt.n}: "Hey! What's your problem?!" +${add} suspicion${tgt.n==='Gwen'?' (Gwen will tell the staff)':''}`,'bad');if(P.sus>=100)alarm()}}}
 }
-function startFight(s,why){if(!s||s.fight)return;s.weap=s.job&&s.job.k==='squeegee'?'squeegee':s.weap;if(state.fightS&&state.fightS!==s)endFight();hideIncoming();state.pm=null;if(s.seat){s.x=s.seat.sx;s.y=s.seat.sy;s.seat.by=null;s.seat=null}s.react=null;s.grudge=0;s.fight=1;s.chase=0;dropTask(s);s.dmg=s.dmg||0;s.acd=.6;s.lostT=0;state.fightS=s;
+function startFight(s,why){if(!s||s.fight)return;mpOwn(s,12);s.weap=s.job&&s.job.k==='squeegee'?'squeegee':s.weap;if(state.fightS&&state.fightS!==s)endFight();hideIncoming();state.pm=null;if(s.seat){s.x=s.seat.sx;s.y=s.seat.sy;s.seat.by=null;s.seat=null}s.react=null;s.grudge=0;s.fight=1;s.chase=0;dropTask(s);s.dmg=s.dmg||0;s.acd=.6;s.lostT=0;state.fightS=s;
   toast({throw:`${s.n} is throwing you out! Fight back (punch, kick, shove, dodge) or go quietly.`,angry:`${s.n}: "That's it!" Fight!`,security:`${s.n}: "Hey! Hands off the guests!" Fight!`,fight:`You square up to ${s.n}!`,brawl:`You square up to ${s.n}! Punch, kick, shove, dodge.`}[why],'bad');if(why==='brawl'){const w=seenBy();if(w&&!w.fight){setTimeout(()=>{if(state.fightS===s&&state.on){endFight();s.grudge=0;startFight(w,'security')}},2500)}}
   document.getElementById('fname').textContent=s.n.toUpperCase();document.body.classList.add('fighting')}
 function endFight(){const s=state.fightS;if(s){s.fight=0;s.path=null;s.weap=null}state.fightS=null;document.body.classList.remove('fighting')}
@@ -1371,7 +1371,7 @@ function update(dt){
   const chasing=staff.find(s=>s.chase);
   if(!chasing)P.sus=Math.max(0,P.sus-((P.sit||P.tub)?7:2)*dt);
   state.rs+=dt;if(state.rs>1&&!mpClient()){state.rs=0;checkRestock()}
-  if(!mpClient())for(const s of staff){
+  for(const s of staff){if(mpSkipAI(s))continue;
     if(s.stun>0){s.stun-=dt;continue}
     if(s.cs||s.aid)continue;
     if((chatC===s||state.ia&&state.ia.c===s)&&!s.chase&&!s.fight){s.face=Math.atan2(P.x-s.x,P.y-s.y);continue}
@@ -1401,7 +1401,7 @@ function update(dt){
         if(follow(s,s.speed,dt)){const p=s.patrol[s.i],wet=p[1]>465;if(s.role==='desk'||s.patrol.length<2){s.i=(s.i+1)%s.patrol.length;s.path=null}else s.job={k:wet?'squeegee':'tidy',t:0,d:wet?randBetween(6,10):randBetween(2.5,4),face:Math.random()*Math.PI*2}}}
     }
   }
-  if(!mpClient())for(const g of [...guests]){
+  for(const g of [...guests]){if(mpSkipAI(g))continue;
     if(g.cs||g.atk||g.aid)continue;
     if((chatC===g||state.ia&&state.ia.c===g)&&!g.fight){if(!g.seat&&!g.tub)g.face=Math.atan2(P.x-g.x,P.y-g.y);continue}
     if(g.fight){fightAI(g,dt);continue}
@@ -3285,23 +3285,25 @@ function mpSpawn(id,name,spec){if(MP.peers.has(id))mpLeave(id,true);let sp=null;
   try{c.m=sp?makeChar(sp.suit,sp.hair,sp.skin,0,name,sp):makeChar('#2f7fb8','#2b211c','#e9c4a6',0,name)}catch(e){c.m=makeChar('#2f7fb8','#2b211c','#e9c4a6',0,name)}
   c.m.g.userData.remote=1;if(c.m.tag){c.m.tag.parent&&c.m.tag.parent.remove(c.m.tag)}const tg=label(name,.6,'#ffffff','rgba(46,140,90,.92)');tg.userData.tag=1;tg.position.y=2.15;c.m.g.add(tg);c.m.tag=tg;c.m.g.visible=false;
   MP.peers.set(id,c);return c}
-function mpLeave(id,quiet){const c=MP.peers.get(id);if(!c)return;MP.peers.delete(id);if(c.m){scene.remove(c.m.g);if(c.m.ring)scene.remove(c.m.ring)}if(!quiet)toast(`${c.n} left the spa.`)}
-function mpApply(c,s){if(!s)return;c.tx=+s.x||c.tx;c.ty=+s.y||c.ty;if(!c.seen){c.x=c.tx;c.y=c.ty;c.seen=true;c.m.g.visible=!s.h}c.face=+s.f||0;c.dressed=s.d==='swim'?'swim':'street';c.robe=s.r?1:0;c.towel=s.w?1:0;c.seat=(s.s!=null&&seats[s.s])||null;c.tub=(s.b!=null&&tubs[s.b])||null;c.hidden=!!s.h}
+function mpLeave(id,quiet){const c=MP.peers.get(id);if(!c)return;MP.peers.delete(id);for(const o of[c.seat,c.tub,c.shA])if(o&&o.by===c)o.by=null;if(c.m){scene.remove(c.m.g);if(c.m.ring)scene.remove(c.m.ring)}if(!quiet)toast(`${c.n} left the spa.`)}
+function mpApply(c,s){if(!s)return;c.tx=+s.x||c.tx;c.ty=+s.y||c.ty;if(!c.seen){c.x=c.tx;c.y=c.ty;c.seen=true;c.m.g.visible=!s.h}c.face=+s.f||0;c.dressed=s.d==='swim'?'swim':'street';c.robe=s.r?1:0;c.towel=s.w?1:0;const ns=(s.s!=null&&seats[s.s])||null;if(c.seat!==ns){if(c.seat&&c.seat.by===c)c.seat.by=null;c.seat=ns;if(ns&&!ns.by)ns.by=c}const nt=(s.b!=null&&tubs[s.b])||null;if(c.tub!==nt){if(c.tub&&c.tub.by===c)c.tub.by=null;c.tub=nt;if(nt&&!nt.by)nt.by=c}const na=(s.a!=null&&acts[s.a])||null;if(c.shA!==na){if(c.shA&&c.shA.by===c)c.shA.by=null;c.shA=na;if(na&&!na.by)na.by=c;c.sub=na?'in':null}c.hidden=!!s.h}
 function mpMsg(m){switch(m.t){
   case'welcome':MP.id=m.id;MP.host=m.host;for(const q of m.players||[]){const c=mpSpawn(q.id,q.name,q.spec);mpApply(c,q.state)}toast(MP.peers.size?`You're in the online spa with ${[...MP.peers.values()].map(c=>c.n).join(', ')}.`:"You're in the online spa. No one else is here yet.",'good');break;
   case'join':mpSpawn(m.id,m.name,m.spec);toast(`${m.name} arrived at the spa.`,'good');break;
   case'leave':mpLeave(m.id);break;
   case'host':{const was=mpClient();MP.host=m.id;if(was&&!mpClient()){mpBecomeHost();toast('You are now running the NPCs for the online spa.')}break}
   case'npcs':if(mpClient())mpNpcApply(m.s);break;
+  case'ev':if(m.e&&m.e.k==='own')mpOwnApply(m.e.n);break;
   case'state':{const c=MP.peers.get(m.id);if(c)mpApply(c,m.s);break}
   case'say':{if(!m.text)break;if(m.npc){const n=[...staff,...guests].find(q=>q.n===m.npc);if(n)bubble(n,m.text);break}const c=MP.peers.get(m.id);if(!c)break;bubble(c,m.text);if(m.to){c.chat=c.chat||[];c.chat.push({text:m.text});if(chatC===c)drawChat();else toast(`💬 ${c.n}: ${m.text}  (tap them to reply)`)}break}
   case'full':toast('The online spa is full right now, so this is a solo visit.');MP.want=false;break}}
-function mpState(){const si=P.sit?seats.indexOf(P.sit):-1,ti=P.tub?tubs.indexOf(P.tub):-1;return{x:Math.round(P.x),y:Math.round(P.y),f:+(((P.m&&P.m.yaw)??P.face??0)).toFixed(2),d:P.dressed==='street'?'street':'swim',r:P.robe?1:0,w:P.towel?1:0,s:si>=0?si:null,b:ti>=0?ti:null,h:P.hide?1:0}}
+function mpState(){const si=P.sit?seats.indexOf(P.sit):-1,ti=P.tub?tubs.indexOf(P.tub):-1;return{x:Math.round(P.x),y:Math.round(P.y),f:+(((P.m&&P.m.yaw)??P.face??0)).toFixed(2),d:P.dressed==='street'?'street':'swim',r:P.robe?1:0,w:P.towel?1:0,s:si>=0?si:null,b:ti>=0?ti:null,a:P.act&&P.act.a&&P.act.k==='rinse'?nIdx(acts,P.act.a):null,h:P.hide?1:0}}
 function mpTick(dt){if(!state||!state.on||!P||!P.m){return}
   const crOpen=document.getElementById('creator')&&document.getElementById('creator').classList.contains('on');
   if(!crOpen&&!MP.ws&&MP.want&&MP.ready&&document.getElementById('mpJoin')&&document.getElementById('mpJoin').checked){if(MP.retryT>0)MP.retryT-=dt;else mpConnect()}
   if(MP.ws&&MP.ws.readyState===1&&MP.id){MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.2;const s=mpState(),k=JSON.stringify(s);if(k!==MP.last||Math.random()<.05){MP.last=k;MP.ws.send(JSON.stringify({t:'state',s}))}}}
   if(MP.ws&&MP.id&&MP.host===MP.id&&MP.peers.size){MP.npcT=(MP.npcT||0)-dt;if(MP.npcT<=0){MP.npcT=.2;mpSend({t:'npcs',s:mpNpcSnap()})}}
+  if(mpClient()){MP.ownT=(MP.ownT||0)-dt;if(MP.ownT<=0){MP.ownT=.2;const mine=[...staff,...guests].filter(mpOwned);if(mine.length)mpSend({t:'ev',e:{k:'own',n:mine.map(mpOne)}})}}
   mpNpcLerp(dt);
   for(const c of MP.peers.values()){if(!c.seen)continue;const k=Math.min(1,dt*8),d=Math.hypot(c.tx-c.x,c.ty-c.y);if(d>220){c.x=c.tx;c.y=c.ty}else{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}c.m.g.visible=!c.hidden}}
 const mpList=()=>[...MP.peers.values()].filter(c=>c.m&&c.seen);
@@ -3309,22 +3311,27 @@ function mpSend(m){if(MP.ws&&MP.ws.readyState===1&&MP.id)try{MP.ws.send(JSON.str
 function mpClient(){return !!(MP.ws&&MP.id&&MP.host!=null&&MP.host!==MP.id)}
 // host → everyone: NPC snapshot (names, spots, poses-relevant flags) plus the shared clock
 const nIdx=(arr,o)=>{if(!o)return null;const i=arr.indexOf(o);return i>=0?i:null};
-function mpNpcSnap(){const one=c=>{const o={n:c.n,x:Math.round(c.x),y:Math.round(c.y),f:+((c.m&&c.m.yaw)??c.face??0).toFixed(2)};if(c.dressed)o.d=c.dressed==='swim'?1:0;if(c.robe)o.r=1;if(c.towel)o.w=1;const si=nIdx(seats,c.seat);if(si!=null)o.s=si;const ti=nIdx(tubs,c.tub);if(ti!=null)o.b=ti;if(c.carry)o.c=c.carry;if(c.job)o.j=[c.job.k,+(c.job.face||0).toFixed(2)];if(c.svc)o.v=[c.svc.k,c.svc.ph||''];if(c.cup)o.u=1;if(c.chase)o.h=1;if(c.stun>0)o.z=1;const sh=c.shA?nIdx(acts,c.shA):null;if(sh!=null&&c.sub==='in')o.a=sh;if(c.massage&&c.massage.on)o.m=1;return o};
-  return{h0:state.h0,t:+state.t.toFixed(1),len:state.len,end:state.end,st:staff.map(one),g:guests.map(one)}}
-function mpNpcApply(S){if(!S||!state||!state.on)return;
-  if(Math.abs((state.h0+state.t*TF/3600)-(S.h0+S.t*TF/3600))>.02||state.h0!==S.h0){state.h0=S.h0;state.t=S.t;state.len=S.len;state.end=S.end}
-  const fit=(c,o)=>{c._tx=o.x;c._ty=o.y;if(c._seen!==1){c.x=o.x;c.y=o.y;c._seen=1}c.face=o.f;c.react={k:'remote'};
+function mpOne(c){const o={n:c.n,x:Math.round(c.x),y:Math.round(c.y),f:+((c.m&&c.m.yaw)??c.face??0).toFixed(2)};if(c.dressed)o.d=c.dressed==='swim'?1:0;if(c.robe)o.r=1;if(c.towel)o.w=1;const si=nIdx(seats,c.seat);if(si!=null)o.s=si;const ti=nIdx(tubs,c.tub);if(ti!=null)o.b=ti;if(c.carry)o.c=c.carry;if(c.job)o.j=[c.job.k,+(c.job.face||0).toFixed(2)];if(c.svc)o.v=[c.svc.k,c.svc.ph||''];if(c.cup)o.u=1;if(c.chase)o.h=1;if(c.stun>0)o.z=1;if(c.fight)o.fi=1;const sh=c.shA?nIdx(acts,c.shA):null;if(sh!=null&&c.sub==='in')o.a=sh;if(c.massage&&c.massage.on)o.m=1;return o}
+function mpNpcSnap(){return{h0:state.h0,t:+state.t.toFixed(1),len:state.len,end:state.end,st:staff.map(mpOne),g:guests.map(mpOne)}}
+function mpFit(c,o){c._tx=o.x;c._ty=o.y;if(c._seen!==1){c.x=o.x;c.y=o.y;c._seen=1}c.face=o.f;c.react={k:'remote'};
     if(o.d!=null)c.dressed=o.d?'swim':'street';c.robe=o.r?1:0;c.towel=o.w?1:0;
     const ns=o.s!=null?seats[o.s]:null;if(c.seat!==ns){if(c.seat&&c.seat.by===c)c.seat.by=null;c.seat=ns||null;if(ns)ns.by=c}
     const nt=o.b!=null?tubs[o.b]:null;if(c.tub!==nt){if(c.tub&&c.tub.by===c)c.tub.by=null;c.tub=nt||null;if(nt)nt.by=c}
-    c.carry=o.c||null;c.job=o.j?{k:o.j[0],face:o.j[1],t:0,d:999}:null;c.svc=o.v?{k:o.v[0],ph:o.v[1],age:0}:null;c.cup=o.u?1:0;c.chase=o.h?1:0;c.stun=o.z?.5:0;
+    c.carry=o.c||null;c.job=o.j?{k:o.j[0],face:o.j[1],t:0,d:999}:null;c.svc=o.v?{k:o.v[0],ph:o.v[1],age:0}:null;c.cup=o.u?1:0;c.chase=o.h?1:0;c._hc=o.h?1:0;c.stun=o.z?.5:0;c.fightV=o.fi?1:0;
     const sh=o.a!=null?acts[o.a]:null;if(c.shA!==sh){if(c.shA&&c.shA.by===c)c.shA.by=null;c.shA=sh;if(sh){sh.by=c;c.sub='in'}else if(c.sub==='in')c.sub=null}
-    c.massage=o.m?{on:1}:null};
-  for(const o of S.st||[]){const c=staff.find(q=>q.n===o.n);if(c)fit(c,o)}
+    c.massage=o.m?{on:1}:null}
+// ownership: a player's device runs (and streams) any NPC it is fighting, hitting, being chased or thrown out by
+function mpOwn(c,sec=8){if(!c||c===P||c.remote)return;if(mpClient())c._own=performance.now()+sec*1000}
+function mpOwned(c){return !!(c&&(c._own>performance.now()||c.fight||state.fightS===c||(c.chase&&!c._hc)||c.cs||c.atk||(state.drag&&state.drag.s===c)||(cStaff===c&&conf.classList.contains('on'))||(chatC===c&&staff.includes(c)&&c.chase)))}
+function mpSkipAI(c){if(mpClient())return !mpOwned(c);if(c._rown>performance.now())return true;if(c._rown){c._rown=0;c.react=null;c._tx=null;c._seen=0;c.path=null;c.fightV=0;if(guests.includes(c)){c.sub='go';if(!c.st||c.st==='remote')c.st='routine'}}return false}
+function mpNpcApply(S){if(!S||!state||!state.on)return;
+  if(Math.abs((state.h0+state.t*TF/3600)-(S.h0+S.t*TF/3600))>.02||state.h0!==S.h0){state.h0=S.h0;state.t=S.t;state.len=S.len;state.end=S.end}
+  for(const o of S.st||[]){const c=staff.find(q=>q.n===o.n);if(c&&!mpOwned(c))mpFit(c,o)}
   const want=new Set((S.g||[]).map(o=>o.n));
-  for(const g of [...guests])if(!want.has(g.n)){try{despawn(g)}catch(e){const i=guests.indexOf(g);if(i>=0)guests.splice(i,1);if(g.m)scene.remove(g.m.g)}}
-  for(const o of S.g||[]){let g=guests.find(q=>q.n===o.n);if(!g){const def=BANK.find(b=>b.n===o.n);if(!def)continue;g=spawnGuest(def,true);g.x=o.x;g.y=o.y}fit(g,o)}}
-function mpNpcLerp(dt){if(!mpClient())return;const k=Math.min(1,dt*8);for(const c of[...staff,...guests]){if(c._tx==null)continue;const d=Math.hypot(c._tx-c.x,c._ty-c.y);if(d>200){c.x=c._tx;c.y=c._ty}else{c.x+=(c._tx-c.x)*k;c.y+=(c._ty-c.y)*k}}}
+  for(const g of [...guests])if(!want.has(g.n)&&!mpOwned(g)){try{despawn(g)}catch(e){const i=guests.indexOf(g);if(i>=0)guests.splice(i,1);if(g.m)scene.remove(g.m.g)}}
+  for(const o of S.g||[]){let g=guests.find(q=>q.n===o.n);if(!g){const def=BANK.find(b=>b.n===o.n);if(!def)continue;g=spawnGuest(def,true);g.x=o.x;g.y=o.y}if(!mpOwned(g))mpFit(g,o)}}
+function mpOwnApply(list){if(!list||mpClient())return;const now=performance.now();for(const o of list){const c=staff.find(q=>q.n===o.n)||guests.find(q=>q.n===o.n);if(!c)continue;if(c.chase&&!c._rown){c.chase=0;if(typeof cStaff!=='undefined'&&cStaff===c)try{endChase()}catch(e){}}c.path=null;mpFit(c,o);c._hc=0;c._rown=now+1200}}
+function mpNpcLerp(dt){const cl=mpClient(),now=performance.now();if(!cl&&!MP.id)return;const k=Math.min(1,dt*8);for(const c of[...staff,...guests]){if(c._tx==null)continue;if(cl?mpOwned(c):!(c._rown>now))continue;const d=Math.hypot(c._tx-c.x,c._ty-c.y);if(d>200){c.x=c._tx;c.y=c._ty}else{c.x+=(c._tx-c.x)*k;c.y+=(c._ty-c.y)*k}}}
 function mpBecomeHost(){for(const c of[...staff,...guests]){c.react=null;c._tx=null;c._seen=0;c.path=null}for(const g of guests){if(!g.st||g.st==='remote')g.st='routine';g.sub='go'}}
 let last=performance.now();
 const fpsEl=document.getElementById('fps');let acc=0,fpsT=0,fpsN=0,lodT=0;
