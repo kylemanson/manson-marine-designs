@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-11-30T19:46:51.637Z",
+ "updated": "2026-12-03T03:23:52.951Z",
  "characters": [
   {
    "n": "Aiko",
@@ -132,7 +132,9 @@
     "string": 1,
     "ps": 1,
     "trim": 1
-   }
+   },
+   "group": "Yoga",
+   "visit": 23.65
   },
   {
    "n": "Daniel",
