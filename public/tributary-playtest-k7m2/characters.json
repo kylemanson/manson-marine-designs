@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-03T07:03:59.779Z",
+ "updated": "2026-12-03T23:37:27.323Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2617,6 +2617,111 @@
    },
    "visit": 91.15,
    "group": "Ski"
+  },
+  {
+   "n": "Layla",
+   "role": "guest",
+   "sex": "f",
+   "style": "bob",
+   "hair": "#2b211c",
+   "eye": "#3a2618",
+   "skin": "#f2d4bd",
+   "suit": "#b04076",
+   "acc": "#ffffff",
+   "swim": "one",
+   "pat": "solid",
+   "street": [
+    "#c8d8e8",
+    "#3b3f58"
+   ],
+   "hat": false,
+   "body": {
+    "height": 1,
+    "neck": 1,
+    "shoulders": 1,
+    "chest": 1,
+    "bust": 1,
+    "ribs": 1,
+    "waist": 1,
+    "belly": 1,
+    "back": 1,
+    "hips": 1,
+    "glutes": 1,
+    "gluteLift": 1,
+    "arms": 1,
+    "upperArm": 1,
+    "forearm": 1,
+    "legs": 1,
+    "thigh": 1,
+    "calf": 1,
+    "round": 1,
+    "hipRound": 1,
+    "bustWidth": 1,
+    "bustSpread": 1,
+    "bustLift": 1,
+    "bustUpper": 1,
+    "bustLower": 1,
+    "bustAngle": 1,
+    "cleavage": 1,
+    "bustTop": 1,
+    "bustProj": 1,
+    "thighGap": 1,
+    "gluteCleft": 1,
+    "hipDip": 0,
+    "gluteRound": 1,
+    "gluteUnder": 1,
+    "gluteWidth": 1,
+    "gluteSpread": 1
+   },
+   "head": {
+    "size": 1,
+    "jaw": 1,
+    "cheeks": 1,
+    "eyes": 1,
+    "eyeGap": 1
+   },
+   "persona": "Layla",
+   "def": 0.15,
+   "defg": {
+    "abs": 1,
+    "chest": 1,
+    "arms": 1,
+    "legs": 1,
+    "back": 1
+   },
+   "prof": {},
+   "nodes": [],
+   "cut": {
+    "thk": 0.0095,
+    "edges": {
+     "bl": [
+      -0.010242556281772064,
+      0.003692084241103829,
+      0.02465359477124186,
+      0.03799273783587519,
+      0.04097022512708795,
+      0.03340740740740742,
+      0.009170660856935369
+     ]
+    },
+    "sides": "band",
+    "bow": 0,
+    "topHi": 1.31,
+    "topLo": 1.16,
+    "neck": "straight",
+    "strap": "thin",
+    "back": 1.31,
+    "knot": 0,
+    "rise": 0.94,
+    "leg": 0.055,
+    "len": 0,
+    "loose": 0,
+    "flare": 0.4,
+    "band": 1,
+    "string": 1,
+    "ps": 1,
+    "trim": 0
+   }
   }
  ],
  "suits": []
