@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-03T06:46:05.943Z",
+ "updated": "2026-12-03T07:03:59.779Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2510,6 +2510,113 @@
    },
    "visit": 50.32,
    "group": "Yoga"
+  },
+  {
+   "n": "Vivian ",
+   "role": "guest",
+   "sex": "f",
+   "style": "bob",
+   "hair": "#2b211c",
+   "eye": "#3a2618",
+   "skin": "#f2d4bd",
+   "suit": "#ffff00",
+   "acc": "#000000",
+   "swim": "bikini",
+   "pat": "dots",
+   "street": [
+    "#c8d8e8",
+    "#3b3f58"
+   ],
+   "hat": false,
+   "body": {
+    "height": 1.03,
+    "neck": 1,
+    "shoulders": 1.06,
+    "chest": 1,
+    "bust": 0.9,
+    "ribs": 1,
+    "waist": 0.95,
+    "belly": 0.9,
+    "back": 1,
+    "hips": 1,
+    "glutes": 1.15,
+    "gluteLift": 1.1,
+    "arms": 1.05,
+    "upperArm": 1.05,
+    "forearm": 1,
+    "legs": 1,
+    "thigh": 1.08,
+    "calf": 1.1,
+    "round": 1,
+    "hipRound": 1,
+    "bustWidth": 1,
+    "bustSpread": 1,
+    "bustLift": 1.05,
+    "bustUpper": 1,
+    "bustLower": 1,
+    "bustAngle": 1,
+    "cleavage": 1,
+    "bustTop": 1,
+    "bustProj": 1,
+    "thighGap": 1,
+    "gluteCleft": 1,
+    "hipDip": 0,
+    "gluteRound": 1,
+    "gluteUnder": 1,
+    "gluteWidth": 1,
+    "gluteSpread": 1
+   },
+   "head": {
+    "size": 1,
+    "jaw": 1,
+    "cheeks": 1,
+    "eyes": 1,
+    "eyeGap": 1
+   },
+   "persona": "Vivian is a ski instructor and is 23 years old. She is a local at this sauna and is a sauna expert ",
+   "def": 0.55,
+   "defg": {
+    "abs": 1,
+    "chest": 1,
+    "arms": 1,
+    "legs": 1,
+    "back": 1
+   },
+   "prof": {},
+   "nodes": [],
+   "cut": {
+    "thk": 0.0095,
+    "edges": {
+     "bl": [
+      -0.012259596747770229,
+      0.07692612286071113,
+      0.12075065591738718,
+      0.14042913366247103,
+      0.14043125446793314,
+      0.12500562228200748,
+      0.00777412045547396
+     ]
+    },
+    "sides": "band",
+    "bow": 0,
+    "topHi": 1.282,
+    "topLo": 1.16,
+    "neck": "straight",
+    "strap": "one",
+    "back": 1.25,
+    "knot": 0,
+    "rise": 0.985,
+    "leg": 0.03,
+    "len": 0,
+    "loose": 0,
+    "flare": 0.4,
+    "band": 1,
+    "string": 1,
+    "ps": 1,
+    "trim": false
+   },
+   "visit": 91.15,
+   "group": "Ski"
   }
  ],
  "suits": []
