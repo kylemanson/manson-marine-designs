@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-03T03:23:52.951Z",
+ "updated": "2026-12-03T06:07:27.336Z",
  "characters": [
   {
    "n": "Aiko",
@@ -41,16 +41,16 @@
     "round": 1,
     "hipRound": 1,
     "bustWidth": 1.1,
-    "bustSpread": 1.03,
+    "bustSpread": 1.29,
     "bustLift": 0.85,
     "bustUpper": 1.35,
     "bustLower": 1.5,
-    "bustAngle": 1.1,
+    "bustAngle": 1.34,
     "cleavage": 1,
-    "bustTop": 0.62,
+    "bustTop": 1.28,
     "bustProj": 1.08,
     "thighGap": 1,
-    "gluteCleft": 1,
+    "gluteCleft": 1.54,
     "hipDip": 0,
     "gluteRound": 1.47,
     "gluteUnder": 1,
@@ -768,7 +768,7 @@
     "eyes": 1,
     "eyeGap": 1
    },
-   "persona": "Hana, 30, a calm yoga teacher. Speaks slowly and kindly, talks about breathing and being present. Loves long sauna sessions and stretching on the patio. Never raises her voice.",
+   "persona": "Hana, 20, a calm yoga teacher. Speaks slowly and kindly, talks about breathing and being present. Loves long sauna sessions and stretching on the patio. Never raises her voice.",
    "def": 0.15,
    "defg": {
     "abs": 1,
@@ -818,7 +818,9 @@
     "string": 1,
     "ps": 1,
     "trim": 1
-   }
+   },
+   "visit": 25.23,
+   "group": "Yoga"
   },
   {
    "n": "Leo",
@@ -1731,22 +1733,22 @@
     "thk": 0.0095,
     "edges": {
      "bh": [
-      0.014411025768271751,
-      0.054428414981263176,
-      0.0848385881633108,
-      0.10147276324990363,
-      0.08622798833798566,
-      0.06562371631143059,
-      0.05264194623161768
+      0.006697908909838563,
+      0.026756457891859108,
+      0.02685402948162055,
+      0.03924404417438269,
+      0.04488621176371292,
+      0.006471860709706248,
+      0.055293672715396924
      ],
      "bl": [
-      -0.021914219232252976,
-      0.07098327339743044,
-      0.08464017200123683,
-      0.09909076069573527,
-      0.0925798279562114,
-      0.09591473729972305,
-      0.026043069455791542
+      -0.04326798245520709,
+      -0.0078122204439139906,
+      0.006738186040475231,
+      0.014355474113292698,
+      0.02332708274824684,
+      0.005049984911861088,
+      0.0017241366960557031
      ]
     },
     "sides": "band",
@@ -1766,7 +1768,9 @@
     "string": 1,
     "ps": 1,
     "trim": 0
-   }
+   },
+   "visit": 28.75,
+   "group": "Yoga"
   },
   {
    "n": "Kai",
@@ -1800,16 +1804,16 @@
     "gluteLift": 1,
     "arms": 1,
     "upperArm": 1,
-    "forearm": 1,
+    "forearm": 1.3,
     "legs": 1,
     "thigh": 1,
-    "calf": 1,
+    "calf": 1.2,
     "round": 1,
     "hipRound": 1,
     "bustWidth": 1,
     "bustSpread": 1,
     "bustLift": 1,
-    "bustUpper": 1,
+    "bustUpper": 1.31,
     "bustLower": 1,
     "bustAngle": 1,
     "cleavage": 1,
@@ -1818,7 +1822,7 @@
     "thighGap": 1,
     "gluteCleft": 1,
     "hipDip": 0,
-    "gluteRound": 1,
+    "gluteRound": 1.55,
     "gluteUnder": 1,
     "gluteWidth": 1,
     "gluteSpread": 1
@@ -1871,16 +1875,18 @@
     "strap": "thin",
     "back": 1.25,
     "knot": 0,
-    "rise": 0.985,
+    "rise": 0.935,
     "leg": 0.04,
-    "len": 0.3,
+    "len": 0.265,
     "loose": 1,
-    "flare": 0.55,
+    "flare": 0.35,
     "band": 1,
     "string": 1,
     "ps": 1,
     "trim": 0
-   }
+   },
+   "visit": 76.14,
+   "group": "Car"
   },
   {
    "n": "Mika",
