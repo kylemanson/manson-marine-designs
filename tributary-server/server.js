@@ -48,7 +48,7 @@ const cors = (req) => {
 };
 
 const players = new Map(); // id -> { ws, name, spec, state, joined }
-let hostId = null, nextId = 1;
+let hostId = null, nextId = 1, hostSince = 0, hostNpcAt = 0;
 const started = Date.now();
 
 const server = http.createServer((req, res) => {
@@ -56,7 +56,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, { ...cors(req), 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'content-type' }); return res.end(); }
   if (url.pathname === '/health' || url.pathname === '/') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) });
-    return res.end(JSON.stringify({ ok: true, players: players.size, max: MAX_PLAYERS, up: Math.round((Date.now() - started) / 1000), ai: AI ? AI.name : null }));
+    return res.end(JSON.stringify({ ok: true, players: players.size, names: [...players.values()].map(p => p.name).slice(0, MAX_PLAYERS), max: MAX_PLAYERS, up: Math.round((Date.now() - started) / 1000), ai: AI ? AI.name : null, v: PROTO }));
   }
   if (url.pathname === '/npctest') { // diagnostics: one tiny AI call, at most 10 an hour; shows the model and any error (never the key)
     const h = { 'content-type': 'application/json', 'cache-control': 'no-store' }, now = Date.now();
@@ -94,8 +94,14 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const [id, p] of players) if (id !== except && p.ws.readyState === 1) p.ws.send(s); };
-const roster = () => [...players.entries()].map(([id, p]) => ({ id, name: p.name, spec: p.spec, state: p.state }));
-const pickHost = () => { hostId = players.size ? [...players.keys()][0] : null; broadcast({ t: 'host', id: hostId }); };
+const PROTO = 2; // bump when the messages change in a way older pages can't follow
+const roster = () => [...players.entries()].map(([id, p]) => ({ id, name: p.name, spec: p.spec, state: p.state, v: p.v }));
+// the host runs the NPCs for everyone; hand that job to someone else when the host goes quiet, puts the game in the background, or leaves
+const setHost = (id) => { hostId = id; hostSince = Date.now(); hostNpcAt = Date.now(); broadcast({ t: 'host', id: hostId }); };
+const pickHost = (avoid) => {
+  const ids = [...players.keys()], ok = ids.filter(i => i !== avoid && !players.get(i).away);
+  setHost(ok.length ? ok[0] : ids.length ? (ids.find(i => i !== avoid) ?? ids[0]) : null);
+};
 
 wss.on('connection', (ws, req) => {
   if (!okOrigin(req.headers.origin)) { ws.close(1008, 'origin'); return; }
@@ -109,16 +115,22 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m.t !== 'string') return;
     const p = players.get(id);
     if (m.t === 'hello' && !p) {
-      const name = String(m.name || 'Guest').slice(0, 24);
-      players.set(id, { ws, name, spec: m.spec ?? null, state: null, joined: Date.now(), active: Date.now(), key: '' });
-      if (hostId == null) hostId = id;
-      send(ws, { t: 'welcome', id, host: hostId, players: roster().filter(q => q.id !== id), started });
-      broadcast({ t: 'join', id, name, spec: m.spec ?? null }, id);
+      const name = String(m.name || 'Guest').slice(0, 24), cid = typeof m.cid === 'string' ? m.cid.slice(0, 40) : null;
+      // same browser reconnecting (phone woke up, network blip): drop its old, half-dead connection straight away
+      if (cid) for (const [oid, q] of players) if (q.cid === cid) { players.delete(oid); try { q.ws.terminate(); } catch {} broadcast({ t: 'leave', id: oid }); if (oid === hostId) hostId = null; }
+      players.set(id, { ws, name, cid, v: m.v ?? null, spec: m.spec ?? null, state: null, joined: Date.now(), active: Date.now(), key: '', away: false });
+      if (hostId == null || !players.has(hostId)) { hostId = id; hostSince = Date.now(); hostNpcAt = Date.now(); }
+      send(ws, { t: 'welcome', id, host: hostId, players: roster().filter(q => q.id !== id), started, proto: PROTO });
+      broadcast({ t: 'join', id, name, spec: m.spec ?? null, v: m.v ?? null }, id);
+      hostNpcAt = Math.max(hostNpcAt, Date.now()); // give the host a moment to start sending to the newcomer
       return;
     }
     if (!p) return;
     if (m.t === 'state') { const s = m.s || {}, k = [s.x, s.y, s.s, s.b, s.a, s.d].join(','); if (k !== p.key) { p.key = k; p.active = Date.now(); } p.state = m.s; broadcast({ t: 'state', id, s: m.s }, id); return; }
-    if (m.t === 'npcs' && id === hostId) { broadcast({ t: 'npcs', s: m.s }, id); return; }
+    if (m.t === 'npcs' && id === hostId) { hostNpcAt = Date.now(); broadcast({ t: 'npcs', s: m.s }, id); return; }
+    if (m.t === 'alive') { p.active = Date.now(); return; } // the player is still tapping around, even if standing still
+    if (m.t === 'away') { p.away = true; if (id === hostId && players.size > 1) pickHost(id); return; }
+    if (m.t === 'back') { p.away = false; p.active = Date.now(); return; }
     if (m.t === 'say') {
       p.active = Date.now();
       const out = { t: 'say', id, text: String(m.text || '').slice(0, 220) };
@@ -131,7 +143,7 @@ wss.on('connection', (ws, req) => {
 
   ws.on('close', () => {
     clearInterval(ping);
-    if (players.delete(id)) { broadcast({ t: 'leave', id }); if (id === hostId) pickHost(); }
+    if (players.get(id)?.ws === ws && players.delete(id)) { broadcast({ t: 'leave', id }); if (id === hostId) pickHost(); }
   });
 });
 
@@ -139,5 +151,12 @@ setInterval(() => {
   const now = Date.now();
   for (const [, p] of players) if (now - p.active > IDLE_MS) { send(p.ws, { t: 'kick', why: 'idle' }); setTimeout(() => { try { p.ws.close(4000, 'idle'); } catch {} }, 500); }
 }, 60000);
+
+// host watchdog: if the host stops sending the NPCs while others are here (phone locked, tab frozen), move the job on
+setInterval(() => {
+  const now = Date.now();
+  if (players.size < 2 || hostId == null) { hostNpcAt = now; return; } // alone: nothing to send yet, so don't count the quiet
+  if (now - hostSince > 8000 && now - hostNpcAt > 7000) pickHost(hostId);
+}, 2000);
 
 server.listen(PORT, () => console.log(`Tributary online spa listening on ${PORT}`));
