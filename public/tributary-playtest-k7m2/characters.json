@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-04T05:25:35.137Z",
+ "updated": "2026-12-04T05:26:06.369Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2923,7 +2923,8 @@
     "string": 1,
     "ps": 1,
     "trim": 0
-   }
+   },
+   "visit": 72.26
   }
  ],
  "suits": []
