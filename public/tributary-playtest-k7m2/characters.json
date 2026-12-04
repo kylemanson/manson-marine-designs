@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-04T05:28:21.859Z",
+ "updated": "2026-12-04T05:33:31.842Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2925,6 +2925,142 @@
     "trim": 0
    },
    "visit": 72.26
+  },
+  {
+   "n": "Namy",
+   "role": "guest",
+   "sex": "f",
+   "style": "bob",
+   "hair": "#2b211c",
+   "eye": "#3a2618",
+   "skin": "#f2d4bd",
+   "suit": "#3fb0b0",
+   "acc": "#ffffff",
+   "swim": "bikini",
+   "pat": "solid",
+   "street": [
+    "#c8d8e8",
+    "#3b3f58"
+   ],
+   "hat": false,
+   "body": {
+    "height": 0.98,
+    "neck": 1,
+    "shoulders": 1.06,
+    "chest": 1,
+    "bust": 0.9,
+    "ribs": 1,
+    "waist": 0.95,
+    "belly": 0.9,
+    "back": 1,
+    "hips": 1,
+    "glutes": 1.15,
+    "gluteLift": 1.1,
+    "arms": 1.05,
+    "upperArm": 1.05,
+    "forearm": 1,
+    "legs": 1,
+    "thigh": 1.08,
+    "calf": 1.1,
+    "round": 1,
+    "hipRound": 1,
+    "bustWidth": 0.88,
+    "bustSpread": 0.98,
+    "bustLift": 1.12,
+    "bustUpper": 0.9,
+    "bustLower": 0.8,
+    "bustAngle": 1,
+    "cleavage": 0.9,
+    "bustTop": 1.2,
+    "bustProj": 1,
+    "thighGap": 1,
+    "gluteCleft": 1,
+    "hipDip": 0,
+    "gluteRound": 1,
+    "gluteUnder": 1,
+    "gluteWidth": 1,
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
+   },
+   "head": {
+    "size": 1,
+    "jaw": 1,
+    "cheeks": 1,
+    "eyes": 1,
+    "eyeGap": 1
+   },
+   "persona": "",
+   "def": 0.55,
+   "defg": {
+    "abs": 1,
+    "chest": 1,
+    "arms": 1,
+    "legs": 1,
+    "back": 1
+   },
+   "prof": {},
+   "nodes": [],
+   "cut": {
+    "thk": 0.0095,
+    "edges": {
+     "tl": [
+      0.09431305667431181,
+      0.02271348302504601,
+      0.08688627399563699,
+      0.04511239262776873,
+      0.015754188022322722,
+      0.027882465658970436,
+      0.04858063830096565
+     ],
+     "th": [
+      -0.03848453935610687,
+      0.007605339233132453,
+      -0.07760322680504494,
+      -0.01916036151783487,
+      -0.00851163736979167,
+      -1.723881454251952e-17,
+      -2.168404344971009e-19
+     ],
+     "bl": [
+      -0.015217117209839568,
+      0.11849589260436522,
+      0.1432169099473918,
+      0.14940104964511847,
+      0.136017840128492,
+      0.13756521395902835,
+      0.036573651836675033
+     ],
+     "bh": [
+      0,
+      0.00007257625272331747,
+      0.00019958469498912503,
+      0.0007257625272331698,
+      0.00019958469498912503,
+      0.00007257625272331747,
+      0
+     ]
+    },
+    "sides": "band",
+    "bow": 0,
+    "topHi": 1.282,
+    "topLo": 1.16,
+    "neck": "straight",
+    "strap": "thin",
+    "back": 1.25,
+    "knot": 0,
+    "rise": 0.94,
+    "leg": 0.04,
+    "len": 0,
+    "loose": 0,
+    "flare": 0.4,
+    "band": 1,
+    "string": 1,
+    "ps": 1,
+    "trim": 0
+   }
   }
  ],
  "suits": []
