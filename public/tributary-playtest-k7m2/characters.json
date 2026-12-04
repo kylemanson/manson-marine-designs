@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-04T05:21:23.224Z",
+ "updated": "2026-12-04T05:25:06.530Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2470,7 +2470,7 @@
    "eye": "#06521e",
    "skin": "#f2d4bd",
    "suit": "#3fb0b0",
-   "acc": "#ffffff",
+   "acc": "#000000",
    "swim": "bikini",
    "pat": "solid",
    "street": [
