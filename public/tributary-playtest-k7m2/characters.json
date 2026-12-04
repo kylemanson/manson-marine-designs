@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-03T23:37:27.323Z",
+ "updated": "2026-12-04T05:15:29.454Z",
  "characters": [
   {
    "n": "Aiko",
@@ -23,14 +23,14 @@
     "height": 1.01,
     "neck": 1,
     "shoulders": 1,
-    "chest": 1,
-    "bust": 1,
+    "chest": 1.12,
+    "bust": 1.9,
     "ribs": 1,
-    "waist": 1,
+    "waist": 0.97,
     "belly": 1,
     "back": 1,
     "hips": 1,
-    "glutes": 1.29,
+    "glutes": 1,
     "gluteLift": 1,
     "arms": 1,
     "upperArm": 1,
@@ -41,21 +41,25 @@
     "round": 1,
     "hipRound": 1,
     "bustWidth": 1.1,
-    "bustSpread": 1.29,
-    "bustLift": 0.85,
-    "bustUpper": 1.35,
-    "bustLower": 1.5,
-    "bustAngle": 1.34,
+    "bustSpread": 1,
+    "bustLift": 1,
+    "bustUpper": 1,
+    "bustLower": 1.18,
+    "bustAngle": 1,
     "cleavage": 1,
-    "bustTop": 1.28,
-    "bustProj": 1.08,
+    "bustTop": 1,
+    "bustProj": 1,
     "thighGap": 1,
-    "gluteCleft": 1.54,
+    "gluteCleft": 1,
     "hipDip": 0,
-    "gluteRound": 1.47,
+    "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -65,7 +69,7 @@
     "eyeGap": 1
    },
    "persona": "Aiko, 28, a cheerful graphic designer and Thursday regular. A purist about the routine: sauna, plunge, rest, repeat. Talks fast and bubbly, uses \"omg\" and lots of exclamation marks. Loves the top bench and eucalyptus oil. Hates people who skip the rest step.",
-   "def": 0.15,
+   "def": 0.12,
    "defg": {
     "abs": 1,
     "chest": 1,
@@ -189,7 +193,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -303,7 +311,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -417,7 +429,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -531,7 +547,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -645,7 +665,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -759,7 +783,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -875,7 +903,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -989,7 +1021,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1121,7 +1157,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1235,7 +1275,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1349,7 +1393,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1463,7 +1511,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1595,7 +1647,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1709,7 +1765,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1825,7 +1885,11 @@
     "gluteRound": 1.55,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -1941,7 +2005,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2015,7 +2083,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2089,7 +2161,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2163,7 +2239,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2296,7 +2376,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2417,10 +2501,10 @@
     "hipRound": 1,
     "bustWidth": 1,
     "bustSpread": 1.01,
-    "bustLift": 1,
-    "bustUpper": 1.05,
-    "bustLower": 1.35,
-    "bustAngle": 0.79,
+    "bustLift": 1.06,
+    "bustUpper": 0.94,
+    "bustLower": 1.12,
+    "bustAngle": 1.1,
     "cleavage": 0.89,
     "bustTop": 1.42,
     "bustProj": 1.1,
@@ -2430,7 +2514,11 @@
     "gluteRound": 1.52,
     "gluteUnder": 1,
     "gluteWidth": 1.08,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2472,10 +2560,10 @@
       0.09900246126372994
      ],
      "th": [
-      -0.04242654243862619,
-      -0.00768158464286319,
-      -0.07207006716260721,
-      -0.04067274899506966,
+      -0.037585334196069936,
+      0.0099228089664323,
+      -0.0672288589200509,
+      -0.0389123096341401,
       -0.013055738173452323,
       -0.016803081703601525,
       -0.02279689592127362
@@ -2492,11 +2580,11 @@
     },
     "sides": "band",
     "bow": 0,
-    "topHi": 1.27,
-    "topLo": 1.172,
+    "topHi": 1.282,
+    "topLo": 1.16,
     "neck": "straight",
-    "strap": "none",
-    "back": 1.262,
+    "strap": "thin",
+    "back": 1.25,
     "knot": 0,
     "rise": 0.94,
     "leg": 0.1,
@@ -2564,7 +2652,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
@@ -2671,7 +2763,11 @@
     "gluteRound": 1,
     "gluteUnder": 1,
     "gluteWidth": 1,
-    "gluteSpread": 1
+    "gluteSpread": 1,
+    "bustOuter": 1,
+    "bustInner": 1,
+    "bustRound": 1,
+    "bustDroop": 1
    },
    "head": {
     "size": 1,
