@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-04T05:26:39.479Z",
+ "updated": "2026-12-04T05:28:21.859Z",
  "characters": [
   {
    "n": "Aiko",
@@ -2882,7 +2882,7 @@
     "eyes": 1,
     "eyeGap": 1
    },
-   "persona": "Layla is a cute 23 year old nurse.",
+   "persona": "Layla is a cute 23 year old nurse. She is from North Korea.",
    "def": 0.15,
    "defg": {
     "abs": 1,
