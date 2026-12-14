@@ -29,7 +29,7 @@ const projects: FunProject[] = [
     title: "Seacrafter",
     platform: "PC (keyboard and mouse) and mobile (touch controls) · runs in the browser",
     description:
-      "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Includes ready-made skiff, sloop, schooner and clipper, wind-vane self-steering, anchoring, varied sea areas from snowy north to volcanic tropics, and wildlife from wolves to whales.",
+      "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Includes ready-made skiff, sloop, schooner and clipper, wind-vane self-steering, anchoring, varied sea areas from the snowy north to volcanic tropics and jungle river mouths, and wildlife from wolves and crocodiles to whales.",
     image: "/seacrafter/seacrafter.jpg",
     link: "/seacrafter/",
     linkLabel: "Play the game",
