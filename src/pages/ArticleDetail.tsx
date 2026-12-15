@@ -7,6 +7,7 @@ import { getArticle } from "@/data/articles";
 import sabaniDugout from "@/assets/sabani-dugout-shelter.jpg";
 import sabaniAnchored from "@/assets/sabani-anchored-reef.jpg";
 import sabaniHull from "@/assets/sabani-hull-covered.jpg";
+import phk20Placemat from "@/assets/phk20-placemat.jpg";
 
 const articleImages: Record<string, { src: string; alt: string }[]> = {
   "sabani-okinawa-traditional-outrigger-fishing-boat": [
@@ -25,10 +26,31 @@ const articleImages: Record<string, { src: string; alt: string }[]> = {
   ],
 };
 
+/**
+ * Full-width figures shown uncropped after the article text, for drawings
+ * and posters where cropping would cut off detail. `href` links to a
+ * larger version for zooming in.
+ */
+const articleFigures: Record<
+  string,
+  { src: string; alt: string; caption?: string; href?: string }[]
+> = {
+  "phk-20-performance-expedition-sailboat": [
+    {
+      src: phk20Placemat,
+      href: "/phk20-placemat-full.jpg",
+      alt: "PHK 20 performance expedition sailboat placemat: rendering, specifications, polar diagram, general arrangement and lines plan",
+      caption:
+        "PHK 20 ship placemat. Team: Phil Wampold, Harshdeep Reen and Kyle Manson. Acknowledgments: Ron Holland, Dan McGreer, Jon Mikkelsen and Chris McKesson. Click to open full size.",
+    },
+  ],
+};
+
 const ArticleDetail = () => {
   const { slug } = useParams();
   const article = slug ? getArticle(slug) : undefined;
   const images = slug ? articleImages[slug] : undefined;
+  const figures = slug ? articleFigures[slug] : undefined;
 
   if (!article) {
     return (
@@ -81,6 +103,27 @@ const ArticleDetail = () => {
             )}
             <ArticleContent content={article.content} />
           </div>
+          {figures && figures.length > 0 && (
+            <div className="max-w-5xl mx-auto mt-10 space-y-10">
+              {figures.map((fig) => (
+                <figure key={fig.src}>
+                  <a href={fig.href ?? fig.src} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={fig.src}
+                      alt={fig.alt}
+                      loading="lazy"
+                      className="w-full h-auto rounded-xl border border-border"
+                    />
+                  </a>
+                  {fig.caption && (
+                    <figcaption className="text-sm text-muted-foreground mt-3 text-center">
+                      {fig.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
         </article>
       </main>
 
