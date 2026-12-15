@@ -17,21 +17,21 @@ interface FunProject {
 
 const projects: FunProject[] = [
   {
+    title: "Seacrafter (Beta)",
+    platform: "Beta test version · PC (keyboard and mouse) and mobile (touch controls) · runs in the browser",
+    description:
+      "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Includes ready-made skiff, sloop, schooner and clipper, wind-vane self-steering, anchoring, varied sea areas from the snowy north to volcanic tropics and jungle river mouths, and wildlife from wolves and crocodiles to whales.",
+    image: "/seacrafter/seacrafter.jpg",
+    link: "/seacrafter/",
+    linkLabel: "Play the game",
+  },
+  {
     title: "Powder Days Ski Game (Beta)",
     platform: "Beta test version · PC (keyboard) and mobile (touch controls)",
     description:
       "An old-school pixel skiing game set on Whistler and Blackcomb, with a backcountry mountain beyond. Carve groomers, drop pillow lines and cliffs, send the Big Air, skim the pond, ride the halfpipe and the lifts, and skin up to the Cham Chutes for double points.",
     image: "/ski/powder-days.png",
     link: "/ski/",
-    linkLabel: "Play the game",
-  },
-  {
-    title: "Seacrafter",
-    platform: "PC (keyboard and mouse) and mobile (touch controls) · runs in the browser",
-    description:
-      "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Includes ready-made skiff, sloop, schooner and clipper, wind-vane self-steering, anchoring, varied sea areas from the snowy north to volcanic tropics and jungle river mouths, and wildlife from wolves and crocodiles to whales.",
-    image: "/seacrafter/seacrafter.jpg",
-    link: "/seacrafter/",
     linkLabel: "Play the game",
   },
 ];
