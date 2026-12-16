@@ -98,6 +98,19 @@ The sabani is a rare thing: a wooden watercraft tradition whose construction tec
 
 Wikipedia (Sabani boat, Proa, Drua); Douglas Brooks Boatbuilding (douglasbrooksboatbuilding.com); "Japanese Wooden Boatbuilding: History and Traditions," Education About Asia; THE GATE (thegate12.com); Okinawanderer; Merchant & Makers; Indigenous Boats (indigenousboats.blogspot.com); Proa File (proafile.com); M.B. Marsh Marine Design.`,
   },
+  {
+    slug: "phk-20-performance-expedition-sailboat",
+    title: "PHK 20: Designing a Performance Expedition Sailboat",
+    date: "2020-06-01",
+    displayDate: "June 2020",
+    excerpt:
+      "Our UBC Naval Architecture and Marine Engineering capstone: a 20 m performance expedition sailboat designed to explore the world under sail, from arctic passages to the tropics.",
+    content: `During my Masters of Naval Architecture and Marine Engineering at UBC we were required to complete a capstone design project in which my teammates and I designed an expedition sailboat to meet the following mission statement:
+
+"Explore the world by sail in a fast, capable, comfortable performance expedition yacht. Feel at home planing down ocean swell, tacking through a narrow channel, navigating an arctic passage, cruising through the tropics and entertaining guests. Act as a home base for the land-based expedition pursuits by its owners and their guests."
+
+The expedition sailing yacht is expected to sail all over the globe except the regions that are covered with ice. The yacht will be equipped with all the required machinery that the client demands for his expedition purposes. It will be self-sufficient for a period of four months while having four persons onboard.`,
+  },
 ];
 
 export const getArticle = (slug: string) => articles.find((a) => a.slug === slug);
