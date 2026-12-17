@@ -52,6 +52,12 @@ const Articles = () => {
                 ))}
               </div>
             )}
+
+            <p className="mt-12 text-sm text-muted-foreground">
+              <Link to="/fun-projects" className="hover:text-accent underline-offset-2 hover:underline transition-colors">
+                Fun projects &rarr;
+              </Link>
+            </p>
           </div>
         </div>
       </main>
