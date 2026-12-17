@@ -44,12 +44,6 @@ const Navigation = () => {
               Contact
             </button>
             <Link 
-              to="/designs"
-              className="text-foreground hover:text-accent transition-colors"
-            >
-              Designs
-            </Link>
-            <Link 
               to="/articles"
               className="text-foreground hover:text-accent transition-colors"
             >
@@ -59,12 +53,6 @@ const Navigation = () => {
           
           {/* Mobile menu */}
           <div className="flex md:hidden items-center gap-4">
-            <Link 
-              to="/designs"
-              className="text-foreground hover:text-accent transition-colors text-sm"
-            >
-              Designs
-            </Link>
             <Link 
               to="/articles"
               className="text-foreground hover:text-accent transition-colors text-sm"
