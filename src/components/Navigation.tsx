@@ -26,7 +26,7 @@ const Navigation = () => {
             />
             <div>
               <h2 className="text-xl font-bold text-primary">Kyle Manson</h2>
-              <p className="text-xs text-muted-foreground">Naval Architecture & Marine Engineering</p>
+              <p className="text-xs text-muted-foreground">Naval Architect & Marine Engineer</p>
             </div>
           </Link>
           
