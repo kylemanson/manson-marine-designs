@@ -198,11 +198,12 @@ const PASS=Math.atan2(BIG.z-HOME.z,BIG.x-HOME.x);
 const AIR=0,TURF=1,SOIL=2,SAND=3,STONE=4,LOG=5,LEAVES=6,PLANK=7,BALLAST=8,MAST=9,SAIL=10,OAR=11,RUDDER=12,KEEL=13,ORE=14,
  BASALT=15,CORAL=16,CLAY=17,BRICK=18,GLASS=19,THATCH=20,PALM=21,FROND=22,COAL_ORE=23,LANTERN=24,DOOR=25,DOOR_O=26,BED=27,FURNACE=28,BUSH=29,SBRICK=30,KELP=31,FLOWER_R=32,FLOWER_Y=33,TALLGRASS=34,TORCH=35,DRY_TURF=36,FERN=37,SHRUB=38,MAST_S=39,SPAR=40,FPLANK=41,TORCH_XP=42,TORCH_XN=43,TORCH_ZP=44,TORCH_ZN=45,BED_H=46,CHEST=47,SAPLING=48,LADDER_XP=49,LADDER_XN=50,LADDER_ZP=51,LADDER_ZN=52,FKEEL=53,SNOW=54,SLAB_P=55,SLAB_S=56,STAIR_P_XP=57,STAIR_P_XN=58,STAIR_P_ZP=59,STAIR_P_ZN=60,STAIR_S_XP=61,STAIR_S_XN=62,STAIR_S_ZP=63,STAIR_S_ZN=64,FENCE=65,GATE_X=66,GATE_Z=67,GATE_XO=68,GATE_ZO=69,SIGN_XP=70,SIGN_XN=71,SIGN_ZP=72,SIGN_ZN=73,FIGURE=74,DOOR2=75,BSPRIT=91;// DOOR2..90: two-high doors, id=DOOR2+dir*4+upper*2+open
 const FARMLAND=92,CROP1=93,CROP2=94,CROP3=95,BOOKS=96,NEEDLES=97,MUD=98;
-const GRAVEL=160,COBBLE=161,MOSSY=162,SANDST=163,OBSID=164,ICE=165,PICE=166,WOOL_W=167,WOOL_R=168,WOOL_Y=169,HAY=170,PUMPKIN=171,MELON=172,CACTUS=173,IRONBLK=174,COALBLK=175,TARPL=176,STILE=177,MUSH_R=178,MUSH_B=179,LAVA=180,SIGNP_XP=181,SIGNP_XN=182,SIGNP_ZP=183,SIGNP_ZN=184,BRAIN=185,TUBE=186,FIREC=187,FAN=188,SEAGR=189,ANEM=190,SPONGE=191,SNOWB=192,SEALH=193;
+const GRAVEL=160,COBBLE=161,MOSSY=162,SANDST=163,OBSID=164,ICE=165,PICE=166,WOOL_W=167,WOOL_R=168,WOOL_Y=169,HAY=170,PUMPKIN=171,MELON=172,CACTUS=173,IRONBLK=174,COALBLK=175,TARPL=176,STILE=177,MUSH_R=178,MUSH_B=179,LAVA=180,SIGNP_XP=181,SIGNP_XN=182,SIGNP_ZP=183,SIGNP_ZN=184,BRAIN=185,TUBE=186,FIREC=187,FAN=188,SEAGR=189,ANEM=190,SPONGE=191,SNOWB=192,SEALH=193,TEAK=194,MAHOG=195,OAKP=196,CEDAR=197,EBONY=198,WPAINT=199,BPAINT=200,RPAINT=201,AWNING=202,BICE=203;
+const PLANKS=new Set([7,194,195,196,197,198,199,200,201]);
 const HOE_W=128,HOE_S=129,SEEDS=130,WHEAT=131,BREAD=132,SWORD_W=133,SWORD_S=134,SWORD_I=135,BONE=136;
 const LEATHER=137,FEATHER=138,BOW=139,ARROW=140,HELM_L=141,CHEST_L=142,LEGS_L=143,BOOTS_L=144,HELM_I=145,CHEST_I=146,LEGS_I=147,BOOTS_I=148,SWORD_O=149,FLINT=150,MELON_S=151;
 const FIBRE=100,STICK=101,COAL=102,BERRY=103,COCO=104,FISH=105,FISH_C=106,CRAB=107,CRAB_C=108,ROD=109,MEAT=110,MEAT_C=111,KNIFE=112,SUSHI=113,SASHIMI=114,SEAWEED=115,SAILKIT=116,PLANE=117,IRON=118,PICK_W=119,PICK_S=120,PICK_I=121,AXE_W=122,AXE_S=123,AXE_I=124,SHOV_W=125,SHOV_S=126,SHOV_I=127;
-const T={tt:0,ts:1,soil:2,sand:3,stone:4,ls:5,lt:6,leaf:7,plank:8,ball:9,mast:10,sail:11,oar:12,rud:13,keel:14,ore:15,mtop:16,basalt:17,coral:18,clay:19,brick:20,glass:21,thatch:22,pls:23,plt:24,frond:25,coal:26,lant:27,door:28,bedt:29,beds:30,furf:31,furs:32,bush:33,sbrick:34,dooro:35,kelp:36,flr:37,fly:38,grass:39,torch:40,dryt:41,drys:42,fern:43,shrub:44,fplank:45,spar:46,chf:47,chs:48,cht:49,sapl:50,ladder:51,bedh:52,snowt:53,snows:54,fig:55,farm:56,crop1:57,crop2:58,crop3:59,books:60,needle:61,mud:62,grav:63,cob:64,moss:65,sstt:66,sst:67,obs:68,ice:69,pice:70,wlw:71,wlr:72,wly:73,hay:74,hayt:75,pm:76,pmt:77,ml:78,mlt:79,cas:80,cat:81,irb:82,cob2:83,tar:84,stile:85,mshr:86,mshb:87,lava:88,brain:89,tube:90,firec:91,fan:92,seag:93,anem:94,spong:95,snowb:96};
+const T={tt:0,ts:1,soil:2,sand:3,stone:4,ls:5,lt:6,leaf:7,plank:8,ball:9,mast:10,sail:11,oar:12,rud:13,keel:14,ore:15,mtop:16,basalt:17,coral:18,clay:19,brick:20,glass:21,thatch:22,pls:23,plt:24,frond:25,coal:26,lant:27,door:28,bedt:29,beds:30,furf:31,furs:32,bush:33,sbrick:34,dooro:35,kelp:36,flr:37,fly:38,grass:39,torch:40,dryt:41,drys:42,fern:43,shrub:44,fplank:45,spar:46,chf:47,chs:48,cht:49,sapl:50,ladder:51,bedh:52,snowt:53,snows:54,fig:55,farm:56,crop1:57,crop2:58,crop3:59,books:60,needle:61,mud:62,grav:63,cob:64,moss:65,sstt:66,sst:67,obs:68,ice:69,pice:70,wlw:71,wlr:72,wly:73,hay:74,hayt:75,pm:76,pmt:77,ml:78,mlt:79,cas:80,cat:81,irb:82,cob2:83,tar:84,stile:85,mshr:86,mshb:87,lava:88,brain:89,tube:90,firec:91,fan:92,seag:93,anem:94,spong:95,snowb:96,teak:97,mahog:98,oakp:99,cedar:100,ebony:101,wpaint:102,bpaint:103,rpaint:104,awn:105,awns:106,bice:107};
 const MAT=[];
 const mat=(id,name,mass,tx,o)=>MAT[id]=Object.assign({name,mass,vol:1,tight:true,solid:true,ship:true,trans:false,mu:.6,drop:id,tex:typeof tx==='number'?[tx,tx,tx]:tx},o);
 mat(AIR,'Air',0,0,{vol:0,tight:false,solid:false,ship:false});
@@ -281,7 +282,10 @@ mat(GRAVEL,'Gravel',1800,T.grav,{ship:false,mu:.55});mat(COBBLE,'Cobblestone',22
 mat(OBSID,'Obsidian',2500,T.obs);mat(ICE,'Ice',917,T.ice,{mu:.02,ship:false});mat(PICE,'Packed ice',917,T.pice,{mu:.02,ship:false});mat(SNOWB,'Snow',400,T.snowb,{ship:false,mu:.3});
 mat(WOOL_W,'White wool',100,T.wlw,{vol:.3});mat(WOOL_R,'Red wool',100,T.wlr,{vol:.3});mat(WOOL_Y,'Yellow wool',100,T.wly,{vol:.3});mat(HAY,'Hay bale',150,[T.hayt,T.hay,T.hayt],{vol:.4,tight:false});
 mat(PUMPKIN,'Pumpkin',300,[T.pmt,T.pm,T.pmt],{tight:false});mat(MELON,'Melon',400,[T.mlt,T.ml,T.mlt],{tight:false,drop:MELON_S});mat(CACTUS,'Cactus',400,[T.cat,T.cas,T.cat],{tight:false,trans:true,ship:false,post:.875});
-mat(SEALH,'Sealed hull',70,T.tar,{vol:1,mu:.05});mat(IRONBLK,'Block of iron',7800,T.irb);mat(COALBLK,'Block of coal',1300,T.cob2);mat(TARPL,'Tarred plank',55,T.tar,{vol:.1,mu:.05});mat(STILE,'Stone tiles',2500,T.stile);
+mat(SEALH,'Sealed hull',70,T.tar,{vol:1,mu:.05});
+for(const[id,n,t]of[[TEAK,'Teak plank',T.teak],[MAHOG,'Mahogany plank',T.mahog],[OAKP,'Pale oak plank',T.oakp],[CEDAR,'Red cedar plank',T.cedar],[EBONY,'Dark walnut plank',T.ebony],[WPAINT,'White-painted plank',T.wpaint],[BPAINT,'Navy-painted plank',T.bpaint],[RPAINT,'Red-painted plank',T.rpaint]])mat(id,n,50,t,{vol:.1,mu:.05});
+mat(AWNING,'Awning',4,[T.awn,T.awns,T.awn],{vol:.02,tight:false,trans:true,shape:'awning',mu:.4,box:[[0,.875,0,1,1,1]]});
+mat(BICE,'Blue ice',917,T.bice,{mu:.015,ship:false,trans:true,glassy:1});mat(IRONBLK,'Block of iron',7800,T.irb);mat(COALBLK,'Block of coal',1300,T.cob2);mat(TARPL,'Tarred plank',55,T.tar,{vol:.1,mu:.05});mat(STILE,'Stone tiles',2500,T.stile);
 mat(MUSH_R,'Red toadstool',1,T.mshr,PLANT);mat(MUSH_B,'Brown mushroom',1,T.mshb,PLANT);
 mat(LAVA,'Lava',3100,T.lava,{vol:0,tight:false,solid:false,trans:true,ship:false,liquid:1,glow:1,drop:0});
 [[SIGNP_XP,[1,0]],[SIGNP_XN,[-1,0]],[SIGNP_ZP,[0,1]],[SIGNP_ZN,[0,-1]]].forEach(([id,d])=>mat(id,'Sign post',5,T.plank,{vol:.01,tight:false,solid:false,trans:true,shape:'signpost',dir:d,sign:1,post_:1,drop:SIGN_XP}));
@@ -293,7 +297,7 @@ const INAME={[LEATHER]:'Hide',[FEATHER]:'Feather',[BOW]:'Bow',[ARROW]:'Arrow',[H
 const TOOLS={[SWORD_O]:{k:'sword',t:4},[HOE_W]:{k:'hoe',t:1},[HOE_S]:{k:'hoe',t:2},[SWORD_W]:{k:'sword',t:1},[SWORD_S]:{k:'sword',t:2},[SWORD_I]:{k:'sword',t:3},[PICK_W]:{k:'pick',t:1},[PICK_S]:{k:'pick',t:2},[PICK_I]:{k:'pick',t:3},[AXE_W]:{k:'axe',t:1},[AXE_S]:{k:'axe',t:2},[AXE_I]:{k:'axe',t:3},[SHOV_W]:{k:'shovel',t:1},[SHOV_S]:{k:'shovel',t:2},[SHOV_I]:{k:'shovel',t:3}};
 const FOOD={[MELON_S]:2,[BREAD]:6,[BERRY]:3,[COCO]:4,[FISH]:2,[FISH_C]:8,[CRAB]:2,[CRAB_C]:7,[MEAT]:3,[MEAT_C]:8,[SUSHI]:10,[SASHIMI]:5,[SEAWEED]:1};
 const nm=id=>id>=100?INAME[id]:MAT[id].name;
-const isBlock=id=>id>0&&(id<100||id>=160&&id<200);
+const isBlock=id=>id>0&&(id<100||id>=160&&id<220);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 
@@ -320,6 +324,13 @@ P8(T.stone,(x,y,r)=>{const k=((x*3+y*5)%11===0)||((x+2*y)%13===0&&r()<.6);return
 P8(T.ls,(x,y,r)=>cl(barkC,(x%4===0?.7:.92)+.18*r()));
 P8(T.lt,(x,y,r)=>{const d=Math.hypot(x-7.5,y-7.5);return d>6.6?cl(barkC,.85+.2*r()):cl(Math.floor(d*1.2)%2?[182,144,94]:[156,118,74],.92+.12*r())});
 P8(T.leaf,(x,y,r)=>r()<.12?cl([28,74,32],1):cl([54,124,52],.7+.45*r()));
+{const wood=(base,seam,gr)=>(x,y,r)=>{if(y%4===3)return cl(seam,1);const b=y>>2;if(x===(b%2?3:12)&&y%4===1)return cl([62,62,66],1);const g=gr*(Math.sin((x+b*7)*.8+Math.sin(y*1.7+b)*1.3)*.5+.5);return cl(base,.9+.1*r()-((x+b*5)%7===0?.07:0)-g)};
+ const paint=(base,seam)=>(x,y,r)=>{if(y%4===3)return cl(seam,1);const b=y>>2;if((x+b*6)%16===0)return cl(seam,1.08);return cl(base,.95+.05*r())};
+ P8(T.teak,wood([186,128,62],[96,62,30],.1));P8(T.mahog,wood([122,66,44],[60,32,22],.16));P8(T.oakp,wood([222,196,146],[150,122,84],.08));P8(T.cedar,wood([190,100,72],[110,52,36],.12));P8(T.ebony,wood([74,50,36],[34,22,16],.1));
+ P8(T.wpaint,paint([236,234,226],[176,176,172]));P8(T.bpaint,paint([38,56,100],[20,30,56]));P8(T.rpaint,paint([168,46,40],[100,26,22]));
+ P8(T.awn,(x,y,r)=>cl((x>>2)&1?[196,52,48]:[238,234,224],.92+.08*r()-(y===0||y===15?.1:0)));
+ P8(T.awns,(x,y,r)=>{if(y>=11){const u=(x%4)-1.5;if(y-11>2.6-u*u*.5)return null}return cl((x>>2)&1?[196,52,48]:[238,234,224],.92+.08*r())});
+ P8(T.bice,(x,y,r)=>{const st=((x*3+y*2)%13===0)||((x+y*5)%19===0);return st?cl([210,236,255],1):cl([92,150,232],.9+.1*r()+(x+y<8?.08:0))})}
 P8(T.plank,(x,y,r)=>{if(y%4===3)return cl([94,64,40],1);const b=y>>2;if(x===(b%2?3:12)&&y%4===1)return cl([62,62,66],1);return cl([188,140,86],.86+.12*r()-((x+b*5)%7===0?.08:0))});
 P8(T.ball,(x,y,r)=>{if((x===2||x===13)&&(y===2||y===13))return cl([196,198,204],1);if(!x||!y||x===15||y===15)return cl([42,44,48],1);return r()<.07?cl([156,80,40],.9+.2*r()):cl([74,76,82],.85+.25*r())});
 P8(T.mast,(x,y,r)=>(y===7||y===8)?cl([60,62,68],1):cl([212,178,118],(x%5===0?.85:.96)+.08*r()));
@@ -431,6 +442,7 @@ function iconCanvas(id){const c=document.createElement('canvas');c.width=c.heigh
   if(sh==='bed'){x.fillStyle='#b82c30';x.fillRect(1,7,14,4);x.fillStyle='#eeeae0';x.fillRect(11,5,4,2);x.fillStyle='#8c603a';x.fillRect(1,11,14,1);x.fillRect(1,12,2,2);x.fillRect(13,12,2,2);return c}if(sh==='stairs'){dI(0,8,16,8);dI(8,0,8,8);return c}
   if(sh==='fence'||sh==='gate'){dI(2,0,3,16);dI(11,0,3,16);dI(0,4,16,2);dI(0,10,16,2);return c}
   if(sh==='sign'){dI(1,2,14,9);dI(7,11,2,5);return c}
+  if(sh==='awning'){x.drawImage(atlas,T.awns%8*16,(T.awns>>3)*16,16,16,0,2,16,14);return c}
   x.drawImage(atlas,t%8*16,(t>>3)*16,16,16,0,0,16,16);return c}
  switch(id){
   case FIBRE:x.fillStyle='#2f6b2a';for(let i=0;i<5;i++)x.fillRect(3+i*2,2+(i%2)*2,1,12);x.fillStyle='#8fcf62';for(let i=0;i<5;i++)x.fillRect(4+i*2,3+(i%3),1,10);break;
@@ -621,7 +633,15 @@ function decorate(){const home=isHome(),r=rng((REG.x*911+REG.z*577+31)|0),sd=(RE
     let bx=X,bz=Z,bt=t+.5+r()*.8;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){if(dx*pdx+dz*pdz<0)continue;const t3=hmap[(Z+dz)*W+X+dx]+r()*.9;if(t3<bt){bt=t3;bx=X+dx;bz=Z+dz}}
     if(bx===X&&bz===Z){const fx=X+pdx,fz=Z+pdz;if(hmap[fz*W+fx]<=t+1){bx=fx;bz=fz}else break}pdx=Math.sign(bx-X);pdz=Math.sign(bz-Z);X=bx;Z=bz}}}
  // the far north: floes of sea ice and drifting icebergs (packed ice inside, clear ice skin, snow on top), most of each berg below water
- if(AK.cold>=2){const thr=AK.cold>=3?.5:.58;
+ if(AK.cold>=3){for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t<SEA)continue;// no trees this far north: bare snow, and an ice cap on the high ground
+   for(let y=t+1;y<Math.min(H,t+30);y++){const b=wb[idx(x,y,z)];if(b===LOG||b===NEEDLES||b===LEAVES||b===TALLGRASS||b===FERN||b===FLOWER_R||b===FLOWER_Y||b===BUSH||b===SHRUB||b===SAPLING)wb[idx(x,y,z)]=0}
+   if(t>SEA+12){const b=wb[idx(x,t,z)];if(b===SNOW||b===TURF||b===STONE||b===SOIL)wb[idx(x,t,z)]=fbm(x*.09,z*.09,sd+46)>.62?BICE:PICE}}
+  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t>=SEA-1)continue;
+   if(t<SEA-5&&fbm(x*.025,z*.025,sd+40)>.72)continue;// a polynya: open water kept clear by wind and current, where whales and seals breathe
+   const bl=fbm(x*.07,z*.07,sd+42);wb[idx(x,SEA-1,z)]=bl>.63?BICE:ICE;const rg=Math.abs(fbm(x*.02,z*.02,sd+41)-.5);
+   if(rg<.01){wb[idx(x,SEA,z)]=hash2(x,z,sd+43)<.5?PICE:ICE;if(rg<.004&&hash2(x,z,sd+44)<.5)wb[idx(x,SEA+1,z)]=ICE}// pressure ridges
+   else if(bl<.6&&fbm(x*.05,z*.05,sd+45)>.46)wb[idx(x,SEA,z)]=SNOWB}}
+ if(AK.cold>=2){const thr=AK.cold>=3?9:.5;
   for(let z=2;z<W-2;z++)for(let x=2;x<W-2;x++){const k=z*W+x,t=hmap[k];if(t>=SEA-1||zone[k]===1)continue;const n=fbm(x*.035,z*.035,sd+20)+(fbm(x*.15,z*.15,sd+21)-.5)*.12;
    if(n>thr){wb[idx(x,SEA-1,z)]=ICE;if(n>thr+.07&&hash2(x,z,sd+22)<.7)wb[idx(x,SEA,z)]=SNOWB}}
   const nb=4+(r()*5|0);for(let b=0;b<nb;b++){let cx=0,cz=0,ok=false;for(let tr=0;tr<40&&!ok;tr++){cx=20+r()*(W-40);cz=20+r()*(W-40);ok=hmap[(cz|0)*W+(cx|0)]<SEA-9}
@@ -743,6 +763,7 @@ const DLU={value:Array.from({length:8},()=>new THREE.Vector4(0,-999,0,1))};
 worldMat.onBeforeCompile=sh=>{sh.uniforms.uDay=DAYU;sh.uniforms.uDL=DLU;
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPd;').replace('#include <project_vertex>','#include <project_vertex>\nvWPd=(modelMatrix*vec4(transformed,1.0)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDay;uniform vec4 uDL[8];varying vec3 vWPd;').replace('#include <color_fragment>','float lg=vColor.g;for(int i=0;i<8;i++){lg=max(lg,(1.0-distance(vWPd,uDL[i].xyz)/uDL[i].w)*.95);}diffuseColor.rgb*=vColor.r*max(max(uDay*(1.0-vColor.b),lg),.035);diffuseColor.rgb*=mix(vec3(1.0),vec3(1.22,.96,.66),clamp(lg-uDay,0.0,1.0));')};
+const iceMat=new THREE.MeshBasicMaterial({map:atlasTex,vertexColors:true,transparent:true,opacity:.62,depthWrite:false});iceMat.onBeforeCompile=worldMat.onBeforeCompile;
 const lavaMat=new THREE.MeshBasicMaterial({map:atlasTex,vertexColors:true});
 lavaMat.onBeforeCompile=sh=>{sh.uniforms.uTime=TIMEU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPl;').replace('#include <project_vertex>','#include <project_vertex>\nvWPl=(modelMatrix*vec4(transformed,1.0)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTime;varying vec3 vWPl;').replace('#include <map_fragment>','vec2 tl=floor(vUv*vec2(8.0,16.0))/vec2(8.0,16.0);vec2 fr=fract(vUv*vec2(8.0,16.0)+vec2(sin(uTime*.35+vWPl.z*.9)*.12+uTime*.03,cos(uTime*.3+vWPl.x*.8)*.12));vec4 sampledDiffuseColor=texture2D(map,tl+clamp(fr,.004,.996)/vec2(8.0,16.0));diffuseColor*=sampledDiffuseColor;diffuseColor.rgb*=1.0+.25*sin(uTime*1.7+vWPl.x*1.3+vWPl.z);')
@@ -857,6 +878,8 @@ function shapeQuads(a,x,y,z,m,g,get=getB){const cx=x+.5,cz=z+.5,d=m.dir;
   for(const sd of[-1,1])boxQ(a,p=>[cx+(ax?sd*.44:0)+p[0],y+.5+p[1],cz+(ax?0:sd*.44)+p[2]],.06,.5,.06,m,g,[7,9,0,16],[7,9,7,9]);
   for(const ry of[.4,.78]){if(!m.open)boxQ(a,p=>[cx+p[0],y+ry+p[1],cz+p[2]],ax?.38:.05,.07,ax?.05:.38,m,g,[0,16,7,9],[0,16,7,9]);
    else for(const sd of[-1,1])boxQ(a,p=>[cx+(ax?sd*.38:.19)+p[0],y+ry+p[1],cz+(ax?.19:sd*.38)+p[2]],ax?.05:.19,.07,ax?.19:.05,m,g,[0,16,7,9],[0,16,7,9])}return}
+ if(m.shape==='awning'){boxQ(a,p=>[cx+p[0],y+.94+p[1],cz+p[2]],.5,.06,.5,m,g,[0,16,0,2],[0,16,0,16]);
+  for(const[a2,b2]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=get(x+a2,y,z+b2);if(n===AWNING)continue;boxQ(a,p=>[cx+a2*.48+p[0],y+.72+p[1],cz+b2*.48+p[2]],a2?.02:.5,.22,b2?.02:.5,m,g,[0,16,0,14],[0,16,0,2])}return}
  if(m.shape==='signpost'){boxQ(a,p=>[cx+p[0],y+.32+p[1],cz+p[2]],.06,.32,.06,m,g,[7,9,0,16],[7,9,7,9]);boxQ(a,p=>[cx+p[0],y+.86+p[1],cz+p[2]],d[0]?.035:.45,.27,d[1]?.035:.45,m,g,[0,16,4,12],[0,16,4,12]);return}
  if(m.shape==='sign'){const ox=cx-d[0]*.46,oz=cz-d[1]*.46;boxQ(a,p=>[ox+p[0],y+.55+p[1],oz+p[2]],d[0]?.035:.45,.28,d[1]?.035:.45,m,g,[0,16,4,12],[0,16,4,12]);return}
  if(m.shape==='torch'){const hy=.31,th=.38,cs=[6.5,9.5,0,16],ct=[6.5,9.5,1,4];
@@ -896,20 +919,20 @@ function applySky(a,sk){const p=a.p,c=a.c;for(let v=0;v<p.length;v+=3){const px=
   for(let dx=0;dx<2&&m<15;dx++)for(let dy=0;dy<2&&m<15;dy++)for(let dz=0;dz<2;dz++){const X=Math.floor(px)-dx,Y=Math.floor(py)-dy,Z=Math.floor(pz)-dz;if((X!==fx&&X!==fx+1)||(Y!==fy&&Y!==fy+1)||(Z!==fz&&Z!==fz+1))continue;const l=sk(X,Y,Z);if(l>m)m=l}
   c[v+2]=1-SKYK[m]}}
 function buildChunk(cx,cz){
- const a=newA(),wa=newA(),la=newA(),ll=[];
+ const a=newA(),wa=newA(),la=newA(),ga=newA(),ll=[];
  for(const i of lamps){const x=i%W,z=(i/W|0)%W;if(x>=cx*CS-12&&x<cx*CS+CS+12&&z>=cz*CS-12&&z<cz*CS+CS+12)ll.push([x+.5,(i/(W*W)|0)+.5,z+.5,MAT[wb[i]].light||8])}
  const light=(X,Y,Z)=>{let b=0;for(const l of ll){const d=Math.hypot(X+.5-l[0],Y+.5-l[1],Z+.5-l[2]);if(d<l[3])b=Math.max(b,1-d/l[3])}return b};
  for(let y=0;y<H;y++)for(let z=cz*CS;z<cz*CS+CS;z++)for(let x=cx*CS;x<cx*CS+CS;x++){
   const i=idx(x,y,z),id=wb[i];
-  if(id){const m=MAT[id];if(m.liquid){for(const f of FACES){const nb=getB(x+f.d[0],y+f.d[1],z+f.d[2]);if(nb===id||(nb&&MAT[nb].solid&&!MAT[nb].trans))continue;quad(la,x,y,z,f,m.tex[f.t],getB(x,y+1,z)===id?1:.86,1,false,null)}continue}if(m.plant){plantQuads(a,x,y,z,m.tex[0],m.light?1:ll.length?light(x,y,z):0);continue}if(m.post){postQuads(a,x,y,z,m,m.post,ll.length?light(x,y,z):0);continue}if(m.shape){shapeQuads(a,x,y,z,m,m.light?1:ll.length?light(x,y,z):0);continue}for(const f of FACES){const X=x+f.d[0],Y=y+f.d[1],Z=z+f.d[2],nb=getB(X,Y,Z);if(nb&&(!MAT[nb].trans||nb===id))continue;quad(a,x,y,z,f,m.tex[f.t],1,m.light?1:ll.length?light(X,Y,Z):0,false,aoOf(getB,x,y,z,f))}}
+  if(id){const m=MAT[id];if(m.liquid){for(const f of FACES){const nb=getB(x+f.d[0],y+f.d[1],z+f.d[2]);if(nb===id||(nb&&MAT[nb].solid&&!MAT[nb].trans))continue;quad(la,x,y,z,f,m.tex[f.t],getB(x,y+1,z)===id?1:.86,1,false,null)}continue}if(m.plant){plantQuads(a,x,y,z,m.tex[0],m.light?1:ll.length?light(x,y,z):0);continue}if(m.post){postQuads(a,x,y,z,m,m.post,ll.length?light(x,y,z):0);continue}if(m.shape){shapeQuads(a,x,y,z,m,m.light?1:ll.length?light(x,y,z):0);continue}for(const f of FACES){const X=x+f.d[0],Y=y+f.d[1],Z=z+f.d[2],nb=getB(X,Y,Z);if(nb&&(!MAT[nb].trans||nb===id))continue;quad(m.glassy?ga:a,x,y,z,f,m.tex[f.t],1,m.light?1:ll.length?light(X,Y,Z):0,false,m.glassy?null:aoOf(getB,x,y,z,f))}}
   else if(wet[i]){for(const f of FACES){if(f.d[1]<0)continue;const X=x+f.d[0],Y=y+f.d[1],Z=z+f.d[2];
    if(f.d[1]>0){if(y===SEA-1||getB(X,Y,Z)||isWet(X,Y,Z))continue}
    else if(!inW(X,Y,Z)||getB(X,Y,Z)||isWet(X,Y,Z))continue;
    quad(wa,x,y,z,f,-1,.88,0,true);if(RIVA[z*W+x]){const c=wa.c,n=c.length;for(let q=n-12;q<n;q+=3){c[q]*=1.3;c[q+1]*=1.02;c[q+2]*=.5}}}}}
- applySky(a,skyBox(cx*CS-8,cz*CS-8,CS+16));
+ {const sk=skyBox(cx*CS-8,cz*CS-8,CS+16);applySky(a,sk);if(ga.p.length)applySky(ga,sk)}
  const k=cx+','+cz,old=chunks.get(k);
- if(old){scene.remove(old.m,old.w);old.m.geometry.dispose();old.w.geometry.dispose();if(old.l){scene.remove(old.l);old.l.geometry.dispose()}}
- const m=new THREE.Mesh(toGeo(a),worldMat),w=new THREE.Mesh(toGeo(wa),waterMat);w.renderOrder=2;scene.add(m,w);let l=null;if(la.p.length){l=new THREE.Mesh(toGeo(la),lavaMat);scene.add(l)}chunks.set(k,{m,w,l})}
+ if(old){scene.remove(old.m,old.w);old.m.geometry.dispose();old.w.geometry.dispose();if(old.l){scene.remove(old.l);old.l.geometry.dispose()}if(old.g){scene.remove(old.g);old.g.geometry.dispose()}}
+ const m=new THREE.Mesh(toGeo(a),worldMat),w=new THREE.Mesh(toGeo(wa),waterMat);w.renderOrder=2;scene.add(m,w);let l=null;if(la.p.length){l=new THREE.Mesh(toGeo(la),lavaMat);scene.add(l)}let gm=null;if(ga.p.length){gm=new THREE.Mesh(toGeo(ga),iceMat);gm.renderOrder=3;scene.add(gm)}chunks.set(k,{m,w,l,g:gm})}
 function markDirty(x,z,r=1){for(const[a,b]of[[x-r,z-r],[x+r,z-r],[x-r,z+r],[x+r,z+r],[x,z]]){if(a<0||b<0||a>=W||b>=W)continue;dirty.add((a/CS|0)+','+(b/CS|0))}}
 
 // ---------- block edits and progressive flooding
@@ -943,7 +966,7 @@ function makeVessel(nx,ny,nz,cells){
 function removeVessel(v){scene.remove(v.group);const k=vessels.indexOf(v);if(k>=0)vessels.splice(k,1);if(P.ves===v)detach()}
 const vI=(v,x,y,z)=>(y*v.nz+z)*v.nx+x;
 const vGet=(v,x,y,z)=>(x<0||y<0||z<0||x>=v.nx||y>=v.ny||z>=v.nz)?0:v.cells[vI(v,x,y,z)];
-const airL=id=>!id||!MAT[id].tight,isPl=id=>id===PLANK||id===FPLANK;
+const airL=id=>!id||!MAT[id].tight,isPl=id=>id===FPLANK||PLANKS.has(id);
 // sail types: peak lift, parasitic drag and how far the sheet (or the yard's brace) can be hauled. Game-tuned values in the range of published sail-coefficient data
 // rig types: lift (cl), parasitic drag (cd0), drag flat across the wind (cdn: running), sheet/brace range in rad.
 // Triangles point highest; gaffs carry more drag aloft (twist); square sails brace only ~55-60 deg off square (yards ~30-35 deg to the centreline, stopped by the shrouds)
@@ -1421,7 +1444,7 @@ function waysStep(v,dt,R,buoy){const W_=v.ways;
  if(buoy>.6*v.M||simT-W_.t0>120){v.ways=null;toast(buoy>.6*v.M?`${v.name} is afloat.`:`${v.name} stopped on the ways.`);return false}
  const px=v.pos.x,py=v.pos.y,pz=v.pos.z;let need=-1e9,roll=0,sup=0;
  for(const c of v.contacts){const rx=R[0]*c[0]+R[1]*c[1]+R[2]*c[2],ry=R[3]*c[0]+R[4]*c[1]+R[5]*c[2],rz=R[6]*c[0]+R[7]*c[1]+R[8]*c[2];
-  const X=Math.floor(px+rx),Z=Math.floor(pz+rz),Y=py+ry;for(let y=Math.floor(Y+.6);y>=Math.floor(Y)-3;y--){const id=getB(X,y,Z);if(id&&MAT[id].solid){const t=y+1-Y;if(t>need)need=t;sup++;if(id===LOG||id===PALM||id===PLANK)roll++;break}}}
+  const X=Math.floor(px+rx),Z=Math.floor(pz+rz),Y=py+ry;for(let y=Math.floor(Y+.6);y>=Math.floor(Y)-3;y--){const id=getB(X,y,Z);if(id&&MAT[id].solid){const t=y+1-Y;if(t>need)need=t;sup++;if(id===LOG||id===PALM||PLANKS.has(id))roll++;break}}}
  // rollers keep her running; over bare ground the crew drag her more slowly; something higher than half a block ahead stops her
  if(need>.55){W_.u=0;if(!W_.warned){W_.warned=1;toast('Something is in the way of the ways: clear it or lay logs over it.')}}
  else{const tgt=roll?2:sup?.7:W_.u;W_.u+=clamp(tgt-W_.u,-dt*.8,dt*.8);if(v.push)W_.u=Math.max(W_.u,.5)}
@@ -1431,7 +1454,7 @@ function waysStep(v,dt,R,buoy){const W_=v.ways;
 let SCH_B=3,SCH_K0=11,SCH_K1=32;
 function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
  if(kind==='skiff'){const c=1,HW=[1,1,1,1,1,1,0];
-  HW.forEach((hw,z)=>{for(let x=c-hw;x<=c+hw;x++){S(x,0,z,PLANK);if(Math.abs(x-c)===hw||z===0)S(x,1,z,PLANK)}});
+  HW.forEach((hw,z)=>{for(let x=c-hw;x<=c+hw;x++){const ed=Math.abs(x-c)===hw||z===0;S(x,0,z,ed?WPAINT:OAKP);if(ed)S(x,1,z,TEAK)}});// white skiff, pale floorboards, varnished gunwale
   for(const z of[2,4]){S(-1,1,z,OAR);S(3,1,z,OAR)}S(c,0,-1,RUDDER);
   // boarding ladder on the transom, beside the rudder
   S(c+1,0,-1,LADDER_ZN);S(c+1,1,-1,LADDER_ZN)}
@@ -1443,7 +1466,7 @@ function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
    inside=(x,y,z)=>y>=1&&y<=top(z)&&z>=zmin(y)&&z<=zmax(y)&&Math.abs(x-c)<=Math.round(hw(z)*F[y]+.35);
   const HX=c+2,HZ=24;// the hatch
   for(let y=1;y<=DK+1;y++)for(let z=0;z<L;z++)for(let x=0;x<=2*c;x++){if(!inside(x,y,z))continue;if(x===HX&&z===HZ&&y===DK)continue;
-   const shell=NB.some(d=>!inside(x+d[0],y+d[1],z+d[2]));if(shell)S(x,y,z,PLANK);else if(y===2&&z>=8&&z<=38)S(x,y,z,STONE)}// lightship: permanent stone ballast in the bilge only, no cargo
+   const shell=NB.some(d=>!inside(x+d[0],y+d[1],z+d[2]));if(shell)S(x,y,z,y===top(z)&&inside(x-1,y,z)&&inside(x+1,y,z)?OAKP:y<=3?TEAK:y===top(z)?WPAINT:EBONY);else if(y===2&&z>=8&&z<=38)S(x,y,z,STONE)}// lightship: permanent stone ballast in the bilge only, no cargo
   for(let z=zmin(1);z<=zmax(1);z++)S(c,0,z,KEEL);
   // open rails along the deck edges
   for(let z=1;z<L;z++){const t=top(z),w=Math.round(hw(z)*F[t]+.35);if(w>=1&&z<=zmax(t)){S(c-w,t+1,z,FENCE);S(c+w,t+1,z,FENCE)}}
@@ -1457,8 +1480,8 @@ function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
   for(let z=34;z<=L+4;z++){const yb=z<FC?DK+2:z<L?top(z)+2:bs(z)+2,yt=Math.min(35,Math.round(36-(z-34)*1.45));for(let y=yb;y<=yt;y++)S(c,y,z,SAIL)}
   for(let z=2;z<=12;z++){for(let y=top(z)+3;y<=21;y++)S(c,y,z,SAIL);S(c,22,z,SPAR)}
   // hatch: a coaming round the opening, a ladder down into the cabin
-  S(HX-1,DK+1,HZ,PLANK);S(HX+1,DK+1,HZ,PLANK);S(HX,DK+1,HZ-1,PLANK);S(HX,DK+1,HZ+1,PLANK);
-  for(let y=3;y<=DK+1;y++)S(HX,y,HZ,LADDER_XN);for(let y=3;y<=5;y++)S(HX+1,y,HZ,PLANK);
+  S(HX-1,DK+1,HZ,TEAK);S(HX+1,DK+1,HZ,TEAK);S(HX,DK+1,HZ-1,TEAK);S(HX,DK+1,HZ+1,TEAK);
+  for(let y=3;y<=DK+1;y++)S(HX,y,HZ,LADDER_XN);for(let y=3;y<=5;y++)S(HX+1,y,HZ,MAHOG);
   // the cabin, on the ballast below: bunk, stove, chest, a lantern
   S(c-2,3,20,BED);S(c-2,3,21,BED_H);S(c-2,3,27,FURNACE);S(c+1,3,21,CHEST);S(c,5,23,LANTERN);S(c,5,27,LANTERN);
   // sweeps for working her in harbour and through tacks: eight a side over the rails in the waist
@@ -1474,7 +1497,7 @@ function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
   // two masts on the centreline, each with a crab-claw sail: narrow at the tack by the mast foot, opening up and aft into a wide head
   const sail=(mz)=>{for(let y=3;y<=10;y++)S(2,y,mz,MAST);for(let k=0;k<9;k++){const w=Math.round(1+3.5*k/8);for(let j=1;j<=w;j++)S(2,4+k,mz-j,SAIL)}};
   sail(16);sail(10);
-  S(1,3,3,BED);S(1,3,4,BED_H);S(3,3,3,CHEST);S(3,4,5,LANTERN);
+  S(1,3,3,BED);S(1,3,4,BED_H);S(3,3,3,CHEST);S(3,4,5,LANTERN);for(let z=2;z<=5;z++)for(let x=0;x<=2;x++)S(x,5,z,AWNING);S(0,4,3,FENCE);S(0,4,5,FENCE);for(const z of[2,5]){S(2,3,z,FENCE);S(2,4,z,FENCE)}
   for(const x of HX){S(x,0,-1,RUDDER);S(x,1,-1,RUDDER)}// steering paddles astern
   for(const z of[5,12]){S(-1,1,z,OAR);S(5,1,z,OAR)}// paddles for a calm
   for(let y=0;y<=2;y++)S(5,y,9,LADDER_XP)}
@@ -1486,7 +1509,7 @@ function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
    inside=(x,y,z)=>y>=1&&y<=DK&&z>=zmin(y)&&z<=zmax(y)&&Math.abs(x-c)<=Math.round(hw(z)*F[y]+.3);
   const HX=c+2,HZ=23;
   for(let y=1;y<=DK;y++)for(let z=0;z<L;z++)for(let x=0;x<=2*c;x++){if(!inside(x,y,z))continue;if(x===HX&&z===HZ&&y===DK)continue;
-   const shell=NB.some(d=>!inside(x+d[0],y+d[1],z+d[2]));if(shell)S(x,y,z,PLANK);else if(y<=SCH_B&&z>=12&&z<=32)S(x,y,z,y>2||y===2&&(z<19||z>25)?PLANK:STONE)}// lightship: fixed ballast low in the bilge, no stores or crew
+   const shell=NB.some(d=>!inside(x+d[0],y+d[1],z+d[2]));if(shell)S(x,y,z,y===DK&&inside(x-1,y,z)&&inside(x+1,y,z)?OAKP:y<=4?RPAINT:y===5?WPAINT:EBONY);else if(y<=SCH_B&&z>=12&&z<=32)S(x,y,z,y>2||y===2&&(z<19||z>25)?PLANK:STONE)}// lightship: fixed ballast low in the bilge, no stores or crew
   for(let z=zmin(0)+1;z<=zmax(0);z++)S(c,0,z,z>=SCH_K0&&z<=SCH_K1?BALLAST:KEEL);// iron ballast keel along the bottom of the keel
   for(let z=1;z<L;z++){const w=Math.round(hw(z)*F[DK]+.3);if(w>=1&&z>=zmin(DK)&&z<=zmax(DK)){S(c-w,DK+1,z,FENCE);if(z!==23)S(c+w,DK+1,z,FENCE)}}
   const bs=z=>DK+1+Math.floor((z-L)/4);for(let z=L;z<L+7;z++)S(c,bs(z),z,BSPRIT);
@@ -1498,19 +1521,19 @@ function template(kind){const L=[],S=(x,y,z,id)=>L.push([x,y,z,id]);
   // jumbo and jib: one triangle from the foremast head down to the bowsprit, clear of the spar
   for(let z=FM+1;z<=L+5;z++){const yb=z<L?DK+2:bs(z)+2,yt=Math.min(DK+30,Math.round(DK+31-(z-FM-1)*1.5));for(let y=yb;y<=yt;y++)S(c,y,z,SAIL)}
   // hatch and cabin below: bunk, stove, chest, lantern
-  S(HX-1,DK+1,HZ,PLANK);S(HX+1,DK+1,HZ,PLANK);S(HX,DK+1,HZ-1,PLANK);S(HX,DK+1,HZ+1,PLANK);
+  S(HX-1,DK+1,HZ,MAHOG);S(HX+1,DK+1,HZ,MAHOG);S(HX,DK+1,HZ-1,MAHOG);S(HX,DK+1,HZ+1,MAHOG);
   for(let y=SCH_B+1;y<=DK+1;y++)S(HX,y,HZ,LADDER_XN);
   S(c-2,SCH_B+1,20,BED);S(c-2,SCH_B+1,21,BED_H);S(c-2,SCH_B+1,26,FURNACE);S(c+1,SCH_B+1,20,CHEST);S(c,SCH_B+3,22,LANTERN);
   for(let y=0;y<=4;y++)S(c,y,y?zmin(y)-1:zmin(0),RUDDER);// boarding ladder over the starboard side amidships, from below the waterline up through a gap in the rail
   {const LZ=23;for(let y=3;y<=DK+1;y++)S(c+5,y,LZ,LADDER_XP)}}
  else{const c=2,HW=[1,2,2,2,2,2,2,2,2,2,1,1,0];
   for(let z=1;z<12;z++)S(c,0,z,z>=5&&z<=7?STONE:KEEL);
-  HW.forEach((hw,z)=>{for(let x=c-hw;x<=c+hw;x++){S(x,1,z,PLANK);if(Math.abs(x-c)===hw||z===0){S(x,2,z,PLANK);S(x,3,z,PLANK)}}});
+  HW.forEach((hw,z)=>{for(let x=c-hw;x<=c+hw;x++){const ed=Math.abs(x-c)===hw||z===0;S(x,1,z,ed?RPAINT:OAKP);if(ed){S(x,2,z,z===0?MAHOG:BPAINT);S(x,3,z,z===0?MAHOG:TEAK)}}});
   for(let y=2;y<=18;y++)S(c,y,10,MAST);
   for(let z=4;z<=9;z++)for(let y=5;y<=17;y++)S(c,y,z,SAIL);
   S(c,0,-1,RUDDER);S(c,1,-1,RUDDER);for(let y=1;y<=3;y++)S(c+1,y,-1,LADDER_ZN);
   for(const z of[3,5,7,9]){S(-1,2,z,OAR);S(5,2,z,OAR)}
-  S(3,2,2,BED);S(3,2,3,BED_H)}
+  S(3,2,2,BED);S(3,2,3,BED_H);for(let z=1;z<=4;z++){S(3,4,z,AWNING);S(4,4,z,AWNING)}}
  return vesselFromCells(L)}
 function spawnTemplate(kind,at,yaw){
  let p=at,ang=yaw;
@@ -1654,7 +1677,7 @@ const SP={
  wolf:{hp:4,spd:1.3,cspd:4.4,hab:[TURF,SOIL,SAND,DRY_TURF,STONE,BASALT,SNOW,CLAY,FARMLAND,MUD],r:.5,cy:.6,pack:[3,4],pred:{r:6,night:24,dmg:2,cd:1.2,noct:1,msg:'A wolf bites!'},drop:[[MEAT,1],[BONE,1]],msg:'Wolf: some meat and a bone.',build(){const g=new THREE.Group(),b=mc(0x7c7d84),d=mc(0x4a4b52),w=mc(0xd8d8dc);
   bx3(g,1,.42,.38,b,0,.62,0);bx3(g,.36,.34,.32,b,.6,.8,0);bx3(g,.24,.16,.18,w,.84,.74,0);bx3(g,.08,.14,.08,d,.56,1.02,.1);bx3(g,.08,.14,.08,d,.56,1.02,-.1);bx3(g,.5,.12,.12,b,-.7,.7,0).rotation.z=.5;
   for(const[p,q]of[[.36,.13],[.36,-.13],[-.36,.13],[-.36,-.13]])bx3(g,.12,.46,.12,d,p,.23,q);bx3(g,.04,.04,.04,mc(0xf0d040),.78,.86,.1);bx3(g,.04,.04,.04,mc(0xf0d040),.78,.86,-.1);return g}},
- bear:{hp:10,spd:.9,cspd:3.6,hab:[TURF,SOIL,SAND,DRY_TURF,STONE,BASALT,SNOW,CLAY,FARMLAND,MUD,ICE,PICE,SNOWB],r:.9,cy:.9,neutral:1,pred:{r:4,dmg:5,cd:1.6,msg:'A bear mauls you!'},drop:[[MEAT,4],[FIBRE,2]],msg:'Bear: 4 raw meat.',build(){const pol=AK.cold>=2,g=new THREE.Group(),b=mc(pol?0xe8e6dc:0x5a3c26),d=mc(pol?0xc8c4b8:0x3a2618);
+ bear:{hp:10,spd:.9,cspd:3.6,hab:[TURF,SOIL,SAND,DRY_TURF,STONE,BASALT,SNOW,CLAY,FARMLAND,MUD,ICE,PICE,SNOWB,BICE,GRAVEL],r:.9,cy:.9,neutral:1,pred:{r:4,dmg:5,cd:1.6,msg:'A bear mauls you!'},drop:[[MEAT,4],[FIBRE,2]],msg:'Bear: 4 raw meat.',build(){const pol=AK.cold>=2,g=new THREE.Group(),b=mc(pol?0xe8e6dc:0x5a3c26),d=mc(pol?0xc8c4b8:0x3a2618);
   bx3(g,1.8,1,1,b,0,1.05,0);bx3(g,.7,.8,.9,b,.6,1.2,0);bx3(g,.56,.56,.56,b,1.15,1.35,0);bx3(g,.26,.22,.3,d,1.5,1.25,0);bx3(g,.14,.14,.1,b,1.05,1.68,.2);bx3(g,.14,.14,.1,b,1.05,1.68,-.2);
   for(const[p,q]of[[.6,.3],[.6,-.3],[-.6,.3],[-.6,-.3]])bx3(g,.32,.62,.32,d,p,.31,q);bx3(g,.05,.05,.05,mc(0x111111),1.42,1.45,.14);bx3(g,.05,.05,.05,mc(0x111111),1.42,1.45,-.14);return g}},
  bigcat:{hp:6,spd:1.1,cspd:5,hab:[TURF,SOIL,SAND,DRY_TURF,STONE,BASALT,SNOW,CLAY,FARMLAND,MUD],r:.6,cy:.7,pred:{r:5,night:20,dmg:3,cd:1.4,noct:1,msg:'A jaguar pounces!'},drop:[[MEAT,2]],msg:'Jaguar: 2 raw meat.',build(){const g=new THREE.Group(),b=mc(0xc8984a),d=mc(0x3a2a18);
@@ -1692,7 +1715,7 @@ const SP={
   bx3(g,.6,.3,.6,m,0,0,0);for(let k=0;k<4;k++)bx3(g,.04,.7,.04,m,(k%2-.5)*.3,-.5,(k>>1)-.5>0?.15:-.15);return g}},
  seaturtle:{hp:0,marine:1,protect:1,spd:.9,len:1.2,sub:.7,deep:3,minD:2.5,pmax:.25,r:.7,cy:0,msg:'Sea turtle',build(){const g=new THREE.Group(),s_=mc(0x5a6a32),k=mc(0x9aa878);
   bx3(g,1,.3,.8,s_,0,0,0);bx3(g,.3,.2,.26,k,.6,0,0);const L=new THREE.Group(),R=new THREE.Group();L.position.set(.25,0,.4);R.position.set(.25,0,-.4);bx3(L,.3,.06,.5,k,0,0,.25);bx3(R,.3,.06,.5,k,0,0,-.25);g.add(L,R);g.userData.wings=[L,R];return g}},
- seal:{hp:2,spd:.7,hab:[SAND,STONE,SNOW,BASALT,ICE,PICE,SNOWB],r:.6,cy:.3,drop:[[MEAT,2]],msg:'Seal: 2 raw meat.',build(){const g=new THREE.Group(),b=mc(0x7d7f80),d=mc(0x55585a);
+ seal:{hp:2,spd:.7,hab:[SAND,STONE,SNOW,BASALT,ICE,PICE,SNOWB,BICE,GRAVEL],r:.6,cy:.3,drop:[[MEAT,2]],msg:'Seal: 2 raw meat.',build(){const g=new THREE.Group(),b=mc(0x7d7f80),d=mc(0x55585a);
   bx3(g,1.3,.42,.55,b,0,.22,0);bx3(g,.36,.34,.4,b,.76,.36,0);bx3(g,.12,.08,.1,d,.95,.32,0);bx3(g,.3,.06,.5,d,-.75,.06,0);bx3(g,.22,.06,.18,d,.3,.04,.32);bx3(g,.22,.06,.18,d,.3,.04,-.32);
   bx3(g,.04,.04,.04,mc(0x111111),.92,.44,.12);bx3(g,.04,.04,.04,mc(0x111111),.92,.44,-.12);return g}},
  elk:{hp:5,spd:1.7,hab:[TURF,SNOW,SOIL],r:.8,cy:1,drop:[[MEAT,3],[FIBRE,2]],msg:'Elk: 3 raw meat and some fibre.',build(){const g=new THREE.Group(),b=mc(0x6a4a30),d=mc(0x3a2a1c),a=mc(0xcab48a);
@@ -1740,6 +1763,56 @@ const SP={
  parrotfish:{hp:2,spd:1.1,water:1,r:.45,cy:0,drop:[[FISH,2]],msg:'Caught a parrotfish.',build(){const g=new THREE.Group(),b=mc(0x2ec4a8),p_=mc(0x3a6ae0),y=mc(0xf0d040);bx3(g,.7,.34,.16,b,0,0,0);const t=bx3(g,.18,.3,.05,p_,-.44,0,0);bx3(g,.16,.16,.17,y,.38,-.02,0);bx3(g,.5,.06,.17,p_,0,.18,0);bx3(g,.04,.04,.18,mc(0x111111),.3,.06,0);return g}},
  octopus:{hp:3,spd:.5,water:1,bottom:1,r:.4,cy:0,drop:[[FISH,2]],msg:'Caught an octopus.',build(){const g=new THREE.Group(),b=mc(0xc8583a),d=mc(0x9a3a28);bx3(g,.36,.36,.36,b,0,.28,0);const t=bx3(g,.2,.1,.2,d,0,.08,0);for(let k=0;k<8;k++){const a=k/8*6.28,l=bx3(g,.42,.06,.08,d,Math.cos(a)*.3,.04,Math.sin(a)*.3);l.rotation.y=-a}bx3(g,.06,.06,.06,mc(0xf8f0a0),.17,.36,.08);bx3(g,.06,.06,.06,mc(0xf8f0a0),.17,.36,-.08);return g}},
  lobster:{hp:2,spd:.4,water:1,bottom:1,r:.35,cy:0,drop:[[CRAB,1]],msg:'Caught a spiny lobster. Cook it like crab.',build(){const g=new THREE.Group(),b=mc(0x8a4a2a),d=mc(0xd8a050);bx3(g,.5,.14,.2,b,0,.08,0);const t=bx3(g,.24,.08,.22,b,-.34,.06,0);bx3(g,.04,.04,.6,d,.3,.14,0).rotation.y=.6;bx3(g,.04,.04,.6,d,.3,.14,0).rotation.y=-.6;for(let k=0;k<3;k++){bx3(g,.04,.04,.4,d,-.1+k*.12,.02,0)}return g}},
+ // polar animals
+ penguin:{hp:4,spd:.6,pack:[4,8],hab:[ICE,PICE,BICE,SNOWB,SNOW,STONE,SAND,GRAVEL],r:.3,cy:.4,drop:[[MEAT,1],[FEATHER,1]],msg:'Penguin: a little meat and a feather.',build(){const g=new THREE.Group(),k=mc(0x1a1c22),w=mc(0xf4f4f0),o=mc(0xf0a020);
+  bx3(g,.34,.6,.36,k,0,.38,0);bx3(g,.06,.5,.3,w,.17,.36,0);bx3(g,.26,.24,.26,k,.02,.78,0);bx3(g,.04,.12,.28,o,.13,.72,0);bx3(g,.14,.05,.06,mc(0x222222),.2,.78,0);bx3(g,.06,.05,.06,o,.25,.77,0);
+  bx3(g,.08,.36,.06,k,0,.42,.2);bx3(g,.08,.36,.06,k,0,.42,-.2);bx3(g,.14,.04,.1,o,.06,.02,.08);bx3(g,.14,.04,.1,o,.06,.02,-.08);return g}},
+ walrus:{hp:24,spd:.35,cspd:2.4,pack:[2,4],hab:[ICE,PICE,BICE,SNOWB,SNOW,STONE,SAND,GRAVEL],r:1,cy:.6,neutral:1,pred:{r:3,dmg:4,cd:1.8,msg:'A walrus gores you with its tusks!'},drop:[[MEAT,4],[LEATHER,2]],msg:'Walrus: 4 raw meat and hide.',build(){const g=new THREE.Group(),b=mc(0x8a5a44),d=mc(0x6a4232),t=mc(0xf0ead8);
+  bx3(g,1.8,.8,1,b,0,.42,0);bx3(g,.7,.7,.8,b,.9,.6,0);bx3(g,.36,.3,.6,mc(0xa87a62),1.25,.52,0);bx3(g,.05,.4,.05,t,1.32,.22,.14);bx3(g,.05,.4,.05,t,1.32,.22,-.14);bx3(g,.5,.08,.9,d,-1,.06,0);
+  bx3(g,.4,.08,.3,d,.4,.04,.55);bx3(g,.4,.08,.3,d,.4,.04,-.55);bx3(g,.04,.04,.04,mc(0x111111),1.22,.82,.2);bx3(g,.04,.04,.04,mc(0x111111),1.22,.82,-.2);return g}},
+ muskox:{hp:20,spd:.8,cspd:3,pack:[3,5],hab:[SNOW,SNOWB,TURF,STONE,GRAVEL,SOIL,DRY_TURF,ICE],r:.9,cy:.9,neutral:1,pred:{r:3,dmg:3,cd:1.6,msg:'A musk ox charges you!'},drop:[[MEAT,3],[LEATHER,2]],msg:'Musk ox: 3 raw meat and hide.',build(){const g=new THREE.Group(),b=mc(0x3e2e22),l=mc(0x5a4634),h=mc(0xd8ccb0);
+  bx3(g,1.4,.9,.9,b,0,.95,0);bx3(g,1.5,.5,1,l,0,.55,0);bx3(g,.5,.5,.5,b,.8,.95,0);bx3(g,.2,.12,.5,h,.85,1.25,0);bx3(g,.1,.3,.08,h,.9,1.02,.3);bx3(g,.1,.3,.08,h,.9,1.02,-.3);bx3(g,.16,.12,.3,mc(0xc8bca0),-.3,1.42,0);
+  for(const[p,q]of[[.45,.28],[.45,-.28],[-.45,.28],[-.45,-.28]])bx3(g,.16,.4,.16,mc(0xd8d0c0),p,.2,q);return g}},
+ caribou:{hp:14,spd:1.6,pack:[3,6],hab:[SNOW,SNOWB,TURF,STONE,GRAVEL,SOIL,DRY_TURF,ICE],r:.7,cy:.9,drop:[[MEAT,2],[LEATHER,1]],msg:'Caribou: 2 raw meat and hide.',build(){const g=new THREE.Group(),b=mc(0x8a7a66),d=mc(0x4a3e32),w=mc(0xeeeae0),a=mc(0xd8ccae);
+  bx3(g,1.2,.55,.5,b,0,1.05,0);bx3(g,.3,.5,.3,w,.6,1.35,0);bx3(g,.42,.26,.26,b,.8,1.62,0);bx3(g,.16,.14,.2,d,1.02,1.56,0);
+  for(const s_ of[-1,1]){bx3(g,.05,.5,.05,a,.68,1.98,s_*.12);bx3(g,.36,.05,.05,a,.8,2.2,s_*.18);bx3(g,.05,.3,.05,a,.95,2.1,s_*.24);bx3(g,.18,.05,.05,a,.82,1.85,s_*.1)}
+  bx3(g,.14,.14,.3,w,-.6,1.08,0);for(const[p,q]of[[.4,.15],[.4,-.15],[-.4,.15],[-.4,-.15]])bx3(g,.1,.8,.1,d,p,.4,q);return g}},
+ owl:{hp:2,fly:1,protect:1,pmsg:'Leave the snowy owl be.',r:.4,cy:0,build(){const g=new THREE.Group(),w=mc(0xf6f6f2),s_=mc(0x9a9a96);
+  bx3(g,.36,.26,.26,w,0,0,0);bx3(g,.22,.22,.24,w,.24,.06,0);bx3(g,.04,.06,.06,mc(0xf0c020),.36,.1,.06);bx3(g,.04,.06,.06,mc(0xf0c020),.36,.1,-.06);bx3(g,.06,.04,.04,mc(0x222222),.37,.02,0);
+  const L=new THREE.Group(),R=new THREE.Group();L.position.set(0,.04,.12);R.position.set(0,.04,-.12);bx3(L,.3,.03,.6,w,0,0,.3);bx3(L,.08,.035,.08,s_,.05,.001,.3);bx3(R,.3,.03,.6,w,0,0,-.3);bx3(R,.08,.035,.08,s_,.05,.001,-.3);g.add(L,R);g.userData.wings=[L,R];return g}},
+ lseal:{hp:16,marine:1,spd:2,len:3,sub:.4,deep:2.5,minD:3,pmax:.3,predw:{r:8,night:14,dmg:3,cd:1.6,msg:'A leopard seal bites!'},r:1,cy:0,drop:[[MEAT,3]],msg:'Leopard seal',build(){const g=new THREE.Group(),b=mc(0x5a6068),w=mc(0xb8bcc0),sp=mc(0x2a2e34);
+  bx3(g,2.2,.55,.6,b,0,0,0);bx3(g,2,.2,.5,w,0,-.22,0);bx3(g,.6,.5,.56,b,1.35,0,0);bx3(g,.3,.24,.4,b,1.75,-.06,0);for(let k=0;k<6;k++)bx3(g,.1,.04,.1,sp,-.8+k*.3,.28,(k%2-.5)*.3);
+  bx3(g,.6,.06,.24,b,.6,-.2,.4);bx3(g,.6,.06,.24,b,.6,-.2,-.4);const t=new THREE.Group();t.position.set(-1.1,0,0);bx3(t,.4,.08,.7,b,-.2,0,0);g.add(t);g.userData.tail=t;return g}},
+ otter:{hp:0,marine:1,protect:1,pmax:.1,spd:.5,len:1,sub:.02,deep:1.2,minD:1.5,pod:[2,4],r:.5,cy:0,msg:'Sea otters',build(){const g=new THREE.Group(),b=mc(0x5a4030),f=mc(0xd8c8b0);
+  bx3(g,.9,.22,.3,b,0,0,0);bx3(g,.24,.22,.26,f,.52,.04,0);bx3(g,.04,.04,.04,mc(0x111111),.62,.12,.07);bx3(g,.04,.04,.04,mc(0x111111),.62,.12,-.07);bx3(g,.12,.12,.08,f,.3,.14,0);
+  const t=new THREE.Group();t.position.set(-.45,0,0);bx3(t,.4,.08,.14,b,-.2,0,0);g.add(t);g.userData.tail=t;return g}},
+ // temperate and tropical land animals
+ sheep:{hp:8,spd:1,pack:[2,4],hab:[TURF,SOIL,DRY_TURF,STONE,SNOW,BASALT],r:.55,cy:.7,drop:[[MEAT,2],[WOOL_W,1]],msg:'Wild sheep: 2 raw meat and wool.',build(){const g=new THREE.Group(),w=mc(0xeeeae0),d=mc(0x2a2622);
+  bx3(g,.9,.6,.6,w,0,.72,0);bx3(g,.3,.32,.3,d,.55,.9,0);bx3(g,.2,.12,.32,w,.5,1.08,0);bx3(g,.1,.06,.12,d,.5,.94,.2);bx3(g,.1,.06,.12,d,.5,.94,-.2);for(const[p,q]of[[.3,.18],[.3,-.18],[-.3,.18],[-.3,-.18]])bx3(g,.12,.44,.12,d,p,.22,q);return g}},
+ hedgehog:{hp:3,spd:.5,protect:1,pmsg:'Leave the hedgehog be.',hab:[TURF,SOIL,DRY_TURF,FARMLAND],r:.2,cy:.15,build(){const g=new THREE.Group(),s_=mc(0x6a5040),f=mc(0xc8a888);
+  bx3(g,.36,.2,.28,s_,0,.14,0);for(let k=0;k<6;k++)bx3(g,.06,.06,.3,mc(0x4a3a2c),-.12+k*.05,.26,0);bx3(g,.12,.12,.14,f,.22,.1,0);bx3(g,.04,.04,.04,mc(0x111111),.3,.12,0);return g}},
+ heron:{hp:4,spd:.6,hab:[SAND,MUD,CLAY,TURF,STONE,GRAVEL],r:.3,cy:1,drop:[[MEAT,1],[FEATHER,2]],msg:'Heron: a little meat and feathers.',build(){const g=new THREE.Group(),gr=mc(0x9aa4ac),w=mc(0xe8ecee),d=mc(0x3a4048);
+  bx3(g,.5,.3,.28,gr,0,1.05,0);bx3(g,.06,.5,.06,w,.22,1.4,0);bx3(g,.16,.12,.12,w,.26,1.68,0);bx3(g,.24,.04,.04,mc(0xe0b030),.44,1.66,0);bx3(g,.2,.03,.03,d,.2,1.74,0);bx3(g,.3,.06,.26,d,-.3,1,0);
+  bx3(g,.04,.9,.04,mc(0x8a7a50),0,.45,.06);bx3(g,.04,.9,.04,mc(0x8a7a50),0,.45,-.06);return g}},
+ iguana:{hp:4,spd:.9,hab:[SAND,BASALT,STONE,TURF,DRY_TURF],r:.3,cy:.1,drop:[[MEAT,1]],msg:'Iguana: a little meat.',build(){const g=new THREE.Group(),b=mc(VOLC?0x2a2c2e:0x4a9a3a),d=mc(VOLC?0x6a3a34:0x2a6a2a);
+  bx3(g,.7,.16,.24,b,0,.12,0);bx3(g,.22,.14,.18,b,.44,.14,0);bx3(g,.7,.08,.08,b,-.68,.08,0);for(let k=0;k<6;k++)bx3(g,.06,.08,.03,d,.4-k*.14,.24,0);for(const[p,q]of[[.22,.16],[.22,-.16],[-.2,.16],[-.2,-.16]])bx3(g,.08,.1,.12,b,p,.05,q);return g}},
+ tapir:{hp:14,spd:.8,pack:[1,2],hab:[TURF,SOIL,MUD,DRY_TURF],r:.7,cy:.8,drop:[[MEAT,3],[LEATHER,1]],msg:'Tapir: 3 raw meat and hide.',build(){const g=new THREE.Group(),b=mc(0x2a2a2e),w=mc(0xd8d8d4);
+  bx3(g,1.2,.6,.6,b,0,.78,0);bx3(g,.5,.62,.62,w,-.15,.8,0);bx3(g,.4,.4,.4,b,.75,.85,0);bx3(g,.24,.12,.12,b,1.04,.74,0);bx3(g,.08,.1,.06,b,.7,1.1,.14);bx3(g,.08,.1,.06,b,.7,1.1,-.14);
+  for(const[p,q]of[[.4,.2],[.4,-.2],[-.4,.2],[-.4,-.2]])bx3(g,.14,.5,.14,b,p,.25,q);return g}},
+ pelican:{hp:2,fly:1,protect:1,pmsg:'Leave the pelicans be.',r:.5,cy:0,build(){const g=new THREE.Group(),w=mc(0xf0eee8),gr=mc(0x8a8e92),y=mc(0xf0b040);
+  bx3(g,.6,.24,.24,w,0,0,0);bx3(g,.18,.16,.16,w,.38,.06,0);bx3(g,.4,.06,.08,y,.62,.02,0);bx3(g,.3,.08,.07,mc(0xf08a50),.56,-.05,0);bx3(g,.2,.04,.2,w,-.38,0,0);
+  const L=new THREE.Group(),R=new THREE.Group();L.position.set(0,.04,.1);R.position.set(0,.04,-.1);bx3(L,.32,.03,.9,w,0,0,.45);bx3(L,.12,.035,.5,gr,-.1,.001,.65);bx3(R,.32,.03,.9,w,0,0,-.45);bx3(R,.12,.035,.5,gr,-.1,.001,-.65);g.add(L,R);g.userData.wings=[L,R];return g}},
+ // more sea life
+ hammer:{hp:20,marine:1,spd:2.2,len:3.6,sub:.45,deep:3,minD:5,pmax:.3,predw:{r:9,night:26,dmg:3,cd:1.5,noct:1,msg:'A hammerhead bites!'},r:1.2,cy:0,drop:[[FISH,3]],msg:'Hammerhead shark',build(){const g=new THREE.Group(),b=mc(0x6c7a74),w=mc(0xdfe3e0);
+  bx3(g,2.2,.56,.58,b,0,0,0);bx3(g,.7,.4,.42,b,1.4,-.04,0);bx3(g,.3,.14,1.3,b,1.85,-.04,0);bx3(g,.06,.06,.06,mc(0x111111),1.88,.02,.64);bx3(g,.06,.06,.06,mc(0x111111),1.88,.02,-.64);bx3(g,1.8,.16,.48,w,.4,-.28,0);
+  bx3(g,.5,1,.1,b,.2,.7,0).rotation.z=-.3;bx3(g,.7,.06,.4,b,.7,-.25,.45).rotation.y=-.4;bx3(g,.7,.06,.4,b,.7,-.25,-.45).rotation.y=.4;
+  const t=new THREE.Group();t.position.set(-1.1,0,0);bx3(t,.6,.34,.28,b,-.3,0,0);bx3(t,.3,1.1,.08,b,-.7,.15,0).rotation.z=.35;g.add(t);g.userData.tail=t;return g}},
+ stingray:{hp:3,spd:.5,water:1,bottom:1,r:.45,cy:0,drop:[[FISH,2]],msg:'Caught a stingray. Mind the barb.',build(){const g=new THREE.Group(),b=mc(0x8a7a5a),s_=mc(0x5a4a34);
+  bx3(g,.8,.08,.8,b,0,0,0);bx3(g,.7,.04,.04,s_,-.7,0,0);bx3(g,.5,.06,.5,s_,0,.04,0);bx3(g,.04,.04,.04,mc(0x111111),.2,.07,.1);bx3(g,.04,.04,.04,mc(0x111111),.2,.07,-.1);return g}},
+ puffer:{hp:2,spd:.5,water:1,r:.3,cy:0,drop:[[FISH,1]],msg:'Caught a pufferfish. Never eat the liver.',build(){const g=new THREE.Group(),b=mc(0xd8c070),w=mc(0xf4f0e0);
+  bx3(g,.36,.3,.3,b,0,0,0);bx3(g,.1,.16,.04,b,-.24,0,0);bx3(g,.3,.1,.31,w,0,-.12,0);for(const[p,q,r_]of[[0,.17,0],[.1,.15,.1],[-.1,.15,-.1],[0,0,.17],[0,0,-.17]])bx3(g,.04,.04,.04,mc(0x6a5a30),p,q,r_);bx3(g,.04,.04,.31,mc(0x111111),.14,.05,0);return g}},
+ seahorse:{hp:1,spd:.2,water:1,protect:1,pmsg:'Seahorses are protected here.',r:.2,cy:0,build(){const g=new THREE.Group(),c=mc([0xf0a030,0xe05a70,0xd8d040][Math.random()*3|0]);
+  bx3(g,.08,.26,.12,c,0,0,0);bx3(g,.06,.16,.06,c,-.02,-.2,0);bx3(g,.1,.08,.1,c,.06,.15,0);bx3(g,.1,.03,.03,c,.13,.14,0);return g}},
  fish:{hp:1,spd:1.2,water:1,r:.35,cy:0,drop:[[FISH,1]],msg:'Caught a reef fish.',build(c){const g=new THREE.Group(),m=mc(c);bx3(g,.42,.2,.11,m,0,0,0);const t=bx3(g,.14,.2,.04,m,-.27,0,0);bx3(g,.12,.08,.02,mc(0xffffff),.02,.12,0);bx3(g,.03,.03,.12,mc(0x111111),.15,.03,0);return g}}};
 const FISHC=[0xff8a2a,0x3a8ae0,0xf4d03a,0x5ad0c0,0xe05a9a,0x9a5ae0,0x4ad060,0xf06040];
 for(const[k,h]of Object.entries({crab:3,boar:10,goat:10,fowl:4,wolf:8,bear:30,bigcat:20,deer:10,rabbit:3,fox:8,puffin:2,monkey:6,flamingo:4,tortoise:6,frog:2,lizard:2,gull:2,shark:20,seal:10,elk:16,parrot:2,croc:24,piranha:2,capybara:8,toucan:2,fish:1,polar:30}))if(SP[k])SP[k].hp=h;
@@ -1955,7 +2028,7 @@ const clockTxt=()=>{const m=Math.floor(tod*1440);return`Day ${dayN}, ${String(Ma
 
 // ---------- inventory, crafting, UI
 let mode=null,playing=false,uiOpen=false,locked=false,noLock=false,sel=0;
-const ALLB=[BSPRIT,FIGURE,SLAB_P,SLAB_S,STAIR_P_XP,STAIR_S_XP,FENCE,GATE_X,SIGN_XP,PLANK,FPLANK,LOG,PALM,STONE,MAST,MAST_S,SPAR,SAIL,OAR,RUDDER,KEEL,BALLAST,SBRICK,BRICK,BASALT,GLASS,THATCH,DOOR,BED,CHEST,LADDER_XP,SAPLING,TORCH,LANTERN,FURNACE,SAND,SOIL,CLAY,MUD,CORAL,LEAVES,FROND,ORE,COAL_ORE,TURF,DRY_TURF,BUSH,KELP,FLOWER_R,FLOWER_Y,TALLGRASS,FERN,SHRUB,FARMLAND,BOOKS,NEEDLES,COBBLE,MOSSY,STILE,SANDST,GRAVEL,OBSID,ICE,PICE,SNOWB,WOOL_W,WOOL_R,WOOL_Y,HAY,PUMPKIN,MELON,CACTUS,TARPL,IRONBLK,COALBLK,SEALH,MUSH_R,MUSH_B,BRAIN,TUBE,FIREC,FAN,SEAGR,ANEM,SPONGE,LAVA];
+const ALLB=[BSPRIT,FIGURE,SLAB_P,SLAB_S,STAIR_P_XP,STAIR_S_XP,FENCE,GATE_X,SIGN_XP,PLANK,TEAK,MAHOG,OAKP,CEDAR,EBONY,WPAINT,BPAINT,RPAINT,AWNING,FPLANK,LOG,PALM,STONE,MAST,MAST_S,SPAR,SAIL,OAR,RUDDER,KEEL,BALLAST,SBRICK,BRICK,BASALT,GLASS,THATCH,DOOR,BED,CHEST,LADDER_XP,SAPLING,TORCH,LANTERN,FURNACE,SAND,SOIL,CLAY,MUD,CORAL,LEAVES,FROND,ORE,COAL_ORE,TURF,DRY_TURF,BUSH,KELP,FLOWER_R,FLOWER_Y,TALLGRASS,FERN,SHRUB,FARMLAND,BOOKS,NEEDLES,COBBLE,MOSSY,STILE,SANDST,GRAVEL,OBSID,ICE,PICE,BICE,SNOWB,WOOL_W,WOOL_R,WOOL_Y,HAY,PUMPKIN,MELON,CACTUS,TARPL,IRONBLK,COALBLK,SEALH,MUSH_R,MUSH_B,BRAIN,TUBE,FIREC,FAN,SEAGR,ANEM,SPONGE,LAVA];
 const ALLI=[SWORD_W,SWORD_S,SWORD_I,SWORD_O,BOW,ARROW,HELM_L,CHEST_L,LEGS_L,BOOTS_L,HELM_I,CHEST_I,LEGS_I,BOOTS_I,LEATHER,FEATHER,FLINT,MELON_S,HOE_W,HOE_S,SEEDS,WHEAT,BREAD,BONE,PICK_W,PICK_S,PICK_I,AXE_W,AXE_S,AXE_I,SHOV_W,SHOV_S,SHOV_I,IRON,FIBRE,STICK,COAL,BERRY,COCO,FISH,FISH_C,CRAB,CRAB_C,MEAT,MEAT_C,SEAWEED,SASHIMI,SUSHI,KNIFE,ROD,PLANE,SAILKIT];
 const HOT=[0,0,0,0,0,0,0,0,0],inv={},ICON={},ICV={};
 for(const id of[...ALLB,...ALLI]){ICV[id]=iconCanvas(id);ICON[id]=ICV[id].toDataURL()}
@@ -1985,7 +2058,10 @@ const RECIPES=[
  {out:BREAD,n:1,inp:[[WHEAT,3]],fur:1},{out:BOOKS,n:1,inp:[[PLANK,6],[FIBRE,3]]},{out:TORCH,n:2,inp:[[BONE,1],[FIBRE,1]]},
  {out:COBBLE,n:4,inp:[[STONE,4]]},{out:STONE,n:1,inp:[[COBBLE,1],[COAL,1]],fur:1},{out:MOSSY,n:2,inp:[[COBBLE,2],[SEAWEED,1]]},{out:STILE,n:4,inp:[[STONE,4]]},{out:SANDST,n:1,inp:[[SAND,4]]},
  {out:WOOL_W,n:1,inp:[[FIBRE,4]]},{out:WOOL_R,n:1,inp:[[WOOL_W,1],[BERRY,1]]},{out:WOOL_Y,n:1,inp:[[WOOL_W,1],[FLOWER_Y,1]]},{out:HAY,n:1,inp:[[WHEAT,9]]},{out:WHEAT,n:9,inp:[[HAY,1]]},
- {out:TARPL,n:4,inp:[[PLANK,4],[COAL,1]]},{out:SEALH,n:1,inp:[[TARPL,3]]},{out:IRONBLK,n:1,inp:[[IRON,9]]},{out:IRON,n:9,inp:[[IRONBLK,1]]},{out:COALBLK,n:1,inp:[[COAL,9]]},{out:COAL,n:9,inp:[[COALBLK,1]]},
+ {out:TARPL,n:4,inp:[[PLANK,4],[COAL,1]]},{out:SEALH,n:1,inp:[[TARPL,3]]},{out:TEAK,n:4,inp:[[PALM,1]]},{out:MAHOG,n:4,inp:[[PLANK,4],[CLAY,1]]},{out:OAKP,n:4,inp:[[PLANK,4],[SAND,1]]},{out:CEDAR,n:4,inp:[[PLANK,4],[FLOWER_R,1]]},
+ {out:EBONY,n:4,inp:[[PLANK,4],[COAL,2]]},{out:WPAINT,n:4,inp:[[PLANK,4],[BONE,1]]},{out:BPAINT,n:4,inp:[[PLANK,4],[TUBE,1]]},{out:RPAINT,n:4,inp:[[PLANK,4],[FIREC,1]]},
+ {out:AWNING,n:4,inp:[[WOOL_R,1],[WOOL_W,1],[STICK,2]]},{out:AWNING,n:2,inp:[[SAIL,2],[STICK,2]]},{out:BICE,n:1,inp:[[PICE,9]]},
+ ...[TEAK,MAHOG,OAKP,CEDAR,EBONY,WPAINT,BPAINT,RPAINT].map(w=>({out:PLANK,n:1,inp:[[w,1]]})),{out:IRONBLK,n:1,inp:[[IRON,9]]},{out:IRON,n:9,inp:[[IRONBLK,1]]},{out:COALBLK,n:1,inp:[[COAL,9]]},{out:COAL,n:9,inp:[[COALBLK,1]]},
  {out:SWORD_O,n:1,inp:[[OBSID,2],[STICK,1]]},
  {out:BOW,n:1,inp:[[STICK,3],[FIBRE,3]]},{out:ARROW,n:4,inp:[[FLINT,1],[STICK,1],[FEATHER,1]]},{out:ARROW,n:2,inp:[[STONE,1],[STICK,1],[FEATHER,1]]},
  {out:HELM_L,n:1,inp:[[LEATHER,5]]},{out:CHEST_L,n:1,inp:[[LEATHER,8]]},{out:LEGS_L,n:1,inp:[[LEATHER,7]]},{out:BOOTS_L,n:1,inp:[[LEATHER,4]]},
@@ -2062,8 +2138,8 @@ function breakDrops(id){switch(id){
 const KIND={};for(const id of[SLAB_S,STAIR_S_XP,STAIR_S_XN,STAIR_S_ZP,STAIR_S_ZN,STONE,BASALT,ORE,COAL_ORE,BRICK,SBRICK,FURNACE,CORAL,BALLAST])KIND[id]='pick';
 for(let k=0;k<16;k++)KIND[DOOR2+k]="axe";KIND[BSPRIT]="axe";
 for(const id of[FIGURE,SLAB_P,STAIR_P_XP,STAIR_P_XN,STAIR_P_ZP,STAIR_P_ZN,FENCE,GATE_X,GATE_Z,GATE_XO,GATE_ZO,SIGN_XP,SIGN_XN,SIGN_ZP,SIGN_ZN,LOG,PALM,PLANK,FPLANK,MAST,MAST_S,SPAR,KEEL,FKEEL,OAR,RUDDER,DOOR,DOOR_O,CHEST,BED,BED_H,LADDER_XP,LADDER_XN,LADDER_ZP,LADDER_ZN])KIND[id]='axe';
-for(const id of[SOIL,SAND,TURF,DRY_TURF,CLAY,SNOW,MUD,GRAVEL,SNOWB])KIND[id]='shovel';for(const id of[COBBLE,MOSSY,STILE,SANDST,OBSID,ICE,PICE,IRONBLK,COALBLK,BRAIN,TUBE,FIREC])KIND[id]='pick';for(const id of[SEALH,TARPL,PUMPKIN,MELON,SIGNP_XP,SIGNP_XN,SIGNP_ZP,SIGNP_ZN])KIND[id]='axe';
-const HARD={[OBSID]:16,[COBBLE]:2.5,[MOSSY]:2.5,[STILE]:2.5,[SANDST]:1.2,[ICE]:.5,[PICE]:.6,[IRONBLK]:5,[COALBLK]:4,[GRAVEL]:.7,[SNOWB]:.3,[WOOL_W]:.6,[WOOL_R]:.6,[WOOL_Y]:.6,[HAY]:.5,[PUMPKIN]:1,[MELON]:1,[CACTUS]:.4,[BRAIN]:1.2,[TUBE]:1.2,[FIREC]:1.2,[SPONGE]:.5,[LAVA]:0,[LOG]:2,[PALM]:2,[STONE]:2.5,[SBRICK]:2.5,[BRICK]:2.5,[BASALT]:3,[COAL_ORE]:3,[ORE]:3.5,[FURNACE]:3,[CORAL]:1.5,[BALLAST]:4,[LEAVES]:.25,[FROND]:.25,[SAIL]:.4,[THATCH]:.4,[GLASS]:.4,[CLAY]:.8,[MUD]:.7};
+for(const id of[SOIL,SAND,TURF,DRY_TURF,CLAY,SNOW,MUD,GRAVEL,SNOWB])KIND[id]='shovel';for(const id of[COBBLE,MOSSY,STILE,SANDST,OBSID,ICE,PICE,BICE,IRONBLK,COALBLK,BRAIN,TUBE,FIREC])KIND[id]='pick';for(const id of[TEAK,MAHOG,OAKP,CEDAR,EBONY,WPAINT,BPAINT,RPAINT,AWNING,SEALH,TARPL,PUMPKIN,MELON,SIGNP_XP,SIGNP_XN,SIGNP_ZP,SIGNP_ZN])KIND[id]='axe';
+const HARD={[BICE]:.8,[AWNING]:.3,[OBSID]:16,[COBBLE]:2.5,[MOSSY]:2.5,[STILE]:2.5,[SANDST]:1.2,[ICE]:.5,[PICE]:.6,[IRONBLK]:5,[COALBLK]:4,[GRAVEL]:.7,[SNOWB]:.3,[WOOL_W]:.6,[WOOL_R]:.6,[WOOL_Y]:.6,[HAY]:.5,[PUMPKIN]:1,[MELON]:1,[CACTUS]:.4,[BRAIN]:1.2,[TUBE]:1.2,[FIREC]:1.2,[SPONGE]:.5,[LAVA]:0,[LOG]:2,[PALM]:2,[STONE]:2.5,[SBRICK]:2.5,[BRICK]:2.5,[BASALT]:3,[COAL_ORE]:3,[ORE]:3.5,[FURNACE]:3,[CORAL]:1.5,[BALLAST]:4,[LEAVES]:.25,[FROND]:.25,[SAIL]:.4,[THATCH]:.4,[GLASS]:.4,[CLAY]:.8,[MUD]:.7};
 function hardOf(id){const m=MAT[id];if(!m||m.plant||m.light&&m.shape)return 0;if(HARD[id]!==undefined)return HARD[id];const k=KIND[id];return k==='shovel'?.7:k==='axe'?1.5:k==='pick'?2.5:.8}
 function mineTime(id,hid){const h=hardOf(id);if(h<=0)return 0;const k=KIND[id],tl=TOOLS[hid];let t=h*1.5;if(tl&&tl.k===k)t/=[1,2,4,6][tl.t];else if(k==='pick')t*=3.3;return t}
 function canHarvest(id,hid){if(KIND[id]!=='pick'||id===CORAL||id===BRAIN||id===TUBE||id===FIREC||id===ICE)return true;const tl=TOOLS[hid];return!!tl&&tl.k==='pick'&&(id!==ORE&&id!==IRONBLK||tl.t>=2)&&(id!==OBSID||tl.t>=3)}
@@ -2646,7 +2722,7 @@ const SND=(()=>{let ac=null,master=null,on=localStorage.getItem('sc-sound')!=='o
  function tone(f0,f1,dur,vol,type='sine',t0=0,dest=null,att=.01){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(dest||bus||master);o.start(t);o.stop(t+dur+.05)}
  // creatures and combat: a voiced growl (detuned saws through a low filter), squeals and grunts pitched by the size of the animal
- const SIZE={bear:.55,croc:.5,shark:.6,bigcat:.75,wolf:.9,boar:.8,elk:.7,deer:1,goat:1.1,seal:.9,capybara:1,fox:1.3,monkey:1.5,rabbit:1.9,fowl:1.8,crab:2,lizard:2,frog:1.7};
+ const SIZE={penguin:1.6,walrus:.5,muskox:.6,caribou:.8,sheep:1.1,heron:1.4,iguana:1.7,tapir:.8,lseal:.7,hammer:.6,bear:.55,croc:.5,shark:.6,bigcat:.75,wolf:.9,boar:.8,elk:.7,deer:1,goat:1.1,seal:.9,capybara:1,fox:1.3,monkey:1.5,rabbit:1.9,fowl:1.8,crab:2,lizard:2,frog:1.7};
  function voice(f,dur,vol,rough){if(!ac)return;const t=ac.currentTime,fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f*6;fl.Q.value=4;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.0005,t+dur);fl.connect(g).connect(bus||master);
   for(const dt_ of[0,7,-5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*(1+dt_/100),t);o.frequency.linearRampToValueAtTime(f*(1+dt_/100)*(.8+Math.random()*.15),t+dur);const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=rough;lg.gain.value=f*.12;lfo.connect(lg).connect(o.frequency);o.connect(fl);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}}
  function growl(kind){const k=SIZE[kind]||1;voice(70/k,.7,.35,22);burst(300/k,1,.3,.3,'lowpass')}
@@ -2924,7 +3000,7 @@ function populate(){for(const m of MOBS)scene.remove(m.mesh);MOBS.length=0;
  for(const k in SP)MSPOTS[k]=[];
  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k],zn=zone[k],b=wb[idx(x,t,z)],bi=biomeA[k],up=getB(x,t+1,z);const clear=!up||!MAT[up].solid;
   const cold=AK.cold>0,trop=AK.trop>0||isHome();
-  if(t<SEA-8&&x>20&&z>20&&x<W-20&&z<W-20&&hash2(x,z,91)<.05){const dp=SEA-1-t;if(dp>=8)MSPOTS.whale.push([x,z]);if(dp>=6)MSPOTS.orca.push([x,z]);MSPOTS.dolphin.push([x,z]);if(dp<20)MSPOTS.manta.push([x,z])}
+  if(t<SEA-8&&x>20&&z>20&&x<W-20&&z<W-20&&hash2(x,z,91)<.05&&!wb[idx(x,SEA-1,z)]){const dp=SEA-1-t;if(cold)MSPOTS.lseal.push([x,z]);if(dp>=8)MSPOTS.whale.push([x,z]);if(dp>=6)MSPOTS.orca.push([x,z]);MSPOTS.dolphin.push([x,z]);if(dp<20)MSPOTS.manta.push([x,z])}
   if((zn===1||zn===4||zn===5)&&t>=SEA&&clear&&cold){if((b===SAND||b===STONE||b===SNOW)&&t<=SEA+2)MSPOTS.seal.push([x,z]);if((b===TURF||b===SNOW)&&(bi===9||bi===2||bi===8))MSPOTS.elk.push([x,z])}
   if((zn===1||zn===4||zn===5)&&t>=SEA&&clear&&trop&&b===TURF&&(bi===6||bi===1))MSPOTS.parrot.push([x,z]);
   const land=(zn===1||zn===4||zn===5)&&t>=SEA&&clear,AT=AK.trop>0,HM=isHome();
@@ -2938,8 +3014,17 @@ function populate(){for(const m of MOBS)scene.remove(m.mesh);MOBS.length=0;
    if((AT||HM)&&(bi===7||bi===2||bi===5)&&gr)MSPOTS.tortoise.push([x,z]);
    if(!cold&&(bi===7||bi===3)&&(b===DRY_TURF||b===STONE||b===SAND||b===BASALT))MSPOTS.lizard.push([x,z]);
    if(!(AK.cold>=2)&&gr&&t<=SEA+3&&(isWet(x+2,SEA-1,z)||isWet(x-2,SEA-1,z)||isWet(x,SEA-1,z+2)||isWet(x,SEA-1,z-2))&&zone[z*W+x]!==2)MSPOTS.frog.push([x,z]);
-   if(t<=SEA+3&&hash2(x,z,93)<.2)MSPOTS.gull.push([x,z])}
-  if(t<SEA-5&&x>12&&z>12&&x<W-12&&z<W-12&&hash2(x,z,94)<.05){if(zn===0&&(AT||HM||!cold))MSPOTS.shark.push([x,z]);if(!cold||AK.cold<2)MSPOTS.jelly.push([x,z]);if(!cold)MSPOTS.seaturtle.push([x,z])}
+   if(t<=SEA+3&&hash2(x,z,93)<.2)MSPOTS.gull.push([x,z]);
+   if(cold&&gr){MSPOTS.muskox.push([x,z]);MSPOTS.caribou.push([x,z])}
+   if(cold&&t<=SEA+5&&hash2(x,z,84)<.3)MSPOTS.owl.push([x,z]);
+   if(AK.cold>=2&&t<=SEA+2&&(b===SNOW||b===GRAVEL||b===STONE||b===SAND)){MSPOTS.penguin.push([x,z]);MSPOTS.walrus.push([x,z])}
+   if(!AT&&AK.cold<2&&gr&&(bi===2||bi===3||bi===8||bi===9))MSPOTS.sheep.push([x,z]);
+   if(!cold&&!AT&&gr&&(bi===1||bi===2))MSPOTS.hedgehog.push([x,z]);
+   if(AK.cold<2&&t<=SEA+1&&(b===SAND||b===MUD||b===CLAY||b===TURF)&&nearWater(x,z,2))MSPOTS.heron.push([x,z]);
+   if((AT||HM)&&(b===SAND||b===BASALT||b===STONE)&&t<=SEA+5)MSPOTS.iguana.push([x,z]);
+   if(AT&&gr&&(bi===6||bi===1))MSPOTS.tapir.push([x,z]);
+   if((AT||HM)&&t<=SEA+3&&hash2(x,z,87)<.2)MSPOTS.pelican.push([x,z])}
+  if(t<SEA-5&&x>12&&z>12&&x<W-12&&z<W-12&&hash2(x,z,94)<.05){if(zn===0&&(AT||HM||!cold))MSPOTS.shark.push([x,z]);if(zn===0&&AT)MSPOTS.hammer.push([x,z]);if(!cold||AK.cold<2)MSPOTS.jelly.push([x,z]);if(!cold)MSPOTS.seaturtle.push([x,z])}
   if((zn===1||zn===4||zn===5)&&t>=SEA&&clear&&!(cold&&AK.cold>=2)){if(b===SAND&&t<=SEA+2&&!cold){MSPOTS.crab.push([x,z]);MSPOTS.turtle.push([x,z])}
    if(b===TURF&&(bi===1||bi===6||zn===4))MSPOTS.boar.push([x,z]);if((b===STONE||b===BASALT||b===TURF||b===DRY_TURF)&&(bi===3||bi===4||bi===7||zn===5&&ISLES[isleA[k]].k===2))MSPOTS.goat.push([x,z]);if((b===TURF||b===DRY_TURF)&&(bi===2||bi===7||zn===4))MSPOTS.fowl.push([x,z])}
   if(AK.type==='delta'){const rv=RIVA[k];
@@ -2947,15 +3032,18 @@ function populate(){for(const m of MOBS)scene.remove(m.mesh);MOBS.length=0;
    if(rv&&hash2(x,z,96)<.04)MSPOTS.croc.push([x,z]);
    if(land&&(b===MUD||b===TURF||b===SOIL)&&t<=SEA+2&&hash2(x,z,97)<.2&&nearWater(x,z,3)){MSPOTS.capybara.push([x,z]);if(b===MUD)MSPOTS.croc.push([x,z])}
    if(land&&b===TURF&&(bi===6||bi===1))MSPOTS.toucan.push([x,z])}
-  if(AK.cold>=2){const tb=wb[idx(x,SEA-1,z)],sb=wb[idx(x,SEA,z)];if((tb===ICE||sb===SNOWB)&&t<SEA-1&&!solidW(x,SEA+1,z)&&hash2(x,z,98)<.3){MSPOTS.bear.push([x,z,1]);MSPOTS.seal.push([x,z,1])}
+  if(AK.cold>=2){const tb=wb[idx(x,SEA-1,z)],sb=wb[idx(x,SEA,z)];if((tb===ICE||tb===BICE||sb===SNOWB)&&t<SEA-1&&!solidW(x,SEA+1,z)&&hash2(x,z,98)<.3){MSPOTS.bear.push([x,z,1]);MSPOTS.seal.push([x,z,1]);MSPOTS.penguin.push([x,z,1]);MSPOTS.walrus.push([x,z,1])}
    if(t<SEA-6&&!tb&&hash2(x,z,99)<.04){MSPOTS.narwhal.push([x,z]);MSPOTS.beluga.push([x,z])}}
-  if(t<SEA-2&&x>2&&z>2&&x<W-3&&z<W-3){const a=wb[idx(x,t+1,z)];if(a===BRAIN||a===TUBE||a===FIREC||a===ANEM||a===FAN||(a===CORAL&&!isHome())){const y=t+2;if(hash2(x,z,89)<.3){MSPOTS.clown.push([x,z]);MSPOTS.parrotfish.push([x,z]);MSPOTS.octopus.push([x,z]);MSPOTS.lobster.push([x,z])}if(hash2(x,z,88)<.4)MSPOTS.fish.push([x,z,Math.min(SEA-2,y+1),Math.random()*6.28])}}
+  if(t<SEA-2&&x>2&&z>2&&x<W-3&&z<W-3){const a=wb[idx(x,t+1,z)];if(a===BRAIN||a===TUBE||a===FIREC||a===ANEM||a===FAN||(a===CORAL&&!isHome())){const y=t+2;if(hash2(x,z,89)<.3){MSPOTS.clown.push([x,z]);MSPOTS.parrotfish.push([x,z]);MSPOTS.octopus.push([x,z]);MSPOTS.lobster.push([x,z]);MSPOTS.puffer.push([x,z]);MSPOTS.seahorse.push([x,z])}if(hash2(x,z,88)<.4)MSPOTS.fish.push([x,z,Math.min(SEA-2,y+1),Math.random()*6.28])}}
+  if(!cold&&t<SEA-2&&t>SEA-9&&wb[idx(x,t,z)]===SAND&&!wb[idx(x,t+1,z)]&&hash2(x,z,85)<.02)MSPOTS.stingray.push([x,z]);
+  if(cold&&t<SEA-2&&t>SEA-10&&!wb[idx(x,SEA-1,z)]&&hash2(x,z,86)<.04)MSPOTS.otter.push([x,z]);
   if((zn===2||zn===3||zn===0)&&t<SEA-3&&x>2&&z>2&&x<W-3&&z<W-3&&hash2(x,z,90)<(zn===0?.02:.2))MSPOTS.fish.push([x,z,Math.max(t+1.5,SEA-6),Math.random()*6.28])}
  const C=AK.cold,Tr=AK.trop;for(const[k,n]of[['crab',14],['turtle',6],['boar',9],['goat',9],['fowl',10],['fish',C?10:20],['seal',C>=2?14:8],['elk',8],['parrot',Tr?10:6],
   ['whale',C?3:2],['orca',C?2:Tr?0:1],['dolphin',Tr?3:C?1:2],['manta',Tr?4:C?0:2],
   ['wolf',C?3:0],['bear',C>=2?6:C?3:0],['fox',C?5:4],['rabbit',10],['puffin',C?10:0],['deer',C?0:8],['bigcat',Tr?3:0],['monkey',Tr?10:0],['flamingo',Tr?10:isHome()?5:0],
   ['croc',10],['piranha',8],['narwhal',C>=2?3:0],['beluga',C>=2?2:0],['clown',C?0:10],['parrotfish',C?0:8],['octopus',C?0:4],['lobster',C?0:6],['capybara',8],['toucan',10],['boto',4],
-  ['tortoise',Tr?5:isHome()?3:0],['lizard',C?0:6],['frog',C>=2?0:8],['gull',12],['shark',Tr?4:isHome()?2:C?0:1],['jelly',Tr?10:C?3:6],['seaturtle',C?0:Tr?5:3]])for(let i=0;i<n;i++)spawnAt(k);
+  ['tortoise',Tr?5:isHome()?3:0],['penguin',C>=2?7:0],['walrus',C>=2?4:0],['muskox',C?3:0],['caribou',C?3:0],['owl',C?5:0],['lseal',C?2:0],['otter',C?3:0],
+  ['sheep',Tr||C>=2?0:5],['hedgehog',Tr||C?0:5],['heron',C>=2?0:5],['iguana',Tr?8:isHome()?4:0],['tapir',Tr?4:0],['pelican',Tr?5:isHome()?3:0],['hammer',Tr?2:0],['stingray',C?0:6],['puffer',C?0:6],['seahorse',C?0:5],['lizard',C?0:6],['frog',C>=2?0:8],['gull',12],['shark',Tr?4:isHome()?2:C?0:1],['jelly',Tr?10:C?3:6],['seaturtle',C?0:Tr?5:3]])for(let i=0;i<n;i++)spawnAt(k);
 }
 function init(){gen();wb0=wb.slice();wet0=wet.slice();for(let cz=0;cz<W/CS;cz++)for(let cx=0;cx<W/CS;cx++)buildChunk(cx,cz);dirty.clear();
  populate();
