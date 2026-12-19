@@ -606,6 +606,13 @@ function genFarTerrain(){const rs=(REG.x*7349+REG.z*1931+101)|0,r=rng(rs),sd=(rs
     if(id===STONE){const o=hash2(x,y*31+z,5+sd);if(o<.012&&y<SEA+10)id=ORE;else if(o<.04)id=COAL_ORE}}
    else id=DL&&(rd[k]<3||t>-.15)?(dep<2?MUD:STONE):dep===0?(fbm(x*.15,z*.15,21)>.62?CLAY:SAND):dep<2?SAND:STONE;
    if(y===0)id=STONE;wb[idx(x,y,z)]=id}}}
+// ---------- climate: a sea-level air temperature that falls going north (home about 24 °C, three areas north about -15 °C),
+// varies smoothly from place to place (noise in world coordinates, so it runs on across area edges), and drops with height.
+// LAPSE is a game value, 0.25 °C per metre: about 40 times the real 6.5 °C/km, because block mountains stand for much higher ones.
+const LAPSE=.25;
+function latAt(z){return-(REG.z+(z+.5)/W-.5)}
+function tempSea(x,z){const lat=latAt(z),T0=lat>0?24-13*lat:24+2*Math.min(3,-lat);return T0+(fbm((REG.x*W+x)*.006,(REG.z*W+z)*.006,401)-.5)*8}
+function tempAt(x,y,z){return tempSea(x,z)-LAPSE*Math.max(0,y-SEA)}
 // ---------- decoration after the terrain: coral reefs in warm shallows, lava in the craters of the volcanoes, sea ice and icebergs in the far north
 function decorate(){const home=isHome(),r=rng((REG.x*911+REG.z*577+31)|0),sd=(REG.x*37+REG.z*101+700)&1023;
  const reefOK=home||AK.trop>0||(!AK.cold&&AK.type!=='delta');
@@ -633,17 +640,23 @@ function decorate(){const home=isHome(),r=rng((REG.x*911+REG.z*577+31)|0),sd=(RE
     let bx=X,bz=Z,bt=t+.5+r()*.8;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){if(dx*pdx+dz*pdz<0)continue;const t3=hmap[(Z+dz)*W+X+dx]+r()*.9;if(t3<bt){bt=t3;bx=X+dx;bz=Z+dz}}
     if(bx===X&&bz===Z){const fx=X+pdx,fz=Z+pdz;if(hmap[fz*W+fx]<=t+1){bx=fx;bz=fz}else break}pdx=Math.sign(bx-X);pdz=Math.sign(bz-Z);X=bx;Z=bz}}}
  // the far north: floes of sea ice and drifting icebergs (packed ice inside, clear ice skin, snow on top), most of each berg below water
- if(AK.cold>=3){for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t<SEA)continue;// no trees this far north: bare snow, and an ice cap on the high ground
-   for(let y=t+1;y<Math.min(H,t+30);y++){const b=wb[idx(x,y,z)];if(b===LOG||b===NEEDLES||b===LEAVES||b===TALLGRASS||b===FERN||b===FLOWER_R||b===FLOWER_Y||b===BUSH||b===SHRUB||b===SAPLING)wb[idx(x,y,z)]=0}
-   if(t>SEA+12){const b=wb[idx(x,t,z)];if(b===SNOW||b===TURF||b===STONE||b===SOIL)wb[idx(x,t,z)]=fbm(x*.09,z*.09,sd+46)>.62?BICE:PICE}}
-  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t>=SEA-1)continue;
-   if(t<SEA-5&&fbm(x*.025,z*.025,sd+40)>.72)continue;// a polynya: open water kept clear by wind and current, where whales and seals breathe
-   const bl=fbm(x*.07,z*.07,sd+42);wb[idx(x,SEA-1,z)]=bl>.63?BICE:ICE;const rg=Math.abs(fbm(x*.02,z*.02,sd+41)-.5);
-   if(rg<.01){wb[idx(x,SEA,z)]=hash2(x,z,sd+43)<.5?PICE:ICE;if(rg<.004&&hash2(x,z,sd+44)<.5)wb[idx(x,SEA+1,z)]=ICE}// pressure ridges
-   else if(bl<.6&&fbm(x*.05,z*.05,sd+45)>.46)wb[idx(x,SEA,z)]=SNOWB}}
- if(AK.cold>=2){const thr=AK.cold>=3?9:.5;
-  for(let z=2;z<W-2;z++)for(let x=2;x<W-2;x++){const k=z*W+x,t=hmap[k];if(t>=SEA-1||zone[k]===1)continue;const n=fbm(x*.035,z*.035,sd+20)+(fbm(x*.15,z*.15,sd+21)-.5)*.12;
-   if(n>thr){wb[idx(x,SEA-1,z)]=ICE;if(n>thr+.07&&hash2(x,z,sd+22)<.7)wb[idx(x,SEA,z)]=SNOWB}}
+ if(!home&&REG.z<0){const tS=new Float32Array(W*W);for(let z=0;z<W;z++)for(let x=0;x<W;x++)tS[z*W+x]=tempSea(x,z);
+  // land: snow where the ground is below freezing, thawed turf where it is not; bare tundra (no trees) below -12 °C, an ice cap on high ground below -16 °C
+  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t<SEA||zone[k]!==1)continue;const T=tS[k]-LAPSE*(t-SEA)+(hash2(x,z,sd+48)-.5)*1.2,top=idx(x,t,z),b=wb[top];
+   if(T<0&&(b===TURF||b===DRY_TURF||b===SOIL)){wb[top]=SNOW;if(T<-3){const u=wb[idx(x,t+1,z)];if(u===TALLGRASS||u===FLOWER_R||u===FLOWER_Y||u===FERN||u===BUSH||u===SHRUB)wb[idx(x,t+1,z)]=0}}
+   else if(T>1.5&&b===SNOW)wb[top]=TURF;
+   if(T<-12)for(let y=t+1;y<Math.min(H,t+30);y++){const u=wb[idx(x,y,z)];if(u===LOG||u===NEEDLES||u===LEAVES||u===TALLGRASS||u===FERN||u===FLOWER_R||u===FLOWER_Y||u===BUSH||u===SHRUB||u===SAPLING)wb[idx(x,y,z)]=0}
+   if(T<-16&&t>SEA+6&&(wb[top]===SNOW||wb[top]===STONE||wb[top]===TURF||wb[top]===SOIL))wb[top]=fbm(x*.09,z*.09,sd+46)>.62?BICE:PICE}
+  // sea and lakes: ice cover grows with frost (none above -1 °C, closed pack by about -9 °C), broken into floes by noise where it is thin;
+  // a ragged band of open water, 18 to 58 m wide, always runs along the chart edges, so the ice begins some way in and never at a straight line
+  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k];if(t>=SEA-1)continue;const T=tS[k];let c=clamp((-T-1)/8,0,1);if(c<=0)continue;
+   const dE=Math.min(x,z,W-1-x,W-1-z),m=18+40*fbm(x*.05,z*.05,sd+47);c*=smooth(dE,m*.35,m);
+   const n=c+(fbm(x*.04,z*.04,sd+20)-.5)*.9+(fbm(x*.15,z*.15,sd+21)-.5)*.15;if(n<=.5)continue;
+   if(c>.9&&t<SEA-5&&fbm(x*.025,z*.025,sd+40)>.72)continue;// a polynya: open water where whales and seals breathe
+   const bl=fbm(x*.07,z*.07,sd+42);wb[idx(x,SEA-1,z)]=c>.95&&bl>.63?BICE:ICE;const rg=Math.abs(fbm(x*.02,z*.02,sd+41)-.5);
+   if(c>.9&&rg<.01){wb[idx(x,SEA,z)]=hash2(x,z,sd+43)<.5?PICE:ICE;if(rg<.004&&hash2(x,z,sd+44)<.5)wb[idx(x,SEA+1,z)]=ICE}// pressure ridges
+   else if(T<-5&&n>.58&&bl<.6&&fbm(x*.05,z*.05,sd+45)>.46)wb[idx(x,SEA,z)]=SNOWB}}
+ if(AK.cold>=2){
   const nb=4+(r()*5|0);for(let b=0;b<nb;b++){let cx=0,cz=0,ok=false;for(let tr=0;tr<40&&!ok;tr++){cx=20+r()*(W-40);cz=20+r()*(W-40);ok=hmap[(cz|0)*W+(cx|0)]<SEA-9}
    if(!ok)continue;const R=4+r()*7,Hb=3+r()*11,tab=r()<.4,sdb=sd+30+b;
    for(let z=Math.floor(cz-R-3);z<=cz+R+3;z++)for(let x=Math.floor(cx-R-3);x<=cx+R+3;x++){if(x<1||z<1||x>=W-1||z>=W-1)continue;const d=Math.hypot(x-cx,z-cz)/(R*(.75+.5*fbm(x*.2,z*.2,sdb)));if(d>=1)continue;
@@ -2491,7 +2504,7 @@ function drawHUD(){
  const d=new V3(0,0,-1).applyQuaternion(lookQ);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(C,C);g.lineTo(C+d.x*24,C+d.z*24);g.stroke();
  const v=P.ves||nearestVessel(30);
  if(v)compassShip(g,v,C)
- $('windtxt').innerHTML=`Wind ${wind.spd.toFixed(1)} m/s (${(wind.spd*KN).toFixed(0)} kn)<br>from ${card(wind.from)} ${String(Math.round(wind.from)).padStart(3,'0')}°${awTxt}<br>${clockTxt()}`;
+ $('windtxt').innerHTML=`Wind ${(wind.spd*KN).toFixed(0)} kn (${wind.spd.toFixed(1)} m/s)<br>from ${card(wind.from)} ${String(Math.round(wind.from)).padStart(3,'0')}°${awTxt}<br>${clockTxt()} · Air ${Math.round(tempAt(Math.floor(P.wp.x),P.wp.y,Math.floor(P.wp.z)))} °C`;
  if(mode==='survival'){$('hpb').style.width=clamp(P.hp/20,0,1)*100+'%';$('fdb').style.width=clamp(P.food/20,0,1)*100+'%';$('arb').style.width=P.air/10*100+'%';$('airw').hidden=P.air>=10}
  const box=$('ves');box.hidden=!v;
  if(v){const st=v.st,ax=vesselAxes(v),heel=deg(Math.asin(clamp(ax.port[1],-1,1))),trim=deg(Math.asin(clamp(ax.fwd[1],-1,1)));
@@ -2526,7 +2539,7 @@ function drawHUD(){
    for(const q of v.rigs){const sq=q.type==='square',br=deg(q.boom-q.base);html+=`<h3 style="margin-top:6px">${SAILP[q.type].name}, ${q.area} m²</h3>`+rowsHTML([['Hoisted',`${Math.round(q.hoist*100)}%`],
     sq?['Yards',`${Math.abs(br).toFixed(0)}° off square (limit ${deg(q.smax).toFixed(0)}°)`]:['Sheet limit',`${deg(q.sheet).toFixed(0)}°  (${q.type==='jib'?'clew':'boom'} ${Math.abs(br).toFixed(0)}°)`],['Angle of attack',q.wet?'–':deg(q.aoa).toFixed(0)+'°'],['Trim',sTrim(q)]])}
    {const ax=wind.vx-v.v.x,az=wind.vz-v.v.z,awa=angD((Math.atan2(-ax,az)*180/Math.PI+360)%360,vHead(v));html+=rowsHTML([['Apparent wind (deck)',`${Math.hypot(ax,az).toFixed(1)} m/s, ${Math.abs(awa).toFixed(0)}° off bow, ${awa>=0?'stbd':'port'}`]])}
-   {const tw=angD(wind.from,hdg);slim.push(['True wind',`${Math.abs(tw).toFixed(0)}° ${tw>0?'stbd':'port'}`])}
+   {const tw=angD(wind.from,hdg);slim.push(['True wind',`${(wind.spd*KN).toFixed(0)} kn (${wind.spd.toFixed(1)} m/s)`]);slim.push(['True angle',`${Math.abs(tw).toFixed(0)}° ${tw>0?'stbd':'port'}`])}
    if(v.hold&&P.ves===v)slim.push(['Vane',v.hold.awa!==undefined?`holds ${Math.abs(v.hold.awa).toFixed(0)}° app.`:`holding ${String(Math.round(v.hold.hdg)).padStart(3,'0')}°`]);
    if(!r.wet){const ax=wind.vx-v.v.x,az=wind.vz-v.v.z,fb=(Math.atan2(-ax,az)*180/Math.PI+360)%360,awa=angD(fb,vHead(v));slim.push(['App. wind',`${(Math.hypot(ax,az)*KN).toFixed(0)} kn, ${Math.abs(awa).toFixed(0)}° ${awa>=0?'stbd':'port'}`])}
    for(const q of v.rigs)slim.push([v.rigs.length>1?SAILP[q.type].name.split(' ')[0]:'Sail',sTrim(q)]);
@@ -2709,32 +2722,53 @@ function camClear(o,dir,maxD){const v=P.ves;for(let d=.3;d<=maxD;d+=.15){const p
 
 // ---------- sound: all procedural (Web Audio), no recordings. Starts on the first click or key (browsers need a gesture).
 const SND=(()=>{let ac=null,master=null,on=localStorage.getItem('sc-sound')!=='off',nb=null,bus=null,rvb=null,mus=null,musOn=localStorage.getItem('sc-music')!=='off';const L={};
- function noiseBuf(){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;p=.98*p+.02*w;d[i]=w*.6+p*4}return b}
- function loop(type,f,q){const src=ac.createBufferSource();src.buffer=nb;src.loop=true;src.playbackRate.value=.8+Math.random()*.4;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=ac.createGain();g.gain.value=0;src.connect(fl).connect(g).connect(master);src.start(0,Math.random()*1.5);return{fl,g}}
- function init(){if(ac||!on)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);nb=noiseBuf();
+ function noiseBuf(){const n=ac.sampleRate*7,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;// pink noise (Kellet's filter)
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.16;b6=w*.115926}
+  const f=ac.sampleRate*.05|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[n-f+i]*(1-k)}return b}
+ function brownBuf(){const n=ac.sampleRate*9,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=(p+.02*(Math.random()*2-1))/1.02;d[i]=p*3.2}
+  const f=ac.sampleRate*.05|0;for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[n-f+i]*(1-k)}return b}let bb=null;
+ function loop(type,f,q,buf){const src=ac.createBufferSource();src.buffer=buf||nb;src.loop=true;src.playbackRate.value=.8+Math.random()*.4;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=ac.createGain();g.gain.value=0;src.connect(fl).connect(g).connect(master);src.start(0,Math.random()*5);return{fl,g}}
+ function init(){if(ac||!on)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);nb=noiseBuf();bb=brownBuf();
   bus=ac.createGain();bus.connect(master);const cv=ac.createConvolver(),n=ac.sampleRate*2.4|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}cv.buffer=ir;rvb=ac.createGain();rvb.gain.value=.12;bus.connect(cv).connect(rvb).connect(master);
   mus=ac.createGain();mus.gain.value=musOn?.9:0;mus.connect(master);mus.connect(cv);
-  L.sea=loop('lowpass',500,.7);L.surf=loop('bandpass',900,.6);L.wind=loop('bandpass',700,1.2);L.gust=loop('bandpass',1500,4);L.rain=loop('highpass',3500,.5);L.wash=loop('bandpass',1100,.8);L.under=loop('lowpass',250,.8)}
+  L.sea=loop('lowpass',500,.7,bb);L.whistle=loop('bandpass',900,22);L.surf=loop('bandpass',900,.6);L.wind=loop('bandpass',700,1.2);L.gust=loop('bandpass',1500,4);L.rain=loop('highpass',3500,.5);L.wash=loop('bandpass',1100,.8);L.under=loop('lowpass',250,.8,bb)}
  const set=(l,v,f)=>{if(!l)return;const t=ac.currentTime;l.g.gain.setTargetAtTime(v,t,.25);if(f)l.fl.frequency.setTargetAtTime(f,t,.4)};
  // one-shot: filtered noise burst or a pitched blip
  function burst(f,q,dur,vol,type='bandpass',t0=0){if(!ac)return;const t=ac.currentTime+t0,src=ac.createBufferSource();src.buffer=nb;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=ac.createGain();
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+dur);src.connect(fl).connect(g).connect(bus||master);src.start(t,Math.random()*1.5);src.stop(t+dur+.05)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+dur);src.connect(fl).connect(g).connect(bus||master);src.start(t,Math.random()*5);src.stop(t+dur+.05)}
  function tone(f0,f1,dur,vol,type='sine',t0=0,dest=null,att=.01){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(dest||bus||master);o.start(t);o.stop(t+dur+.05)}
+ function note(f0,f1,dur,vol,t0=0,vib=0,vd=0,type='sine',att=.015,f2=0){if(!ac)return;const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
+  if(f2){o.frequency.exponentialRampToValueAtTime(f1,t+dur*.4);o.frequency.exponentialRampToValueAtTime(f2,t+dur)}else o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=f0*vd;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setTargetAtTime(0,t+dur*.6,dur*.15);o.connect(g).connect(bus||master);o.start(t);o.stop(t+dur+.1)}
+ // a breaking wave: a crash that opens bright and closes down into a long hiss as the foam runs up the beach
+ function breaker(vol){if(!ac||vol<.01)return;const t=ac.currentTime,src=ac.createBufferSource();src.buffer=nb;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=.5;
+  fl.frequency.setValueAtTime(700,t);fl.frequency.linearRampToValueAtTime(2600,t+.5);fl.frequency.exponentialRampToValueAtTime(380,t+3.6);const g=ac.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.4,t+.35);g.gain.linearRampToValueAtTime(vol,t+.6);g.gain.setTargetAtTime(0,t+.9,1.1);src.connect(fl).connect(g).connect(bus||master);src.start(t,Math.random()*5);src.stop(t+5)}
+ // timber working: stick-slip, a train of tiny clicks through the resonances of the hull, not a pure tone
+ function creak(vol){if(!ac)return;const t=ac.currentTime,d=.4+Math.random()*.7,o=ac.createOscillator();o.type='square';const r0=18+Math.random()*25;o.frequency.setValueAtTime(r0,t);o.frequency.linearRampToValueAtTime(r0*(1.4+Math.random()),t+d*.6);o.frequency.linearRampToValueAtTime(r0*(.8+Math.random()*.4),t+d);
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.25);g.gain.linearRampToValueAtTime(vol*.7,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);
+  for(const[f,q]of[[300+Math.random()*200,9],[850+Math.random()*400,12]]){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.connect(b).connect(g)}g.connect(bus||master);o.start(t);o.stop(t+d+.05)}
  // creatures and combat: a voiced growl (detuned saws through a low filter), squeals and grunts pitched by the size of the animal
  const SIZE={penguin:1.6,walrus:.5,muskox:.6,caribou:.8,sheep:1.1,heron:1.4,iguana:1.7,tapir:.8,lseal:.7,hammer:.6,bear:.55,croc:.5,shark:.6,bigcat:.75,wolf:.9,boar:.8,elk:.7,deer:1,goat:1.1,seal:.9,capybara:1,fox:1.3,monkey:1.5,rabbit:1.9,fowl:1.8,crab:2,lizard:2,frog:1.7};
  function voice(f,dur,vol,rough){if(!ac)return;const t=ac.currentTime,fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f*6;fl.Q.value=4;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.0005,t+dur);fl.connect(g).connect(bus||master);
-  for(const dt_ of[0,7,-5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*(1+dt_/100),t);o.frequency.linearRampToValueAtTime(f*(1+dt_/100)*(.8+Math.random()*.15),t+dur);const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=rough;lg.gain.value=f*.12;lfo.connect(lg).connect(o.frequency);o.connect(fl);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}}
+  for(const dt_ of[0,7,-5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*(1+dt_/100),t);o.frequency.linearRampToValueAtTime(f*(1+dt_/100)*(.8+Math.random()*.15),t+dur);const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=rough;lg.gain.value=f*.12;lfo.connect(lg).connect(o.frequency);o.connect(fl);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}burst(f*5,1.2,dur*.9,vol*.45,'bandpass')}
  function growl(kind){const k=SIZE[kind]||1;voice(70/k,.7,.35,22);burst(300/k,1,.3,.3,'lowpass')}
- function mobHit(kind,dmg){const k=SIZE[kind]||1;burst(500,1.2,.1,.45);burst(180,1,.12,.4,'lowpass');if(k>=1.2)tone(900*k,600*k,.18,.12,'square');else voice(110/k,.35,.22,30)}
- function mobDie(kind){const k=SIZE[kind]||1;if(k>=1.2)tone(800*k,300*k,.35,.12,'square');else voice(90/k,.8,.25,12);burst(220,.8,.35,.3,'lowpass',.25)}
+ function mobHit(kind,dmg){const k=SIZE[kind]||1;burst(500,1.2,.1,.45);burst(180,1,.12,.4,'lowpass');if(k>=1.2)note(900*k,1200*k,.2,.1,0,28,.05,'triangle',.01,700*k);else voice(110/k,.35,.22,30)}
+ function mobDie(kind){const k=SIZE[kind]||1;if(k>=1.2)note(900*k,1100*k,.45,.09,0,22,.06,'triangle',.01,400*k);else voice(90/k,.8,.25,12);burst(220,.8,.35,.3,'lowpass',.25)}
  function hurt(){voice(150,.22,.25,40);burst(260,1,.15,.45,'lowpass')}
  function twang(pw){tone(180+pw*120,120,.25,.2,'triangle');burst(2500,4,.05,.2);burst(1400,1.5,.35,.12,'bandpass',.04)}
  // a bird singing in the woods by day, crickets and frogs at night, gulls over the shore, the bubbling of lava
- function chirp(){const f=2200+Math.random()*1800,n=2+(Math.random()*4|0);for(let i=0;i<n;i++)tone(f*(1+(Math.random()-.5)*.3),f*(.7+Math.random()*.6),.08+Math.random()*.06,.035,'sine',i*(.09+Math.random()*.07))}
- function cricket(){const f=4200+Math.random()*600;for(let i=0;i<3;i++)tone(f,f*.98,.035,.02,'square',i*.06)}
+ function chirp(){const f=2000+Math.random()*1800,k=Math.random();let t=0;
+  if(k<.35){for(let i=0;i<2+(Math.random()*3|0);i++){note(f*(.9+Math.random()*.2),f*(1.2+Math.random()*.3),.16+Math.random()*.12,.03,t,6+Math.random()*4,.02,'sine',.03,f*(.8+Math.random()*.2));t+=.25+Math.random()*.2}}// whistles
+  else if(k<.7){const n=6+(Math.random()*10|0),ff=f*1.2;for(let i=0;i<n;i++){note(ff,ff*.85,.045,.022,t,0,0,'sine',.004);t+=.055}}// a trill
+  else{for(let i=0;i<3+(Math.random()*4|0);i++){const a=f*(.8+Math.random()*.5);note(a,a*(Math.random()<.5?1.5:.65),.07+Math.random()*.08,.028,t,40,.03,'sine',.006);t+=.1+Math.random()*.12}}}// a warble
+ function cricket(){const f=4300+Math.random()*500;for(let c=0;c<2;c++)for(let i=0;i<4;i++)note(f,f*.99,.018,.012,c*.32+i*.028,0,0,'sine',.002)}
  function frog(){const f=180+Math.random()*120;voice(f,.18,.08,60);voice(f*1.2,.15,.06,60)}
- function gull(){const f=900+Math.random()*300;for(let i=0;i<2+(Math.random()*3|0);i++)tone(f*1.6,f,.32,.05,'sawtooth',i*.38)}
+ function gull(){if(!ac)return;const f=800+Math.random()*300,n=2+(Math.random()*4|0);for(let i=0;i<n;i++){const t=ac.currentTime+i*(.3+Math.random()*.12),d=.22+Math.random()*.1,o=ac.createOscillator(),b=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+d*.3);o.frequency.exponentialRampToValueAtTime(f*.9,t+d);b.type='bandpass';b.frequency.value=f*2.2;b.Q.value=2.5;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.setTargetAtTime(0,t+d*.6,d*.2);o.connect(b).connect(g).connect(bus||master);o.start(t);o.stop(t+d+.1)}}
  function bubble(){tone(120+Math.random()*90,60,.18,.12,'sine');burst(400,2,.08,.1,'lowpass')}
  // music: now and then a slow phrase on a soft plucked voice, on a pentatonic scale, with long silences between
  let musT=40+Math.random()*60,phrase=[];const SCALE=[0,2,4,7,9,12,14,16,19,21];
@@ -2748,15 +2782,19 @@ const SND=(()=>{let ac=null,master=null,on=localStorage.getItem('sc-sound')!=='o
  function kindOf(id){const m=MAT[id];if(!m)return'soft';if(id===GLASS)return'glass';if(id===LEAVES||id===FROND||id===SAIL)return'leaf';if(id===SAND||id===SOIL||id===TURF||id===DRY_TURF||id===CLAY)return'sand';if(KIND&&KIND[id]==='axe')return'wood';if(KIND&&KIND[id]==='pick')return'stone';return'soft'}
  function block(id,brk){const k=KINDS[kindOf(id)];burst(k[0]*(brk?1:1.3),k[1],k[2]*(brk?1.6:1),k[3]);if(brk)burst(k[0]*.6,k[1],k[2]*2.2,k[3]*.6,'bandpass',.04)}
  function hit(id){const k=KINDS[kindOf(id)];burst(k[0]*1.2,k[1]*1.5,.05,k[3]*.5)}
- let stepPh=0,wasIn=false,flogT=0,creakT=3+Math.random()*5,lastV=null;
+ let stepPh=0,wasIn=false,flogT=0,creakT=3+Math.random()*5,lastV=null,brkT=2,gst=.5,gtg=.5,gT=0,dripT=0;const ph1=Math.random()*6,ph2=Math.random()*6;
  function update(dt){if(!ac||!on)return;if(ac.state==='suspended')return;const wp=P.wp,v=P.ves,hm=(x,z)=>{const X=Math.floor(x),Z=Math.floor(z);return X>=0&&Z>=0&&X<W&&Z<W?hmap[Z*W+X]:0};
   // how near open water is (sample a ring), and the surf on the reef
   let wn=0,sf=0;for(let k=0;k<8;k++){const a=k*Math.PI/4;for(const r of[4,12,26]){const x=wp.x+Math.cos(a)*r,z=wp.z+Math.sin(a)*r;if(hm(x,z)<SEA)wn+=1/24;const X=Math.floor(x),Z=Math.floor(z);if(X>=0&&Z>=0&&X<W&&Z<W&&ampF[Z*W+X]>.6&&hm(x,z)>=SEA-3)sf+=1/24}}
   if(v||wp.x<0||wp.z<0||wp.x>=W||wp.z>=W)wn=1;const hi=clamp((wp.y-SEA)/30,0,1),sw=waveK,under=P.headW;
-  set(L.sea,under?0:.05+.22*wn*Math.min(1.6,sw),280+200*Math.min(2,sw));set(L.surf,under?0:.25*sf*Math.min(1.8,sw)*(.6+.4*Math.sin(time*.7)));
-  const ws=wind.spd,shel=v?1:clamp(.35+.65*wn+hi,0,1),gu=.5+.5*Math.sin(time*.37)*Math.sin(time*.13+1);
+  const swl=Math.pow(.6*(.5+.5*Math.sin(time*.76+ph1))+.4*(.5+.5*Math.sin(time*.54+ph2)),1.6);
+  set(L.sea,under?0:(.05+.22*wn*Math.min(1.6,sw))*(.55+.6*swl),240+160*Math.min(2,sw)+260*swl);set(L.surf,under?0:.1*sf*Math.min(1.8,sw));
+  brkT-=dt;if(brkT<=0){brkT=4.5+Math.random()*5;if(!under&&sf>.04)breaker(Math.min(.45,.5*sf*Math.min(1.8,sw)+.05))}
+  gT-=dt;if(gT<=0){gT=1.2+Math.random()*3.5;gtg=Math.random()<.25?.9+Math.random()*.1:.2+Math.random()*.5}gst+=(gtg-gst)*Math.min(1,dt*(gtg>gst?1.2:.5));
+  const ws=wind.spd,shel=v?1:clamp(.35+.65*wn+hi,0,1),gu=gst;
   set(L.wind,under?0:Math.min(.5,.0035*ws*ws*shel),300+ws*30+gu*120);set(L.gust,under?0:Math.min(.18,.0012*ws*ws*shel*(v&&v.rigs.some(r=>r.hoist>.3)?1.4:.6))*gu,1100+ws*50);
-  set(L.rain,under?0:.22*WX.r);set(L.under,under?.35:0);
+  set(L.rain,under?0:.22*WX.r);set(L.whistle,under||!v?0:Math.min(.035,.00035*ws*ws*gu*gu),520+ws*38+gu*160);
+  if(WX.r>.15&&!under){dripT-=dt;if(dripT<=0){dripT=.03+Math.random()*.12/WX.r;burst(2500+Math.random()*4000,6,.02,.04*WX.r,'bandpass')}}set(L.under,under?.35:0);
   if(rvb){const cave=!v&&typeof PSKY!=='undefined'?clamp(1-PSKY*1.4,0,1):0;rvb.gain.setTargetAtTime(.12+.55*cave,ac.currentTime,.5)}
   musicStep(dt);lifeT-=dt;if(lifeT<=0&&!under){lifeT=.6+Math.random()*2.2;const day=dayFactor(),X=Math.floor(wp.x),Z=Math.floor(wp.z),inA=X>=0&&Z>=0&&X<W&&Z<W,bi=inA?biomeA[Z*W+X]:0,land=inA&&hm(wp.x,wp.z)>=SEA&&!v;
    if(day>.5&&land&&(bi===1||bi===6||bi===9||bi===2)&&Math.random()<.7)chirp();
@@ -2768,15 +2806,15 @@ const SND=(()=>{let ac=null,master=null,on=localStorage.getItem('sc-sound')!=='o
   let sp=0;if(v)sp=Math.hypot(v.v.x,v.v.z);set(L.wash,under?0:Math.min(.4,.012*sp*sp+.02*sp),700+sp*90);
   if(v&&!under){let lf=0;for(const r of v.rigs)if(r.hoist>.3&&!r.wet&&r.aw>2&&(r.aoa<.07||r.fwd<0))lf=Math.max(lf,r.area*r.hoist);
    flogT-=dt;if(lf>0&&flogT<=0){const vol=Math.min(.5,.05+lf/1500)*Math.min(1,wind.spd/8);burst(160,1.5,.09,vol,'lowpass');burst(320,2,.06,vol*.6,'bandpass',.07);flogT=.18+Math.random()*.25}
-   creakT-=dt;if(creakT<=0){const heel=Math.abs(v.w.x)+Math.abs(v.w.z);tone(180+Math.random()*160,120+Math.random()*90,.35+Math.random()*.4,.05+Math.min(.1,heel*.3),'sawtooth');creakT=2+Math.random()*(v.M>1e5?4:7)}}
+   creakT-=dt;if(creakT<=0){const heel=Math.abs(v.w.x)+Math.abs(v.w.z);creak(.08+Math.min(.14,heel*.4+sw*.03));creakT=1.5+Math.random()*(v.M>1e5?4:7)}}
   // footsteps and splashes
-  if(P.onG&&!P.swimming&&(P.hs||0)>1){stepPh+=dt*(P.hs||0)*.55;if(stepPh>1){stepPh-=1;const b=v?PLANK:getB(Math.floor(wp.x),Math.floor(wp.y-.1),Math.floor(wp.z));const k=KINDS[kindOf(b)];burst(k[0]*.8,k[1],.06,k[3]*.35)}}
+  if(P.onG&&!P.swimming&&(P.hs||0)>1){stepPh+=dt*(P.hs||0)*.55;if(stepPh>1){stepPh-=1;const b=v?PLANK:getB(Math.floor(wp.x),Math.floor(wp.y-.1),Math.floor(wp.z));const k=KINDS[kindOf(b)],j=.85+Math.random()*.3;burst(k[0]*.8*j,k[1],.05+Math.random()*.03,k[3]*.35*j);if(b===SNOW||b===SNOWB)burst(1800*j,.7,.12,.1)}}
   const inW=!!P.swimming;if(inW&&!wasIn&&Math.abs(P.v.y)>1.5){burst(700,.6,.6,.5,'lowpass');burst(2200,.8,.4,.25)}wasIn=inW;
   if(inW&&(P.hs||0)>.8){stepPh+=dt*1.2;if(stepPh>1){stepPh-=1;burst(900,.7,.25,.12)}}}
  function toggle(){on=!on;localStorage.setItem('sc-sound',on?'on':'off');if(on){init();if(ac&&ac.state==='suspended')ac.resume();if(master)master.gain.value=.55}else if(master)master.gain.value=0;return on}
  function wake(){if(!on)return;init();if(ac&&ac.state==='suspended')ac.resume()}
  addEventListener('pointerdown',wake);addEventListener('keydown',wake);
- return{update,block,hit,toggle,wake,burst,tone,growl,mobHit,mobDie,hurt,twang,toggleMusic,get musOn(){return musOn},get on(){return on},get ac(){return ac}}})();window.SND=SND;
+ return{update,block,hit,toggle,wake,burst,tone,note,breaker,creak,chirp,gull,cricket,growl,mobHit,mobDie,hurt,twang,toggleMusic,get musOn(){return musOn},get on(){return on},get ac(){return ac}}})();window.SND=SND;
 // ---------- farming: crops are found by a rolling scan of the world (so saved and regenerated worlds need no bookkeeping) and grow by chance
 const crops=new Set();let cropScan=0;
 function stepCrops(dt){const N=wb.length,n=Math.ceil(N/90);for(let i=cropScan,e=Math.min(N,cropScan+n);i<e;i++){const b=wb[i];if(b>=CROP1&&b<=CROP2)crops.add(i)}cropScan=cropScan+n>=N?0:cropScan+n;
@@ -3052,7 +3090,7 @@ function init(){gen();wb0=wb.slice();wet0=wet.slice();for(let cz=0;cz<W/CS;cz++)
  $('lead').textContent='Survive on a volcanic island inside a coral reef, with forests, meadows, rocky highlands and sea cliffs to explore and animals to hunt: gather, eat and build a shelter, then shape a hull from blocks and sail through the reef pass for the big island to the south-east. Every block has real mass and volume, so the way your ship floats, heels and sails comes from what you built.';
  drawHot();last=performance.now()}
 requestAnimationFrame(frame);setTimeout(()=>{init();listWorlds()},30);
-Object.assign(SC,{mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
+Object.assign(SC,{tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
  update,render,ready:()=>ready,setDay:t=>{tod=t},HOME,BIG,SEA,MOBS,give,inv,HOT,wsurf,etaRaw,ampAt,camera,setSel:k=>{sel=k;drawHot()},drawNat,act,get target(){return target},get simT(){return simT},setWaveK:k=>{waveK=k;WKU.value=k;waveLock=true},seaState,getWaveK:()=>waveK,set simT(t){simT=t}});
 }
 </script>
