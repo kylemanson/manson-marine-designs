@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import ArticleContent from "@/components/ArticleContent";
+import ArticleContent, { type InlineFigure } from "@/components/ArticleContent";
 import { Button } from "@/components/ui/button";
 import { getArticle } from "@/data/articles";
 import sabaniDugout from "@/assets/sabani-dugout-shelter.jpg";
@@ -9,21 +9,28 @@ import sabaniAnchored from "@/assets/sabani-anchored-reef.jpg";
 import sabaniHull from "@/assets/sabani-hull-covered.jpg";
 import phk20Placemat from "@/assets/phk20-placemat.jpg";
 
-const articleImages: Record<string, { src: string; alt: string }[]> = {
-  "sabani-okinawa-traditional-outrigger-fishing-boat": [
-    {
-      src: sabaniDugout,
-      alt: "Traditional Okinawan sabani hull preserved under an open timber shelter",
-    },
-    {
+/**
+ * Photos placed inside the article text, keyed by slug and then by the key
+ * used in the article's "{{figure:key}}" blocks.
+ */
+const articleInlineFigures: Record<string, Record<string, InlineFigure>> = {
+  "sabani-okinawa-traditional-outrigger-fishing-boat": {
+    anchored: {
       src: sabaniAnchored,
-      alt: "Two sabani anchored off a reef flat under overcast skies in Okinawa",
+      alt: "Two sabani anchored off a reef flat under overcast skies",
+      caption: "Two sabani at anchor off Taketomi Island.",
     },
-    {
+    hull: {
       src: sabaniHull,
-      alt: "Sabani hull cradled on blocks ashore with a fitted cover",
+      alt: "Sabani hull on concrete blocks ashore under a fitted cover, showing its raised stern and sheerline",
+      caption: "A sabani on the hard, showing the raised stern and sheerline.",
     },
-  ],
+    shelter: {
+      src: sabaniDugout,
+      alt: "Weathered wooden sabani hull preserved under an open timber shelter",
+      caption: "An older sabani preserved under a shelter at Yaima Village, Ishigaki.",
+    },
+  },
 };
 
 /**
@@ -49,7 +56,7 @@ const articleFigures: Record<
 const ArticleDetail = () => {
   const { slug } = useParams();
   const article = slug ? getArticle(slug) : undefined;
-  const images = slug ? articleImages[slug] : undefined;
+  const inlineFigures = slug ? articleInlineFigures[slug] : undefined;
   const figures = slug ? articleFigures[slug] : undefined;
 
   if (!article) {
@@ -88,20 +95,7 @@ const ArticleDetail = () => {
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-8">
               {article.title}
             </h1>
-            {images && images.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-                {images.map((img) => (
-                  <img
-                    key={img.src}
-                    src={img.src}
-                    alt={img.alt}
-                    loading="lazy"
-                    className="w-full h-48 sm:h-56 object-cover rounded-xl border border-border"
-                  />
-                ))}
-              </div>
-            )}
-            <ArticleContent content={article.content} />
+            <ArticleContent content={article.content} figures={inlineFigures} />
           </div>
           {figures && figures.length > 0 && (
             <div className="max-w-5xl mx-auto mt-10 space-y-10">
