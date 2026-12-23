@@ -21,7 +21,7 @@ const projects: FunProject[] = [
     platform: "Beta test version · PC (keyboard and mouse) and mobile (touch controls) · runs in the browser",
     description:
       "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. A short story starts you off: marooned by pirates with Captain Crackers, an old parrot, you build a small skiff and sail her over a buoyed course to the home island. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Includes a sail editor, ready-made skiff, sloop, schooner and clipper, wind-vane self-steering, anchoring, Beaufort-scale weather with offshore storms, varied sea areas from the snowy north to volcanic tropics and jungle river mouths, and wildlife from wolves and crocodiles to whales.",
-    image: "/seacrafter/seacrafter.jpg",
+    image: "/seacrafter/seacrafter-sailing.jpg",
     link: "/seacrafter/",
     linkLabel: "Play the game",
   },
