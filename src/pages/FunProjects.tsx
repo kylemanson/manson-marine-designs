@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import PhotoSlideshow, { type Photo } from "@/components/PhotoSlideshow";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +12,8 @@ interface FunProject {
   platform?: string;
   description: string;
   image?: string;
+  /** Shown as a slideshow in place of `image` */
+  photos?: Photo[];
   link: string;
   linkLabel: string;
 }
@@ -21,7 +24,16 @@ const projects: FunProject[] = [
     platform: "Beta test version · PC (keyboard and mouse) and mobile (touch controls) · runs in the browser",
     description:
       "A blocky survival sandbox about building your own ships. Gather timber and stone on a volcanic island, then build a hull block by block, launch her off rollers and sail between islands. A short story starts you off: marooned by pirates with Captain Crackers, an old parrot, you build a small skiff and sail her over a buoyed course to the home island. Every block has real mass and volume, so how she floats, heels and sails comes from what you built: buoyancy, wetted-surface friction, wave resistance and sail forces by rig type. Ready-made ships run from a rowing skiff and sloop to a pilot cutter, schooner, clipper, Hōkūleʻa voyaging canoe and a Viking longship with painted shields. Includes a sail editor, storm, working and light-wind rigs, marine charts at three scales, wind-vane self-steering, anchoring, Beaufort-scale weather with offshore storms, varied sea areas from the snowy north to volcanic tropics and jungle river mouths, and wildlife from wolves and crocodiles to whales.",
-    image: "/seacrafter/seacrafter-sailing.jpg",
+    photos: [
+      { src: "/seacrafter/photos/schooner.jpg", alt: "A schooner under full sail among small islands" },
+      { src: "/seacrafter/photos/viking-longship.jpg", alt: "A Viking longship with painted shields and a striped sail" },
+      { src: "/seacrafter/photos/clipper.jpg", alt: "A square-rigged clipper passing a coral reef" },
+      { src: "/seacrafter/photos/pilot-cutter.jpg", alt: "A pilot cutter with her number on the mainsail" },
+      { src: "/seacrafter/photos/sloop-lagoon.jpg", alt: "A sloop sailing in the lagoon off Home Island" },
+      { src: "/seacrafter/photos/voyaging-canoe-dusk.jpg", alt: "A Polynesian voyaging canoe under sail at dusk" },
+      { src: "/seacrafter/photos/clipper-north.jpg", alt: "A clipper near an iceberg off a northern forest" },
+      { src: "/seacrafter/photos/shipbuilding-beach.jpg", alt: "A hull being built on the beach" },
+    ],
     link: "/seacrafter/",
     linkLabel: "Play the game",
   },
@@ -57,7 +69,14 @@ const FunProjects = () => {
             <div className="space-y-8">
               {projects.map((project) => (
                 <Card key={project.title} className="overflow-hidden">
-                  {project.image && (
+                  {project.photos && (
+                    <PhotoSlideshow
+                      photos={project.photos}
+                      link={project.link}
+                      label={`${project.title} photos`}
+                    />
+                  )}
+                  {project.image && !project.photos && (
                     <a href={project.link}>
                       <img
                         src={project.image}
