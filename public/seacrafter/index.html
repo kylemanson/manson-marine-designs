@@ -60,6 +60,8 @@ body.touch #look{font-size:13px}body.touch.talk #guide{visibility:hidden}
 .skh{grid-column:1/-1;color:#ffd166;font-weight:700;margin:4px 0 0}.rec.sk{border-color:#ffd166}.rec button.all{margin-right:4px;opacity:.85}.rec img{width:28px;height:28px;image-rendering:pixelated}
 .rec span{flex:1;font-size:14px}
 .rec button{font-size:14px;padding:4px 10px;min-height:34px}
+#bf{left:50%;bottom:112px;transform:translateX(-50%);width:330px;display:flex;gap:12px;align-items:center;z-index:3}#bf[hidden]{display:none}#bf .bfa{flex:1;min-width:0}#bf .bft{display:flex;justify-content:space-between;font-size:15px}#bf .bfb{height:14px;background:#000a;border:1px solid #fff5;margin:5px 0 0;position:relative}#bf .bfb i{display:block;height:100%;width:0}#bf .bfb:not(.sm)::after{content:"";position:absolute;right:7.6%;top:-3px;bottom:-3px;border-left:2px solid #e04848}#bf .sm{height:6px}#bf .sm i{background:#7fd8ff}#bfH{font-weight:bold;font-size:17px;margin-top:4px}#bf.go #bfH{color:#9ef0c8}#bf.stop #bfH{color:#ff8a65}#bf.wait #bfH{color:#ffd166}#bfR{width:84px;height:70px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}#bfR.on{background:#ffd166;color:#10202a}body.bf #vit,body.bf #iname{visibility:hidden}
+body.touch #bf{bottom:calc(56px + env(safe-area-inset-bottom));left:auto;right:calc(10px + env(safe-area-inset-right));transform:none;width:min(320px,calc(100vw - 32px))}body.touch #bfR{width:96px;height:84px}body.touch.bf #tAct,body.touch.bf #tHelm{display:none}
 #trade{width:640px;z-index:3}.rec.cht{grid-column:1/-1;flex-wrap:wrap}.rec.cht span{flex:1 1 210px}.rec.cht div{display:flex;gap:6px}body:has(#menu:not([hidden])) #crk{display:none}body.touch:has(#trade:not([hidden])) #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom));z-index:4;background:rgba(8,22,32,.94);padding:6px 12px;border-radius:8px;width:max-content;max-width:86vw}#trO{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 14px}#trS{margin:0 0 2px;font-size:15px}#trS img{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px}#inv{width:560px}#chest{width:560px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px}
 .it{background:rgba(0,0,0,.4);border:2px solid #4d5a60;padding:4px;text-align:center;font-size:11px;cursor:pointer;line-height:1.2}
@@ -158,6 +160,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="water" hidden></div><div id="hurt"></div>
 <div id="seam" hidden>The land runs on…</div><div id="fade"></div><div id="sleepTxt" hidden>Asleep below… <small>(any key or tap wakes you)</small></div>
 <div id="cross"></div><div id="mine" hidden></div>
+<div id="bf" class="panel" hidden><div class="bfa"><div class="bft"><b id="bfN"></b><span id="bfD"></span></div><div class="bfb" title="Line tension"><i id="bfT"></i></div><div class="bfb sm" title="Her strength"><i id="bfS"></i></div><div id="bfH"></div></div><button id="bfR">Reel</button></div>
 <div id="ves" class="panel" hidden></div>
 <div id="compass" class="panel"><canvas id="cmp" width="140" height="140"></canvas><div id="windtxt"></div></div>
 <div id="iname"></div>
@@ -188,7 +191,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="tAct"><button id="tSprint" data-k="Sprint" data-latch="1" aria-label="Sprint">&#x23E9;</button><button id="tSneak" data-k="ShiftLeft" data-latch="1">Sneak</button><button id="tJump" data-k="Space" data-hold="1" aria-label="Jump">&#x2B06;<small>Jump</small></button></div>
 </div>
 <div id="menu"><div class="card">
-<h1>Seacrafter <span class="beta">Beta 11.7</span></h1>
+<h1>Seacrafter <span class="beta">Beta 11.10</span></h1>
 <p id="pausedNote" class="good" hidden>Paused: the sea waits while this menu is open.</p>
 <p id="oldW" class="good" hidden></p>
 <p id="lead">Raising the island…</p>
@@ -209,7 +212,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div><kbd>C</kbd> workbench and furnace, <kbd>P</kbd> or <kbd>F5</kbd> camera view</div>
 <div><kbd>M</kbd> open or close the map; aboard a vessel, the marine charts (click harbour, coastal or ocean, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>). <kbd>−</kbd> <kbd>+</kbd> zoom, <kbd>O</kbd> keep it in the corner. In creative, <b>Drop a pin</b> on it opens the world map: click a spot and go there</div>
 <div><kbd>J</kbd> ask Captain Crackers what to do next. Hold a ship's cracker and he comes to your arm; <kbd>RMB</kbd> feeds him</div>
-<div>RMB with food to eat, with a rod at water to fish</div>
+<div>RMB with food to eat, with a rod at water to fish. Big fish (tuna, marlin, halibut and more) bite 60 m or more from any shore: hold the button to reel, let go while the fish runs. Aboard, the line trails astern while the vane steers</div>
 <div>RMB a door, bed or furnace to use it; <kbd>V</kbd> fly (creative)</div>
 <div>Worlds save themselves every 3 minutes; <kbd>Esc</kbd> menu to save now or download a save file</div>
 <h4>Shipwright</h4>
@@ -265,7 +268,7 @@ const HOE_W=128,HOE_S=129,SEEDS=130,WHEAT=131,BREAD=132,SWORD_W=133,SWORD_S=134,
 // rock, sand and plants of the new lands (v11)
 const RSAND=280,RSST=281,OCHRE=282,LIMES=283,LMOSS=284,GRANI=285,CRYST=286,BONEB=287,REED=288,HEATH=289,RBRICK=290,LBRICK=291;
 // the blocks of the port towns
-const PLASTER=404,TIMBF=405,FPINK=406,FBLUE=407,FGREEN=408,WEATH=409,SHING=410,RTILE=411,SHST_XP=412,RTST_XP=416,SHSL=420,RTSL=421,SHUTG_XP=422,SHUTB_XP=426,SHUTB_ZP=428,SHUTB_ZN=429,SHUTR_XP=430,SHUTR_ZP=432,SHUTR_ZN=433,BLANT_XP=434,BLANT_ZN=437,HSIGN_XP=438,CRATE=442,FRUITC=443,FISHCR=444,PENN_X=445,PENN_Z=446,STOOL=447,COBST=448,POT=449,DNET_X=450,DNET_Z=451,OAKSP=452,TEAKSP=453,CEDSP=454,SILV=470,BEER=471,MILK=472,EGG=473,HEN_=474,GOAT_=475,SHEEP_=476,PIG_=477,SPRSET=479;// 470 to 499 are things, not blocks
+const PLASTER=404,TIMBF=405,FPINK=406,FBLUE=407,FGREEN=408,WEATH=409,SHING=410,RTILE=411,SHST_XP=412,RTST_XP=416,SHSL=420,RTSL=421,SHUTG_XP=422,SHUTB_XP=426,SHUTB_ZP=428,SHUTB_ZN=429,SHUTR_XP=430,SHUTR_ZP=432,SHUTR_ZN=433,BLANT_XP=434,BLANT_ZN=437,HSIGN_XP=438,CRATE=442,FRUITC=443,FISHCR=444,PENN_X=445,PENN_Z=446,STOOL=447,COBST=448,POT=449,DNET_X=450,DNET_Z=451,OAKSP=452,TEAKSP=453,CEDSP=454,SILV=470,BEER=471,MILK=472,EGG=473,HEN_=474,GOAT_=475,SHEEP_=476,PIG_=477,SPRSET=479,BFT=480,YFT=481,MAHI=482,WAHOO=483,SWORDF=484,MARLIN=485,HALIB=486,COD=487,STEAK=488,STEAK_C=489;// 470 to 499 are things, not blocks
 
 const OCHPL=500,QWIN=501,BALE=502;// the merchant ketch: ochre topsides, a quarter window, cargo in bales
 const LEATHER=137,FEATHER=138,BOW=139,ARROW=140,HELM_L=141,CHEST_L=142,LEGS_L=143,BOOTS_L=144,HELM_I=145,CHEST_I=146,LEGS_I=147,BOOTS_I=148,SWORD_O=149,FLINT=150,MELON_S=151,CRACKER=152;
@@ -423,10 +426,10 @@ mat(OCHPL,'Ochre-painted plank',50,T.ochpl,{vol:.1,mu:.05});mat(QWIN,'Quarter wi
 const ROT=new Uint16Array(512).map((_,i)=>i);for(let i=1;i<512;i++){const m=MAT[i];if(!m)continue;const d=m.ddir||m.dir;
  if(d)for(let j=1;j<512;j++){const n=MAT[j],e=n&&(n.ddir||n.dir);if(e&&e[0]===d[1]&&e[1]===-d[0]&&n.name===m.name&&n.shape===m.shape&&!n.up===!m.up&&!n.open===!m.open){ROT[i]=j;break}}}
 for(const[a,b]of[[GATE_X,GATE_Z],[GATE_XO,GATE_ZO],[WHEEL_X,WHEEL_Z],[TENT_X,TENT_Z],[TENTU_X,TENTU_Z],[PENN_X,PENN_Z],[DNET_X,DNET_Z]]){ROT[a]=b;ROT[b]=a}
-const INAME={[LEATHER]:'Hide',[FEATHER]:'Feather',[BOW]:'Bow',[ARROW]:'Arrow',[HELM_L]:'Leather cap',[CHEST_L]:'Leather jerkin',[LEGS_L]:'Leather breeches',[BOOTS_L]:'Leather boots',[HELM_I]:'Iron helmet',[CHEST_I]:'Iron breastplate',[LEGS_I]:'Iron greaves',[BOOTS_I]:'Iron boots',[SWORD_O]:'Obsidian blade',[FLINT]:'Flint',[MELON_S]:'Melon slice',[HOE_W]:'Wooden hoe',[HOE_S]:'Stone hoe',[SEEDS]:'Grain seeds',[WHEAT]:'Grain sheaf',[BREAD]:'Bread',[CRACKER]:'Ship\'s cracker',[SWORD_W]:'Wooden sword',[SWORD_S]:'Stone sword',[SWORD_I]:'Iron cutlass',[BONE]:'Wight bone',[FIBRE]:'Plant fibre',[STICK]:'Stick',[COAL]:'Coal',[BERRY]:'Berries',[COCO]:'Coconut',[FISH]:'Raw fish',[FISH_C]:'Cooked fish',[CRAB]:'Raw crab',[CRAB_C]:'Cooked crab',[ROD]:'Fishing rod',[MEAT]:'Raw meat',[MEAT_C]:'Roast meat',[KNIFE]:'Sushi knife',[SUSHI]:'Sushi',[SASHIMI]:'Sashimi',[SEAWEED]:'Seaweed',[SAILKIT]:'Lofted sail',[DKH]:'Companionway deckhouse',[PLANE]:'Fairing plane',[IRON]:'Iron ingot',[PICK_W]:'Wooden pickaxe',[PICK_S]:'Stone pickaxe',[PICK_I]:'Iron pickaxe',[AXE_W]:'Wooden axe',[AXE_S]:'Stone axe',[AXE_I]:'Iron axe',[SHOV_W]:'Wooden shovel',[SHOV_S]:'Stone shovel',[SHOV_I]:'Iron shovel',[SILV]:'Silver piece',[BEER]:'Mug of beer',[MILK]:'Bottle of milk',[EGG]:'Egg',[HEN_]:'Hen in a crate',[GOAT_]:'Goat in a crate',[SHEEP_]:'Sheep in a crate',[PIG_]:'Pig in a crate',[SPRSET]:'Spruce spar set'};
+const INAME={[LEATHER]:'Hide',[FEATHER]:'Feather',[BOW]:'Bow',[ARROW]:'Arrow',[HELM_L]:'Leather cap',[CHEST_L]:'Leather jerkin',[LEGS_L]:'Leather breeches',[BOOTS_L]:'Leather boots',[HELM_I]:'Iron helmet',[CHEST_I]:'Iron breastplate',[LEGS_I]:'Iron greaves',[BOOTS_I]:'Iron boots',[SWORD_O]:'Obsidian blade',[FLINT]:'Flint',[MELON_S]:'Melon slice',[HOE_W]:'Wooden hoe',[HOE_S]:'Stone hoe',[SEEDS]:'Grain seeds',[WHEAT]:'Grain sheaf',[BREAD]:'Bread',[CRACKER]:'Ship\'s cracker',[SWORD_W]:'Wooden sword',[SWORD_S]:'Stone sword',[SWORD_I]:'Iron cutlass',[BONE]:'Wight bone',[FIBRE]:'Plant fibre',[STICK]:'Stick',[COAL]:'Coal',[BERRY]:'Berries',[COCO]:'Coconut',[FISH]:'Raw fish',[FISH_C]:'Cooked fish',[CRAB]:'Raw crab',[CRAB_C]:'Cooked crab',[ROD]:'Fishing rod',[MEAT]:'Raw meat',[MEAT_C]:'Roast meat',[KNIFE]:'Sushi knife',[SUSHI]:'Sushi',[SASHIMI]:'Sashimi',[SEAWEED]:'Seaweed',[SAILKIT]:'Lofted sail',[DKH]:'Companionway deckhouse',[PLANE]:'Fairing plane',[IRON]:'Iron ingot',[PICK_W]:'Wooden pickaxe',[PICK_S]:'Stone pickaxe',[PICK_I]:'Iron pickaxe',[AXE_W]:'Wooden axe',[AXE_S]:'Stone axe',[AXE_I]:'Iron axe',[SHOV_W]:'Wooden shovel',[SHOV_S]:'Stone shovel',[SHOV_I]:'Iron shovel',[SILV]:'Silver piece',[BEER]:'Mug of beer',[MILK]:'Bottle of milk',[EGG]:'Egg',[HEN_]:'Hen in a crate',[GOAT_]:'Goat in a crate',[SHEEP_]:'Sheep in a crate',[PIG_]:'Pig in a crate',[SPRSET]:'Spruce spar set',[BFT]:'Bluefin tuna',[YFT]:'Yellowfin tuna',[MAHI]:'Mahi-mahi',[WAHOO]:'Wahoo',[SWORDF]:'Swordfish',[MARLIN]:'Blue marlin',[HALIB]:'Halibut',[COD]:'Cod',[STEAK]:'Fish steak',[STEAK_C]:'Grilled fish steak'};
 // tools: kind and tier (1 wood, 2 stone, 3 iron)
 const TOOLS={[SWORD_O]:{k:'sword',t:4},[HOE_W]:{k:'hoe',t:1},[HOE_S]:{k:'hoe',t:2},[SWORD_W]:{k:'sword',t:1},[SWORD_S]:{k:'sword',t:2},[SWORD_I]:{k:'sword',t:3},[PICK_W]:{k:'pick',t:1},[PICK_S]:{k:'pick',t:2},[PICK_I]:{k:'pick',t:3},[AXE_W]:{k:'axe',t:1},[AXE_S]:{k:'axe',t:2},[AXE_I]:{k:'axe',t:3},[SHOV_W]:{k:'shovel',t:1},[SHOV_S]:{k:'shovel',t:2},[SHOV_I]:{k:'shovel',t:3}};
-const FOOD={[MELON_S]:2,[BREAD]:6,[BERRY]:3,[COCO]:4,[FISH]:2,[FISH_C]:8,[CRAB]:2,[CRAB_C]:7,[MEAT]:3,[MEAT_C]:8,[SUSHI]:10,[SASHIMI]:5,[SEAWEED]:1,[BEER]:2,[MILK]:3,[EGG]:2};
+const FOOD={[STEAK]:3,[STEAK_C]:10,[MELON_S]:2,[BREAD]:6,[BERRY]:3,[COCO]:4,[FISH]:2,[FISH_C]:8,[CRAB]:2,[CRAB_C]:7,[MEAT]:3,[MEAT_C]:8,[SUSHI]:10,[SASHIMI]:5,[SEAWEED]:1,[BEER]:2,[MILK]:3,[EGG]:2};
 const nm=id=>INAME[id]||(MAT[id]&&MAT[id].name)||'Item '+id;// blocks 160-219 sit above 100 too: look in both tables
 const isBlock=id=>id>0&&(id<100||id>=160&&id<250||id>=256&&!(id>=470&&id<500));
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -648,6 +651,12 @@ function iconCanvas(id){if((id>=CTOP&&id<=HOOD||id>=SHIELD_XP&&id<=TENTU_Z||id==
   case BERRY:x.fillStyle='#3c8a3c';x.fillRect(7,2,2,3);for(const[a,b]of[[5,6],[9,5],[7,9],[10,9],[4,10]]){x.fillStyle='#c8283c';x.fillRect(a,b,3,3);p(a,b,'#ff8090')}break;
   case COCO:x.fillStyle='#6b4325';x.fillRect(4,4,8,9);x.fillRect(3,6,10,5);x.fillStyle='#3a2414';x.fillRect(6,6,1,1);x.fillRect(9,6,1,1);x.fillRect(7,8,1,1);break;
   case FISH:case FISH_C:{const b=id===FISH?'#7fa8c8':'#b77a3e',d=id===FISH?'#4c7090':'#7a4a20';x.fillStyle=b;x.fillRect(3,6,9,5);x.fillRect(5,5,5,7);x.fillStyle=d;x.fillRect(12,5,2,7);x.fillRect(11,7,1,3);p(5,7,'#111');break}
+  case BFT:case YFT:case MAHI:case WAHOO:case SWORDF:case MARLIN:case HALIB:case COD:{const[b,w,f]={[BFT]:['#24406a','#c3ccd2','#e8c22e'],[YFT]:['#1f4a78','#d9dcd4','#f6d21e'],[MAHI]:['#2fae5a','#f0d234','#1f6fc0'],[WAHOO]:['#2a5a86','#c8d2d8','#6fb4dc'],[SWORDF]:['#4a4458','#b8b0b4','#2c2838'],[MARLIN]:['#1a3a7c','#d4dade','#5a9ae0'],[HALIB]:['#5a5438','#7a7250','#4a452e'],[COD]:['#8a7a4a','#e4dcc4','#6a5c36']}[id];
+   if(id===HALIB){x.fillStyle=f;x.fillRect(4,2,7,12);x.fillStyle=b;x.fillRect(2,4,10,8);x.fillRect(12,6,2,4);x.fillStyle=f;x.fillRect(14,4,1,8);x.fillStyle=w;x.fillRect(5,5,2,2);x.fillRect(8,9,2,1);x.fillRect(9,4,1,2);p(3,7,'#111');p(3,9,'#111');break}
+   const n=id===WAHOO?1:0;x.fillStyle=b;x.fillRect(3,6+n,9,3);x.fillRect(4,5+n,6,1);x.fillStyle=w;x.fillRect(3,9,8,2-n);x.fillStyle=b;x.fillRect(12,7,1,2);x.fillStyle=id===YFT?f:b;x.fillRect(13,4,1,8);x.fillRect(14,3,1,2);x.fillRect(14,11,1,2);x.fillStyle=f;
+   if(id===MAHI){x.fillRect(3,4,9,1);x.fillStyle=b;x.fillRect(2,5,2,5)}else if(id===WAHOO)for(const a of[5,7,9])x.fillRect(a,7,1,3);else if(id===SWORDF||id===MARLIN){x.fillStyle=id===MARLIN?'#12265c':f;x.fillRect(5,2,1,4);x.fillRect(6,3,1,3);if(id===MARLIN)x.fillRect(7,4,4,1);x.fillRect(0,8,3,1);if(id===MARLIN){x.fillStyle=f;for(const a of[6,8,10])x.fillRect(a,6,1,3)}}else{x.fillRect(8,3,1,2);x.fillRect(8,11,1,2);if(id===COD)x.fillRect(5,4,2,1)}
+   p(4,7+n,'#111');break}
+  case STEAK:case STEAK_C:{const c=id===STEAK?['#a8323c','#d85a60','#f0a0a0']:['#7a4422','#b87440','#e2aa6c'];x.fillStyle=c[0];x.fillRect(2,5,12,8);x.fillRect(3,4,9,10);x.fillStyle=c[1];x.fillRect(3,5,10,6);x.fillStyle=c[2];for(const a of[4,7,10]){x.fillRect(a,5,1,3);x.fillRect(a+1,8,1,3)}break}
   case CRAB:case CRAB_C:{x.fillStyle=id===CRAB?'#e2672e':'#a8331e';x.fillRect(4,7,8,5);x.fillRect(2,4,3,3);x.fillRect(11,4,3,3);for(let i=0;i<3;i++){x.fillRect(3,8+i*2,1,1);x.fillRect(12,8+i*2,1,1)}p(6,7,'#111');p(9,7,'#111');break}
   case HOE_W:case HOE_S:{for(let i=0;i<11;i++){p(3+i,14-i,'#6b4325');p(4+i,14-i,'#8a5a32')}x.fillStyle=id===HOE_W?'#a67845':'#8c8c8c';x.fillRect(9,2,5,2);x.fillRect(12,2,2,4);break}
   case SWORD_W:case SWORD_S:case SWORD_I:{const c=id===SWORD_W?['#a67845','#7a5230']:id===SWORD_S?['#9a9a9a','#666']:['#e4e8ee','#9aa0a8'];for(let i=0;i<9;i++){p(6+i,9-i,c[0]);p(7+i,9-i,c[1]);p(6+i,10-i,c[1])}x.fillStyle='#5a3a20';x.fillRect(3,11,3,3);p(2,14,'#5a3a20');x.fillStyle='#3a3a3a';x.fillRect(4,8,5,1);x.fillRect(7,9,1,3);break}
@@ -1215,7 +1224,7 @@ function home4(){FW.fill(0);FVX.fill(0);FVZ.fill(0);lgFW.fill(0);FWN=0;POIS=[];S
 // It belongs to generator version 5. The land away from the town is the same as in version 4, so saves from 11.0 still line up.
 const CK_SPOT={rx:0,rz:4,x:253,z:216,y:26,yaw:0};
 const KEEL_SPOT=[0,4,253,224];
-const CKEEL={on:false,box:[178,140,312,266],spots:{},signs:[],chests:[],berths:[],nav:null,navOld:true};
+const CKEEL={on:false,box:[178,140,312,292],farms:[238,252,266,280,294],skip:[],pend:null,spots:{},signs:[],chests:[],berths:[],nav:null,navOld:true};
 const inKeel=(x,z)=>CKEEL.on&&x>=CKEEL.box[0]&&z>=CKEEL.box[1]&&x<=CKEEL.box[2]&&z<=CKEEL.box[3];
 const isKeelReg=()=>WV>3&&GV>4&&REG.x===CK_SPOT.rx&&REG.z===CK_SPOT.rz;
 function buildKeel(){CKEEL.on=true;CKEEL.spots={};CKEEL.signs=[];CKEEL.chests=[];CKEEL.berths=[];CKEEL.nav=null;CKEEL.navOld=true;const D4=[[1,0],[-1,0],[0,1],[0,-1]],k4=(a,b)=>a>0?0:a<0?1:b>0?2:3,r=rng(90210),pick=(...a)=>a[r()*a.length|0];
@@ -1300,8 +1309,8 @@ function buildKeel(){CKEEL.on=true;CKEEL.spots={};CKEEL.signs=[];CKEEL.chests=[]
   for(const u of[4,12]){const p=h.P2(u,-4);S(p[0],26,p[1],CANN_ZN)}}
  house({x:285,z:223,w:9,d:10,f:'n',L:25,S:2,g:COBBLE,up:FBLUE,rf:'sh',ax:'v',jet:1,sh:2,fr:WPAINT,beds:['Kofi'],name:'Chandler',bal:[2,6],door:4,lean:1});
  // ---- second row, up the step on the back lane
- house({x:206,z:241,w:9,d:9,f:'n',L:26,S:2,g:COBBLE,up:PLASTER,rf:'th',ax:'u',jet:1,sh:0,beds:['Tobias','Bram'],door:4,ch:[7,7]});
- house({x:217,z:241,w:8,d:10,f:'n',L:26,S:3,g:COBBLE,up:FGREEN,rf:'sh',ax:'v',jet:1,sh:2,fr:WPAINT,beds:['Lucia','Rosa'],door:3,lean:-1,bal:[2,6]});
+ house({x:206,z:241,w:9,d:9,f:'n',L:26,S:2,g:COBBLE,up:PLASTER,rf:'th',ax:'u',jet:1,sh:0,beds:['Tobias'],door:4,ch:[7,7]});
+ house({x:217,z:241,w:8,d:10,f:'n',L:26,S:3,g:COBBLE,up:FGREEN,rf:'sh',ax:'v',jet:1,sh:2,fr:WPAINT,beds:['Lucia'],door:3,lean:-1,bal:[2,6]});
  {const h=house({x:227,z:241,w:10,d:9,f:'n',L:26,S:2,g:BRICK,up:PLASTER,rf:'rt',ax:'u',jet:0,sh:1,beds:['Gwen'],door:5,name:'Bakery',ch:[8,7]});h.A(8,27,6,FURNACE);const p=h.P2(2,-1);S(p[0],27,p[1],CRATE);S(p[0]-1,27,p[1],FRUITC);spot('bake',p[0]+1.5,27,p[1]-.5,0,-1,'work')}
  house({x:268,z:241,w:9,d:10,f:'n',L:26,S:2,g:COBBLE,up:YPAINT,rf:'sh',ax:'v',jet:1,sh:0,fr:WPAINT,beds:['Barnaby'],door:4,bal:[2,6],pots:1});
  house({x:279,z:241,w:9,d:9,f:'n',L:26,S:3,g:SBRICK,up:PLASTER,rf:'rt',ax:'u',jet:1,sh:1,door:4,beds:['Greta','Liesl'],lean:1});
@@ -1368,14 +1377,45 @@ function buildKeel(){CKEEL.on=true;CKEEL.spots={};CKEEL.signs=[];CKEEL.chests=[]
  // ---- gardens and palms
  area(208,253,224,260,26,(x,z)=>TURF);for(let x=209;x<=215;x++)for(let z=254;z<=259;z++){S(x,26,z,FARMLAND);S(x,27,z,x%3===0?(hash2(x,z,626)<.4?PUMPKIN:TALLGRASS):hash2(x,z,627)<.6?CROP3:CROP2)}for(let x=208;x<=216;x++)for(const z of[253,260])S(x,27,z,x===212&&z===253?0:FENCE);for(let z=253;z<=260;z++)for(const x of[208,216])S(x,27,z,FENCE);spot('garden',212.5,27,252.5,0,1,'work');
  for(const[x,z,t]of[[243,239,1],[264,239,1],[205,225,0],[283,207,1],[288,208,0],[204,176,1],[199,217,0],[266,253,1],[239,254,0],[289,236,0],[226,239,0],[303,236,1],[207,200,0]]){const y=hmap[z*W+x];if(Q(x,y+1,z)&&MAT[Q(x,y+1,z)].solid)continue;S(x,y,z,TURF);palmShape(x,y,z,(X,Y,Z,id)=>{if(inW(X,Y,Z)&&!wb[idx(X,Y,Z)])wb[idx(X,Y,Z)]=id},t)}
+ // ---- Farm Lane: one standard cottage, the same every time, set down in a row, each with its small farm behind
+ {const FL=CKEEL.farms,L=26,sk=CKEEL.skip=CKEEL.pend||[];CKEEL.pend=null;const Z0=264;
+  // the way down from the back lane past the end of the old ship, and the lane itself, except where a player has built
+  if(!sk.includes(9)){area(265,253,267,263,L,LANE);area(FL[0]-12,Z0,FL[FL.length-1]+13,Z0+1,L,LANE);
+   {const x=262,z=261;area(x-1,z-1,x+1,z+1,L,COBST);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)S(x+a,L+1,z+b,a||b?COBBLE:TARPL);for(const a of[-1,1]){S(x+a,L+2,z,FENCE);S(x+a,L+3,z,FENCE)}for(let a=-1;a<=1;a++){S(x+a,L+4,z-1,SHST_XP+2);S(x+a,L+4,z,SHSL);S(x+a,L+4,z+1,SHST_XP+3)}S(x,L+3,z,COIL)}
+   for(const x of[251,279,293]){S(x,L+1,Z0-1,FENCE);S(x,L+2,Z0-1,FENCE);S(x,L+3,Z0-1,LANTERN)}S(268,L+1,Z0-1,FENCE);S(268,L+2,Z0-1,FENCE);sign(269,L+2,Z0-1,0,'Farm Lane')}
+  const cottage=(x,z,beds)=>{const h=house({x,z,w:9,d:8,f:'n',L,S:1,g:PLASTER,up:PLASTER,rf:'th',ax:'u',sh:1,fr:LOG,door:4,beds,ch:[7,4]});
+   for(let v=0;v<8;v++)for(let u=0;u<9;u++){if(u&&v&&u<8&&v<7)continue;const p=h.P2(u,v);if(Q(p[0],L+1,p[1])===PLASTER)S(p[0],L+1,p[1],COBBLE);if(Q(p[0],L+3,p[1])===PLASTER&&(u+v)%2)S(p[0],L+3,p[1],TIMBF)}
+   for(const u of[1,2,6,7]){const p=h.P2(u,-1);S(p[0],L,p[1],SOIL);S(p[0],L+1,p[1],u%2?FLOWER_R:FLOWER_Y)}h.A(4,L,-1,COBST);h.A(4,L,-2,COBST);h.A(0,L+1,-1,CASK);h.A(8,L+1,-1,STOOL);return h};
+  const crops_=[(i,j)=>i%4===3?0:hash2(i,j,641)<.62?CROP3:CROP2,(i,j)=>j%3===2?0:i%3===1?(hash2(i,j,642)<.55?(j%2?PUMPKIN:MELON):TALLGRASS):hash2(i,j,643)<.4?TALLGRASS:0,(i,j)=>i<6?(i%2?0:hash2(i,j,644)<.8?CROP3:CROP2):0,(i,j)=>i%3===2||j%4===3?0:BUSH,(i,j)=>i<6?(i%2?0:j<6?CROP2:CROP3):0];
+  const who=[['Rosa',''],['Hanna','Jonas'],['Bram',''],['Marta',''],['Pedro','']];CKEEL.pens.length=2;
+  FL.forEach((x0,n)=>{if(n===2)CKEEL.pens[2]=[x0+7,279,x0+12,286];if(n===4)CKEEL.pens[3]=[x0+7,279,x0+12,286];if(sk.includes(n))return;
+   area(x0,Z0+2,x0+13,289,L,(x,z)=>hash2(x,z,645)<.12?LANE(x,z):TURF);for(let z=Z0+2;z<=277;z++)for(const x of[x0+11,x0+12])if(hash2(x,z,646)<.8)S(x,L,z,GRAVEL);
+   cottage(x0+1,268,who[n]);
+   // the field: fenced, with a gap to walk in by, a straw stack and a rain butt
+   for(let x=x0;x<=x0+13;x++)for(let z=277;z<=289;z++){const e=x===x0||x===x0+13||z===277||z===289;if(e){if(!(z===277&&(x===x0+11||x===x0+12)))S(x,L+1,z,FENCE);continue}const i=x-x0-1,j=z-278,pen=(n===2||n===4)&&i>=6;if(i===10&&!pen||j===0){S(x,L,z,GRAVEL);continue}if(pen){S(x,L,z,hash2(x,z,647)<.6?TURF:SOIL);continue}const c=crops_[n](i,j);S(x,L,z,FARMLAND);if(c)S(x,L+1,z,c)}
+   if(n===2||n===4){for(let z=279;z<=288;z++)S(x0+6,L+1,z,0);for(let x=x0+6;x<=x0+13;x++){S(x,L+1,278,FENCE);S(x,L+1,287,FENCE)}for(let z=278;z<=287;z++)S(x0+6,L+1,z,FENCE);S(x0+9,L+1,278,GATE_X);for(const x of[x0+11,x0+12])S(x,L+1,277,FENCE);S(x0+3,L+1,277,0);S(x0+12,L+1,286,HAY);S(x0+7,L+1,286,CASK);
+    for(let x=x0+1;x<=x0+2;x++)S(x,L,277,GRAVEL)}
+   S(x0+11,L+1,289,FENCE);S(x0+10,L+1,276,HAY);if(n%2)S(x0+10,L+2,276,HAY);S(x0,L+1,276,CASK);if(n===3)S(x0+9,L+1,276,FRUITC);if(n===1)S(x0+9,L+1,276,CRATE);
+   spot('field'+n,x0+(n===2||n===4?3.5:11.5),L+1,n===2||n===4?276.5:281.5,n===2||n===4?.2:-1,n===2||n===4?1:.1,'work');spot('row'+n,x0+(n===2||n===4?5.5:7.5),L+1,n===2||n===4?276.5:278.5,n===2||n===4?1:0,1,'work');spot('porch'+n,x0+6.5,L+1,266.5,0,-1)});
+  // leaves left hanging where a tree stood on a plot
+  const lx0=FL[0]-14,lx1=FL[FL.length-1]+17,hung=[];for(let x=lx0;x<=lx1;x++)for(let z=258;z<=294;z++)for(let y=L+2;y<L+24;y++){const b=Q(x,y,z);if(!b||!isLeaf(b))continue;let ok=0;for(let c=-4;c<=4&&!ok;c++)for(let q=-5;q<=3&&!ok;q++)for(let a=-4;a<=4;a++){const w=Q(x+a,y+q,z+c);if(isLog(w)&&w!==LOG){ok=1;break}}if(!ok)hung.push([x,y,z])}for(const[x,y,z]of hung)S(x,y,z,0)}
  for(const[i,c]of CKEEL.chests)chests.set(i,Object.assign({},c));
  POIS.push({n:'the port of Crooked Keel',x:253,z:222,y:26,k:'town',r:44})}
 // a save made in 11.0 has the harbour without a town. It gains one, unless the player has built or left a ship where it stands
-function keelUp(st){if(!st||st.gv!==4||!st.edits)return;try{const[a,b,c,d]=CKEEL.box,hit=(x,z)=>x>=a&&z>=b&&x<=c&&z<=d,ii=new Int32Array(unb64(st.edits.i).buffer),L=unb64(st.edits.p);
+// the farm ground came later than the town. Where a player had already built or left a ship on a plot, that plot stays as it was (skip);
+// trees felled and holes dug on the rest are forgotten, so that the cottages stand whole
+function farmUp(st){CKEEL.pend=null;if(!st||!st.edits)return;try{if(st.tv>2){CKEEL.pend=st.fs||[]}else{const R_=[...CKEEL.farms.map((x,n)=>[x,266,x+13,290,n]),[CKEEL.farms[0]-12,253,CKEEL.farms[CKEEL.farms.length-1]+13,265,9]],at=(x,z)=>{for(const r of R_)if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3])return r[4];return-1},sk=new Set(),ii=new Int32Array(unb64(st.edits.i).buffer),L=unb64(st.edits.p);
+  for(let k=0;k<ii.length;k++)if(L[k]){const n=at(ii[k]%W,(ii[k]/W|0)%W);if(n>=0)sk.add(n)}for(const s of st.vs||[])for(const a of[-6,0,6])for(const b of[-6,0,6]){const n=at(s.pos[0]+a,s.pos[2]+b);if(n>=0)sk.add(n)}for(const s of st.stock||[]){const n=at(s[1],s[3]);if(n>=0)sk.add(n)}
+  const B=ids(st.edits.b,st.edits.bh),Q=unb64(st.edits.w),keep=[];for(let k=0;k<ii.length;k++){const x=ii[k]%W,z=(ii[k]/W|0)%W,n=at(x,z);if(n<0||sk.has(n)||n===9&&(z<264&&(x<260||x>270)))keep.push(k)}
+  if(keep.length<ii.length)st.edits={i:b64(bytesOf(Int32Array.from(keep,k=>ii[k]))),b:idLo(keep.map(k=>B[k])),bh:idHi(keep.map(k=>B[k])),p:b64(Uint8Array.from(keep,k=>L[k])),w:b64(Uint8Array.from(keep,k=>Q[k]))};CKEEL.pend=[...sk].sort()}
+  // the land in memory may have been raised with other plots left out: raise it again
+  if(isKeelReg()&&CKEEL.on&&String(CKEEL.pend)!==String(CKEEL.skip))GV=-1}catch(e){console.warn('farms',e)}}
+function keelUp(st){townUp(st);if(st&&st.gv===5)farmUp(st)}
+function townUp(st){if(!st||st.gv!==4||!st.edits)return;try{const[a,b,c]=CKEEL.box,d=266,hit=(x,z)=>x>=a&&z>=b&&x<=c&&z<=d,ii=new Int32Array(unb64(st.edits.i).buffer),L=unb64(st.edits.p);
   for(let k=0;k<ii.length;k++)if(L[k]&&hit(ii[k]%W,(ii[k]/W|0)%W))return;for(const s of st.vs||[])if(hit(s.pos[0],s.pos[2]))return;
   const B=ids(st.edits.b,st.edits.bh),Q=unb64(st.edits.w),keep=[];for(let k=0;k<ii.length;k++)if(!hit(ii[k]%W,(ii[k]/W|0)%W))keep.push(k);const J=Int32Array.from(keep,k=>ii[k]),bb=keep.map(k=>B[k]);
   st.edits={i:b64(bytesOf(J)),b:idLo(bb),bh:idHi(bb),p:b64(Uint8Array.from(keep,k=>L[k])),w:b64(Uint8Array.from(keep,k=>Q[k]))};st.gv=5;st.kup=1}catch(e){console.warn('town',e)}}
-function keelAdd(st){if(!st||!CKEEL.on||!st.kup&&st.tv>1)return;const up=!st.kup;delete st.kup;st.tv=2;const s=new Set((st.signs||[]).map(q=>+q[0])),c=new Set((st.chests||[]).map(q=>+q[0]));for(const q of CKEEL.signs)if(!s.has(q[0])&&MAT[wb[q[0]]].sign){signs.set(q[0],q[1]);drawSign(q[0])}if(!up)for(const q of CKEEL.chests)if(!c.has(q[0]))chests.set(q[0],Object.assign({},q[1]))}
+function keelAdd(st){CKEEL.pend=null;if(!st||!CKEEL.on||!st.kup&&st.tv>2)return;const up=!st.kup;delete st.kup;st.tv=3;st.fs=CKEEL.skip;const s=new Set((st.signs||[]).map(q=>+q[0])),c=new Set((st.chests||[]).map(q=>+q[0]));for(const q of CKEEL.signs)if(!s.has(q[0])&&MAT[wb[q[0]]].sign){signs.set(q[0],q[1]);drawSign(q[0])}if(!up)for(const q of CKEEL.chests)if(!c.has(q[0]))chests.set(q[0],Object.assign({},q[1]))}
 function homeSites(){const r=rng(4242),run=sites4(null,r),v=ISLES[2];for(let t=0;t<9;t++){const p=run('wreck');if(p)break}return v}
 // ---------- climate: a sea-level air temperature that falls going north (home about 24 °C, three areas north about -15 °C),
 // varies smoothly from place to place (noise in world coordinates, so it runs on across area edges), and drops with height.
@@ -3691,7 +3731,7 @@ function marineStep(m,s,dt){const sf=wsurf(m.x,SEA-1,m.z),bed=(()=>{const X=Math
  // a humpback at the surface blows every so often: a bushy spout you can see from far off
  if(s.blow&&!m.dive&&m.y>sf-s.sub-.4){m.bt=(m.bt||Math.random()*4)-dt;if(m.bt<=0){m.bt=7+Math.random()*7;const hx=m.x+Math.cos(m.dir)*s.len*.3,hz=m.z+Math.sin(m.dir)*s.len*.3;PUFF.emit(hx,sf+.6,hz,40,'blow');
   const d=Math.hypot(hx-P.wp.x,hz-P.wp.z);if(d<250)logAch('whale');if(d<160)SND.blow(.45*Math.max(0,1-d/160))}}}
-function hitMob(m,dmgIn,fromX,fromZ){const s=m.s;if(m.folk||m.pen){if(dmgIn===undefined)TRADE.use(m);return}if(s.marine&&!s.predw){toast(`${s.msg}: let them be.`);return}if(s.protect){toast(s.pmsg||'Sea turtles are protected here. Let it be.');m.flee=2;return}
+function hitMob(m,dmgIn,fromX,fromZ){const s=m.s;if(m.folk||m.pen){if(dmgIn===undefined)TRADE.use(m);return}if(s.rod){toast('Too quick for that. Cast a fishing rod beside the school.');return}if(s.marine&&!s.predw){toast(`${s.msg}: let them be.`);return}if(s.protect){toast(s.pmsg||'Sea turtles are protected here. Let it be.');m.flee=2;return}
  let dmg=dmgIn;if(dmg===undefined){const hh=HOT[sel],tl=TOOLS[hh];dmg=!tl?1:tl.k==='sword'?[0,4,5,6,7][tl.t]:tl.k==='axe'?[0,3,4,5][tl.t]:2;
   const c=P.atkC??1;dmg*=.2+.8*c*c;P.atkC=0;if(c>.9&&!P.onG&&P.v.y<0)dmg*=1.5;
   if(tl&&tl.k==='sword'&&mode==='survival'){wear[hh]=(wear[hh]||0)+1;if(wear[hh]>=WEAR[tl.t]){wear[hh]=0;inv[hh]=Math.max(0,(inv[hh]||0)-1);drawHot();toast('Your blade broke.')}}}
@@ -3703,15 +3743,27 @@ function hitMob(m,dmgIn,fromX,fromZ){const s=m.s;if(m.folk||m.pen){if(dmgIn===un
  if(m.hp<=0)mobKill(m)}
 let fishing=null;const bob=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),mm(0xd83030));bob.visible=false;scene.add(bob);
 const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3()]),new THREE.LineBasicMaterial({color:0xeeeeee}));line.visible=false;line.frustumCulled=false;scene.add(line);
-function castLine(){if(fishing){fishing=null;bob.visible=line.visible=false;toast('Reeled in.');return}
+function lineOff(){fishing=null;bob.visible=line.visible=false}
+function castLine(){if(BFISH.H)return;if(fishing){lineOff();toast('Reeled in.');return}
  const o=camera.position.clone(),d=new V3();camera.getWorldDirection(d);
  for(let t=1;t<16;t+=.25){const p=o.clone().addScaledVector(d,t);if(solidW(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)))break;
-  if(p.y<(fwAt(Math.floor(p.x),Math.floor(p.z))||SEA)+.6&&colWet(p.x,p.y-1,p.z)){fishing={x:p.x,z:p.z,t:2.5+Math.random()*6};bob.visible=line.visible=true;toast('Line out. Wait for a bite…');return}}
+  if(p.y<(fwAt(Math.floor(p.x),Math.floor(p.z))||SEA)+.6&&colWet(p.x,p.y-1,p.z)){const off=BFISH.offshore(p.x,p.z);fishing={x:p.x,z:p.z,t:off?4+Math.random()*8:2.5+Math.random()*6,off,L:Math.max(9,p.distanceTo(P.wp)),reg:regKey(REG.x,REG.z)};bob.visible=line.visible=true;
+   toast(off?(BFISH.near(p.x,p.z)?'Line out, right by the school. Get ready…':'Line out over deep water. The big ones are down here…'):fwAt(Math.floor(p.x),Math.floor(p.z))>0||P.told_off?'Line out. Wait for a bite…':'Line out. Wait for a bite…<br><small>The big fish keep to deep water, 60 m or more from any shore.</small>');if(!off)P.told_off=1;return}}
  toast('Cast toward open water.')}
-function updateFishing(dt){if(!fishing)return;const y=surfAt(fishing.x,fishing.z);bob.position.set(fishing.x,(y>-1e8?y:SEA)-.08+Math.sin(time*3)*.03,fishing.z);
- const a=camera.position.clone().add(new V3(.3,-.2,0)),pts=line.geometry.attributes.position;pts.setXYZ(0,a.x,a.y,a.z);pts.setXYZ(1,bob.position.x,bob.position.y,bob.position.z);pts.needsUpdate=true;
- fishing.t-=dt;if(fishing.t<0){give(FISH);toast('A fish! Cook it at a furnace, or eat it raw.');fishing=null;bob.visible=line.visible=false}
- else if(bob.position.distanceTo(P.wp)>22||HOT[sel]!==ROD){fishing=null;bob.visible=line.visible=false}}
+function updateFishing(dt){BFISH.show(dt);if(!fishing)return;const to=(x,y,z)=>{line.geometry.attributes.position.setXYZ(1,x,y,z)};
+ if(!playing||P.hp<=0||HOT[sel]!==ROD||fishing.reg!==regKey(REG.x,REG.z)||P.helm){const h=BFISH.H;lineOff();if(h)BFISH.stop(playing&&P.hp>0&&fishing===null?'You let the line go.':'');return}
+ if(uiOpen||!$('menu').hidden)return;
+ if(BFISH.H){if(BFISH.fight(dt))lineOff();else{const h=BFISH.H;to(h.x,h.y,h.z)}return}
+ // aboard a vessel under way the line trails astern: trolling
+ if(P.ves){const dx=fishing.x-P.wp.x,dz=fishing.z-P.wp.z,l=Math.hypot(dx,dz);if(l>fishing.L){fishing.x=P.wp.x+dx/l*fishing.L;fishing.z=P.wp.z+dz/l*fishing.L;if(!colWet(fishing.x,SEA-1,fishing.z)){lineOff();toast('The line came ashore. Reeled in.');return}}}
+ const y=surfAt(fishing.x,fishing.z);bob.position.set(fishing.x,(y>-1e8?y:SEA)-.08+Math.sin(time*3)*.03,fishing.z);to(bob.position.x,bob.position.y,bob.position.z);
+ fishing.t-=dt*(fishing.off&&BFISH.near(fishing.x,fishing.z)?2.5:1);
+ if(fishing.t<0){const v=P.ves,sp=v?Math.hypot(v.v.x,v.v.z):0,id=BFISH.offshore(fishing.x,fishing.z)&&Math.random()<.85?BFISH.pick(BFISH.odds(fishing.x,fishing.z,sp)):0;
+  if(id){bob.visible=false;BFISH.hook(id,fishing.x,fishing.z);return}
+  give(FISH);toast('A fish! Cook it at a furnace, or eat it raw.');lineOff()}
+ else if(bob.position.distanceTo(P.wp)>24)lineOff()}
+// the near end of the line, at the tip of the rod: set once the camera is where it will draw from
+function rodLine(){if(!line.visible)return;const p=line.geometry.attributes.position;if(P.view===0&&hand.visible&&heldObj){hand.updateWorldMatrix(true,true);heldObj.localToWorld(_a.set(.13,.115,0))}else{_a.copy(P.wp);_a.y+=1.5;_a.x-=Math.sin(P.yaw)*.8;_a.z-=Math.cos(P.yaw)*.8}p.setXYZ(0,_a.x,_a.y,_a.z);p.needsUpdate=true}
 
 // ---------- day and night
 const DAYLEN=600;let tod=.3,dayN=1;
@@ -3778,7 +3830,7 @@ const clockTxt=()=>{const m=Math.floor(tod*1440);return`Day ${dayN}, ${String(Ma
 // ---------- inventory, crafting, UI
 let mode=null,playing=false,uiOpen=false,locked=false,noLock=false,sel=0;
 const ALLB=[BSPRIT,FIGURE,DRAGON,DRTAIL,SHIELD_XP,TENT_Z,PORTH,PORTW,PORTD,COMP_XP,HOOD,CTOP,SKYL,HAM,NEST,WHEEL_Z,BINN,CAPS,PINR,CASK,GRAT,CANN_XP,BELLB,STERNL,CHARTT,TABLE,FBAL,COIL,FNET,FTRAP,LRING_XP,SLAB_P,SLAB_S,STAIR_P_XP,STAIR_S_XP,FENCE,GATE_X,SIGN_XP,PLANK,OAKSP,TEAKSP,CEDSP,TEAK,MAHOG,OAKP,CEDAR,EBONY,WPAINT,BPAINT,RPAINT,YPAINT,OCHPL,QWIN,BALE,TPAINT,FPINK,FBLUE,FGREEN,WEATH,PLASTER,TIMBF,SHING,SHST_XP,SHSL,RTILE,RTST_XP,RTSL,SHUTG_XP,SHUTB_XP,SHUTR_XP,BLANT_XP,HSIGN_XP,CRATE,FRUITC,FISHCR,PENN_Z,STOOL,COBST,POT,DNET_Z,AWNING,FPLANK,...LOGS,STONE,MAST,MAST_S,SPAR,SAIL,OAR,RUDDER,KEEL,BALLAST,SBRICK,BRICK,BASALT,GLASS,THATCH,DOOR,BED,CHEST,LADDER_XP,SAPLING,TORCH,LANTERN,FURNACE,SAND,SOIL,CLAY,MUD,CORAL,...[...LEAFS].filter(q=>q!==NEEDLES),ORE,COAL_ORE,TURF,DRY_TURF,BUSH,KELP,FLOWER_R,FLOWER_Y,TALLGRASS,FERN,SHRUB,FARMLAND,BOOKS,NEEDLES,COBBLE,MOSSY,STILE,SANDST,GRAVEL,OBSID,ICE,PICE,BICE,SNOWB,WOOL_W,WOOL_R,WOOL_Y,HAY,PUMPKIN,MELON,CACTUS,TARPL,IRONBLK,COALBLK,SEALH,MUSH_R,MUSH_B,BRAIN,TUBE,FIREC,FAN,SEAGR,ANEM,SPONGE,LAVA,RSAND,RSST,RBRICK,OCHRE,LIMES,LMOSS,LBRICK,GRANI,BONEB,CRYST,REED,HEATH];
-const ALLI=[DKH,SWORD_W,SWORD_S,SWORD_I,SWORD_O,BOW,ARROW,HELM_L,CHEST_L,LEGS_L,BOOTS_L,HELM_I,CHEST_I,LEGS_I,BOOTS_I,LEATHER,FEATHER,FLINT,MELON_S,HOE_W,HOE_S,SEEDS,WHEAT,BREAD,CRACKER,BONE,PICK_W,PICK_S,PICK_I,AXE_W,AXE_S,AXE_I,SHOV_W,SHOV_S,SHOV_I,IRON,FIBRE,STICK,COAL,BERRY,COCO,FISH,FISH_C,CRAB,CRAB_C,MEAT,MEAT_C,SEAWEED,SASHIMI,SUSHI,KNIFE,ROD,PLANE,SAILKIT,BEER,MILK,EGG,HEN_,GOAT_,SHEEP_,PIG_,SPRSET,SILV];
+const ALLI=[DKH,SWORD_W,SWORD_S,SWORD_I,SWORD_O,BOW,ARROW,HELM_L,CHEST_L,LEGS_L,BOOTS_L,HELM_I,CHEST_I,LEGS_I,BOOTS_I,LEATHER,FEATHER,FLINT,MELON_S,HOE_W,HOE_S,SEEDS,WHEAT,BREAD,CRACKER,BONE,PICK_W,PICK_S,PICK_I,AXE_W,AXE_S,AXE_I,SHOV_W,SHOV_S,SHOV_I,IRON,FIBRE,STICK,COAL,BERRY,COCO,FISH,FISH_C,CRAB,CRAB_C,MEAT,MEAT_C,SEAWEED,SASHIMI,SUSHI,KNIFE,ROD,PLANE,SAILKIT,BEER,MILK,EGG,HEN_,GOAT_,SHEEP_,PIG_,SPRSET,SILV,BFT,YFT,MAHI,WAHOO,SWORDF,MARLIN,HALIB,COD,STEAK,STEAK_C];
 const HOT=[0,0,0,0,0,0,0,0,0],inv={},ICON={},ICV={};
 for(const id of[...ALLB,...ALLI]){ICV[id]=iconCanvas(id);ICON[id]=ICV[id].toDataURL()}
 const have=id=>mode==='creative'||(inv[id]||0)>0;
@@ -3822,7 +3874,9 @@ const RECIPES=[
  {out:BOW,n:1,inp:[[STICK,3],[FIBRE,3]]},{out:ARROW,n:4,inp:[[FLINT,1],[STICK,1],[FEATHER,1]]},{out:ARROW,n:2,inp:[[STONE,1],[STICK,1],[FEATHER,1]]},
  {out:HELM_L,n:1,inp:[[LEATHER,5]]},{out:CHEST_L,n:1,inp:[[LEATHER,8]]},{out:LEGS_L,n:1,inp:[[LEATHER,7]]},{out:BOOTS_L,n:1,inp:[[LEATHER,4]]},
  {out:HELM_I,n:1,inp:[[IRON,5]]},{out:CHEST_I,n:1,inp:[[IRON,8]]},{out:LEGS_I,n:1,inp:[[IRON,7]]},{out:BOOTS_I,n:1,inp:[[IRON,4]]},
- {out:KNIFE,n:1,inp:[[BASALT,2],[STICK,1]]},{out:SASHIMI,n:3,inp:[[FISH,1]],tool:KNIFE},{out:SUSHI,n:2,inp:[[FISH,1],[SEAWEED,1]],tool:KNIFE}];
+ {out:KNIFE,n:1,inp:[[BASALT,2],[STICK,1]]},{out:SASHIMI,n:3,inp:[[FISH,1]],tool:KNIFE},{out:SUSHI,n:2,inp:[[FISH,1],[SEAWEED,1]],tool:KNIFE},
+ {out:STEAK,n:14,inp:[[BFT,1]],tool:KNIFE},{out:STEAK,n:7,inp:[[YFT,1]],tool:KNIFE},{out:STEAK,n:3,inp:[[MAHI,1]],tool:KNIFE},{out:STEAK,n:3,inp:[[WAHOO,1]],tool:KNIFE},{out:STEAK,n:12,inp:[[SWORDF,1]],tool:KNIFE},{out:STEAK,n:12,inp:[[MARLIN,1]],tool:KNIFE},{out:STEAK,n:9,inp:[[HALIB,1]],tool:KNIFE},{out:STEAK,n:2,inp:[[COD,1]],tool:KNIFE},
+ {out:STEAK_C,n:1,inp:[[STEAK,1],[STICK,1]],fur:1},{out:SASHIMI,n:4,inp:[[STEAK,1]],tool:KNIFE},{out:SUSHI,n:3,inp:[[STEAK,1],[SEAWEED,1]],tool:KNIFE}];
 const invN=id=>{if(id!==LOG)return inv[id]||0;let n=0;for(const l of LOGS)n+=inv[l]||0;return n},nmR=id=>id===LOG?'log (any kind)':nm(id);
 // any log will do: the plain and palm logs go first, then the kind there is most of
 function useN(id,n){if(id!==LOG){inv[id]-=n;return}const L=[LOG,PALM,...[...LOGS].filter(l=>l!==LOG&&l!==PALM).sort((a,b)=>(inv[b]||0)-(inv[a]||0))];for(const l of L){const k=Math.min(n,inv[l]||0);if(k>0){inv[l]-=k;n-=k}if(!n)return}}
@@ -3923,7 +3977,7 @@ function wearTool(id,hid){const tl=TOOLS[hid];if(!tl||hardOf(id)<=0)return;wear[
 let mine=null,mDown=false;const mineKey=t=>(t.ves?vessels.indexOf(t.ves):-1)+':'+t.x+','+t.y+','+t.z;
 function startMine(t){if(!t||t.crab)return;const need=mineTime(t.id,HOT[sel]);if(need<=.05){mine={k:mineKey(t),t:0,need:.12};return}mine={k:mineKey(t),t:0,need}}
 function mineStep(dt){const el=$('mine');
- if(mode!=='survival'||!playing||uiOpen||P.helm){mine=null;el.hidden=true;crack.visible=false;return}
+ if(mode!=='survival'||!playing||uiOpen||P.helm||BFISH.H){mine=null;el.hidden=true;crack.visible=false;return}
  if(mine&&(!mDown||!target||target.crab||mineKey(target)!==mine.k))mine=null;
  if(!mine&&mDown&&target&&!target.crab)startMine(target);
  if(!mine){el.hidden=true;crack.visible=false;return}
@@ -3987,7 +4041,7 @@ function stampHouse(t){if(!t||t.crab||t.ny!==1){toast('Look at the deck where th
  const L=houseCells(d,5,1,steps);for(const[x,y,z]of L)if(y>0){const b=get(t.x+x,t.y+y,t.z+z);if(b&&!(MAT[b].plant)){toast('The deckhouse needs clear deck: 3 wide, 5 long and 2 high, running away from you.');return}if(v&&(t.x+x<0||t.z+z<0||t.x+x>=v.nx||t.z+z>=v.nz||y===1&&!get(t.x+x,t.y,t.z+z))||!v&&y===1&&!get(t.x+x,t.y,t.z+z)){toast('The whole deckhouse must stand on deck: 3 wide and 5 long, running away from you.');return}}
  if(!take(DKH))return;for(const c of L){const X=t.x+c[0],Y=t.y+c[1],Z=t.z+c[2];if(v){const s=vSetQuiet(v,X,Y,Z,c[3]);if(s)t={x:t.x+s[0],y:t.y+s[1],z:t.z+s[2],ves:v}}else setBlock(X,Y,Z,c[3],1)}
  if(v)rebuild(v);SND.block(PLANK,false);toast(steps>2?`Deckhouse built, with ${steps} stairs down to the space below.`:'Deckhouse built. There is no room below for stairs yet: dig or build a cabin under it.')}
-function act(btn,force){if(playing&&!uiOpen&&btn===2&&HOT[sel]===CRACKER&&CRK.near()&&!usable(target)){CRK.feed();return}if(!playing||uiOpen||P.helm)return;if(btn===2&&skPlace())return;P.swing=1;const t=target,hid=HOT[sel];if(t&&t.ves&&t.ves.npc){toast(`The <b>${t.ves.name}</b> is ${t.ves.npc}’s boat.`);return}if(t&&!t.crab){if(btn===0)SND.block(t.id,true);else if(btn===2&&hid&&MAT[hid]&&!MAT[t.id].gate&&!MAT[t.id].door2)SND.block(hid,false)}
+function act(btn,force){if(BFISH.H)return;if(playing&&!uiOpen&&btn===2&&HOT[sel]===CRACKER&&CRK.near()&&!usable(target)){CRK.feed();return}if(!playing||uiOpen||P.helm)return;if(btn===2&&skPlace())return;P.swing=1;const t=target,hid=HOT[sel];if(t&&t.ves&&t.ves.npc){toast(`The <b>${t.ves.name}</b> is ${t.ves.npc}’s boat.`);return}if(t&&!t.crab){if(btn===0)SND.block(t.id,true);else if(btn===2&&hid&&MAT[hid]&&!MAT[t.id].gate&&!MAT[t.id].door2)SND.block(hid,false)}
  if(btn===0){if(!t)return;if(t.crab){hitMob(t.crab);return}
   if(mode==='survival'&&!force){startMine(t);return}
   const harvest=mode!=='survival'||canHarvest(t.id,hid);if(mode==='survival')wearTool(t.id,hid);
@@ -4404,7 +4458,7 @@ const LOGB=[['wood','First timber','Gather a log.'],['bench','Tools of the trade
  ['skiff','Off the islet','Sail a boat you built to Home Island.'],['sail5','Under sail','Make 5 knots under sail.'],['sail10','Bone in her teeth','Make 10 knots under sail.'],['great','Across the lagoon','Set foot on the Great Island.'],
  ['horizon','Over the horizon','Sail into another sea area.'],['north','Snowbound','Reach the frozen north.'],['volcano','Fire mountain','Come within sight of a smoking volcano.'],
  ['delta','River of giants','Find a jungle river mouth.'],['whale','Thar she blows','See a whale blow.'],['dolphin','Bow riders','Have dolphins ride your bow.'],
- ['croc','Never smile at a crocodile','Meet a crocodile, and live.'],['anchor','Snug anchorage','Sleep aboard at anchor.'],['night','Castaway','Survive three nights.']];
+ ['croc','Never smile at a crocodile','Meet a crocodile, and live.'],['anchor','Snug anchorage','Sleep aboard at anchor.'],['night','Castaway','Survive three nights.'],['bigfish','Fish on!','Land a big fish from deep water.']];
 let LOGG={};try{LOGG=JSON.parse(localStorage.getItem('sc-log')||'{}')}catch(e){}
 function logAch(k){if(LOGG[k]||!playing)return;const e=LOGB.find(q=>q[0]===k);if(!e)return;LOGG[k]=Date.now();try{localStorage.setItem('sc-log',JSON.stringify(LOGG))}catch(_){}
  toast(`Logbook: <b>${e[1]}</b><br><small>${e[2]}</small>`,1);SND.chime(880,0,.7);SND.chime(1319,.11,.7);drawLog()}
@@ -4646,7 +4700,7 @@ function guideStep(){const v=P.ves;if(v&&v.npc)return`${v.npc} has the helm. Enj
  if(LOGG.launch&&LOGG.sail5)return'';if(mode==='creative')return vessels.length?'':SEEN_.b>=12?'When your hull is ready, look at it and press <kbd>L</kbd> to launch':'Build a hull on the beach, or press <kbd>Esc</kbd> for a ready-made boat';
  const planks=[...PLANKS].reduce((n,p)=>n+(inv[p]||0),0);if(!LOGG.launch){if(SEEN_.b>=20)return'When your hull is ready, look at it and press <kbd>L</kbd> to launch';if(!(invN(LOG)||planks||SEEN_.b))return'First: chop a tree. Hold <kbd>LMB</kbd> on the trunk';
   if(!planks&&!SEEN_.b)return'Next: press <kbd>C</kbd> and make planks from your logs';return'Next: build a hull, right on the ground. Lay a plank floor at least 3 wide, then sides all round'}return''}
-$('bTips').onclick=()=>{SET.tips=SET.tips===false;if(SET.tips)SEEN_.n={};else CRK.hush();applySet();$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')};setTimeout(()=>{$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')});
+$('bTips').onclick=()=>{SET.tips=SET.tips===false;if(SET.tips){SEEN_.n={};CRK.fresh()}else CRK.hush();applySet();$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')};setTimeout(()=>{$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')});
 function drawHUD(){
  const cv=$('cmp'),g=cv.getContext('2d'),C=70,Rr=58;g.clearRect(0,0,140,140);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(C,C,Rr+6,0,7);g.fill();g.strokeStyle='#9fb7c2';g.lineWidth=2;g.beginPath();g.arc(C,C,Rr,0,7);g.stroke();
@@ -5280,7 +5334,7 @@ const SND=(()=>{let ac=null,master=null,on=localStorage.getItem('sc-sound')!=='o
  const SIZE={penguin:1.6,walrus:.5,muskox:.6,caribou:.8,sheep:1.1,heron:1.4,iguana:1.7,tapir:.8,lseal:.7,hammer:.6,bear:.55,croc:.5,shark:.6,bigcat:.75,wolf:.9,boar:.8,elk:.7,deer:1,goat:1.1,seal:.9,capybara:1,fox:1.3,monkey:1.5,rabbit:1.9,fowl:1.8,crab:2,lizard:2,frog:1.7};
  // what they say when nobody is hitting them: sound, speed, how often, and when (1 day, 2 night, 3 both)
  const CALL={sheep:['bleat',.9,1,1],goat:['bleat',1.2,1,1],muskox:['growl',.9,.4,3],caribou:['grunt',.9,.4,3],seal:['bark',1,1,3],lseal:['bark',.7,.8,3],walrus:['growl',.8,.8,3],penguin:['honk',1.1,1.4,3],puffin:['growl',1.7,.6,1],wolf:['howl',1,.7,2],fox:['yelp',1.1,.4,2],boar:['grunt',.9,.9,3],bear:['growl',.8,.35,3],polar:['growl',.75,.35,3],bigcat:['growl',.95,.3,2],elk:['howl',1.8,.35,3],deer:['bark',1.3,.2,3],monkey:['yelp',1.2,1.3,1],parrot:['chat',.95,1.2,1],toucan:['croak',2.1,1,1],fowl:['yelp',1.5,1,1],gull:['gull',1,.8,1],pelican:['croak',1.1,.4,1],heron:['croak',1.4,.4,3],flamingo:['honk',1.3,1,1],frog:['croak',1.7,1.6,2],capybara:['yelp',1.4,.4,3],tapir:['yelp',1.7,.3,3],otter:['yelp',1.7,.7,3],croc:['growl',.55,.25,2],eagle:['squeak',.8,.4,1],owl:['hoot',1,1,2],rabbit:['squeak',1,.35,3],hedgehog:['snuff',1.1,.8,3],iguana:['hissA',.9,.4,1],lizard:['hissA',1.5,.4,1],tortoise:['hissA',.7,.4,3],turtle:['hissA',.8,.4,3],crab:['claw',1,.7,3],lobster:['claw',.75,.7,3,1],
-  dolphin:['delphi',1,1.3,3,1],boto:['delphi',.8,1.2,3,1],orca:['orca',1,1,3,1],beluga:['beluga',1,1.3,3,1],narwhal:['clicks',.8,1,3,1],whale:['howl',.4,.6,3,1],fish:['drip',1,.5,3,1],clown:['pop',1.7,.8,3,1],puffer:['pop',.8,.7,3,1],seahorse:['clicks',.6,.6,3,1],parrotfish:['nibble',1,.9,3,1],piranha:['nibble',1.4,.9,3,1],octopus:['drip',.6,.6,3,1],jelly:['glide',1.6,.5,3,1],manta:['glide',.7,.8,3,1],stingray:['glide',1,.7,3,1],seaturtle:['glide',1.2,.6,3,1],shark:['glide',.55,.8,3,1],hammer:['glide',.5,.8,3,1]};
+  dolphin:['delphi',1,1.3,3,1],boto:['delphi',.8,1.2,3,1],orca:['orca',1,1,3,1],tuna:['drip',.6,.9,3,1],beluga:['beluga',1,1.3,3,1],narwhal:['clicks',.8,1,3,1],whale:['howl',.4,.6,3,1],fish:['drip',1,.5,3,1],clown:['pop',1.7,.8,3,1],puffer:['pop',.8,.7,3,1],seahorse:['clicks',.6,.6,3,1],parrotfish:['nibble',1,.9,3,1],piranha:['nibble',1.4,.9,3,1],octopus:['drip',.6,.6,3,1],jelly:['glide',1.6,.5,3,1],manta:['glide',.7,.8,3,1],stingray:['glide',1,.7,3,1],seaturtle:['glide',1.2,.6,3,1],shark:['glide',.55,.8,3,1],hammer:['glide',.5,.8,3,1]};
  const CV={howl:.4,chat:.16,hoot:.3,squeak:.14,snuff:.22,hissA:.16,claw:.2,glide:.25};
  const vPlay=(kind,dead)=>{const k=SIZE[kind]||1,c=CALL[kind]&&!CALL[kind][4]?CALL[kind]:null,q=c&&c[0]!=='howl'?c[0]:k>=1.2?'yelp':'growl',r=(c&&c[0]!=='howl'?c[1]:q==='yelp'?k*.8:.6+k*.5);play(q,.5,r*(dead?.85:1.15));if(dead)play(q,.3,r*.65,0,.22)};
  function growl(kind){const k=SIZE[kind]||1;play('growl',.75,.55+.5*k);play('soft',.5,.8)}
@@ -5475,7 +5529,7 @@ const CRK=(()=>{
  g.visible=false;scene.add(g);
  // your left forearm, held up for him in first person. Drawn at a third of the size and a third of the distance, so walls never cut into it
  const arm=new THREE.Group(),KS=1/3;arm.visible=false;camera.add(arm);bx3(arm,.13,.13,.52,skinM,0,0,-.05);bx3(arm,.17,.17,.36,shirtM,0,0,.36);
- const S={g,arm,mats:MS,st:'fly',eat:0,still:0,mv:0,next:5,armT:0,age:0,pt:null,p:new V3(0,-99,0),v:new V3(),yaw:0,a:Math.random()*6,calm:0,out:0,sit:0,up:0,talk:0,on:false,tick:0,look:0,said:'',saidT:0,gk:'',gT:0,wis:50,cd:{},rep:{},n:0,bank:0,lt:0,scale:.9};
+ const S={g,arm,mats:MS,st:'fly',eat:0,still:0,mv:0,next:5,armT:0,age:0,pt:null,p:new V3(0,-99,0),v:new V3(),yaw:0,a:Math.random()*6,calm:0,out:0,sit:0,up:0,talk:0,on:false,tick:0,look:0,said:'',saidT:0,last:-99,ldn:false,gk:'',gT:0,cd:{},rep:{},n:0,bank:0,lt:0,scale:.9};
  const e_=new V3(),d_=new V3(),t_=new V3(),q_=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new V3(0,1,0);
  // pose: lean 0 sits, 1.15 flies; amp is how hard he flaps
  S.pose=(sit,lean,amp)=>{fold.visible=sit;wL.visible=wR.visible=!sit;feet.visible=sit;bod.rotation.x=-lean;head.rotation.x=lean*.85;tail.rotation.x=sit?.25:-.1;
@@ -5484,9 +5538,10 @@ const CRK=(()=>{
  S.squawk=(n=2,vol=1)=>{for(let k=0;k<n;k++){const f=760+Math.random()*240,t=k*.17+Math.random()*.03;SND.squawk(f,t,vol)}};
  // the portrait beside his words
  const pc=$('crkP'),pg=pc.getContext('2d');{const R=(c,x,y,w,h)=>{pg.fillStyle=c;pg.fillRect(x,y,w,h)};R('#2a5a72',0,0,16,16);R('#b83a30',4,5,8,11);R('#8e2a26',4,13,8,3);R('#24262e',2,4,12,2);R('#24262e',4,1,8,3);R('#e0b24a',2,4,12,1);R('#e9e1d2',7,7,5,4);R('#cfccc6',6,6,6,1);R('#16161a',9,8,1,1);R('#d8cdb4',12,7,2,3);R('#d8cdb4',13,8,2,3);R('#2a2a2e',13,11,1,1);R('#2a2a2e',11,10,2,1);R('#cfccc6',9,11,3,2)}
- S.say=(h,o={})=>{h=keysFor(h);S.talk=clamp(2.4+h.replace(/<[^>]*>/g,'').length/14,3.6,9);S.on=true;S.lt=0;$('crkT').innerHTML=h;$('crk').hidden=false;document.body.classList.add('talk');$('crk').style.opacity=1;S.squawk(o.loud?3:2,o.loud?1.3:.8)};
+ S.say=(h,o={})=>{h=keysFor(h);S.talk=clamp(2.4+h.replace(/<[^>]*>/g,'').length/14,3.6,9);S.on=true;S.last=time;S.ldn=!!o.loud;S.lt=0;$('crkT').innerHTML=h;$('crk').hidden=false;document.body.classList.add('talk');$('crk').style.opacity=1;S.squawk(o.loud?3:1,o.loud?1.3:.5)};
  S.hush=()=>{S.talk=0;S.on=false;$('crk').style.opacity=0;$('crk').hidden=true;document.body.classList.remove('talk')};
- const once=(k,cd,h,o)=>{if(time<(S.cd[k]||0))return false;S.cd[k]=time+cd;S.say(h,o);return true};
+ let KN={};try{KN=JSON.parse(localStorage.getItem('sc-crk')||'{}')}catch(e){}S.fresh=()=>{KN={};S.cd={};S.rep={};try{localStorage.removeItem('sc-crk')}catch(e){}};// what he has told you for good
+ const once=(k,cd,h,o)=>{if(time<(S.cd[k]||0)||KN[k]||!(o&&o.loud)&&time-S.last<25)return false;S.cd[k]=time+cd;if(cd===1e9){KN[k]=1;try{localStorage.setItem('sc-crk',JSON.stringify(KN))}catch(e){}}S.say(h,o);return true};
  // the next step, in his words: [start of the plain prompt, what he says]
  const TALK=[[/Hungry/,'Empty belly, slow hands. Berries, coconut, fish: pick one, then <kbd>RMB</kbd>.'],
   [/^First: chop/,'Timber first. Hold <kbd>LMB</kbd> on a trunk until it gives.'],[/make planks/,'Nobody sails a log. Press <kbd>C</kbd> and saw some planks.'],
@@ -5502,42 +5557,45 @@ const CRK=(()=>{
   sail:['No ship sails straight upwind. Zigzag. That is <kbd>T</kbd>, tacking.','Wind on the side is the fast road.','Too much lean? Less sail. Every time.','Press <kbd>M</kbd> for the chart. Dark blue is shallow. Mind it.','Watch the water, not me.','The orange arrow is the wind she feels. Trim to that.','Leave the helm and the vane holds her. Clever thing.','Gap in the reef is on the south-east side. Aim for that.','Nice motion on her. I might stay on this arm.'],
   row:['Row with <kbd>W</kbd>. Hold <kbd>Shift</kbd> for the hard stroke.','Oars for harbours. Sails for oceans.','A mast would save your back, you know.']};
  S.wisdom=()=>{const v=P.ves,L=v?(v.rigs.length?WISE.sail:WISE.row):WISE.shore;S.n+=1+(Math.random()*(L.length-1)|0);return L[S.n%L.length]};
- S.ask=()=>{const g=guideStep(),w=TUT<3?TUTS()[TUT][1]:g&&wordsFor(g);S.say(w||S.wisdom());S.saidT=0;S.wis=60};
+ S.ask=()=>{const g=guideStep(),w=TUT<3?TUTS()[TUT][1]:g&&wordsFor(g);S.say(w||S.wisdom());S.saidT=0};
  // the port of Crooked Keel, until you have found it: told of at home after some quiet minutes, again as you sail, then the bearing from each new sea area
  function keelTalk(dt,v,sp){if(mode!=='survival'||WV<4||[...FOUND].some(f=>f.startsWith('0,4:town')))return false;
-  if(isHome()){S.kT=(S.kT||0)+dt;if(S.kT>240&&!v&&once('keel1',1e9,'Four sea areas south lies <b>Crooked Keel</b>. A real port. Timber, charts, beer. I marked those waters on your ocean chart.')){FOUND.add('chart:0,4');chAll();return true}
-   return!!v&&!v.npc&&sp>2&&v.rigs.some(r=>r.hoist>.5)&&once('keel2',1e9,'Bound somewhere? <b>Crooked Keel</b> is four sea areas south. They trade for logs and fish. Fill the hold.')}
-  if(isKeelReg())return once('keel4',1e9,'Tar, beer and trouble. I know that smell. <b>Crooked Keel</b> is on this coast, and the harbour mouth opens north.');
+  if(isHome()){S.kT=(S.kT||0)+dt;if(S.kT>420&&!v&&!FOUND.has('chart:0,4')&&once('keel1',1e8,'Four sea areas south lies <b>Crooked Keel</b>. A real port. Timber, charts, beer. I marked those waters on your ocean chart.')){FOUND.add('chart:0,4');chAll();return true}
+   return!!v&&!v.npc&&sp>2&&v.rigs.some(r=>r.hoist>.5)&&!FOUND.has('chart:0,4')&&once('keel2',1e8,'Bound somewhere? <b>Crooked Keel</b> is four sea areas south. They trade for logs and fish. Fill the hold.')}
+  if(isKeelReg())return once('keel4',1e8,'Tar, beer and trouble. I know that smell. <b>Crooked Keel</b> is on this coast, and the harbour mouth opens north.');
   const x=-REG.x,z=4-REG.z,n=Math.max(1,Math.round(Math.hypot(x,z))),k='new'+REG.x+','+REG.z,w=['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(Math.atan2(x,-z)/(Math.PI/4)+8)%8];
-  if(!once('keel'+k,1e9,`New waters. <b>Crooked Keel</b> lies ${w} of here, ${n} sea area${n>1?'s':''} off.`))return false;S.cd[k]=1e9;return true}
+  if(!once('keel'+k,1e8,`New waters. <b>Crooked Keel</b> lies ${w} of here, ${n} sea area${n>1?'s':''} off.`))return false;return true}
  // what he notices: danger first, then the next step, then an old bird's advice when it is quiet
  function notice(dt){if(SET.tips===false||uiOpen||WATCH||!$('menu').hidden||P.hp<=0)return;const v=P.ves,W_=P.wp,near=(ks,r)=>MOBS.some(m=>ks.includes(m.kind)&&Math.hypot(m.x-W_.x,m.z-W_.z)<r&&Math.abs((m.y||W_.y)-W_.y)<8),sp=v?Math.hypot(v.v.x,v.v.z):0;
-  if(!S.on||S.talk<1){
-   if(P.headW&&mode==='survival'&&P.air<5&&once('air',12,'Up! Up! You are no fish!',{loud:1}))return;
-   if(!v&&mode==='survival'&&near(P.swimming?['croc','shark','hammer']:['croc','bear','bigcat','wolf'],P.swimming?16:11)&&once('beast',90,'Teeth! Big teeth! Back away!',{loud:1}))return;
-   if(P.helm&&sp>1.6&&!v.st.grounded){const k=22/sp,X=Math.floor(v.pos.x+v.v.x*k),Z=Math.floor(v.pos.z+v.v.z*k);if(X>=0&&Z>=0&&X<W&&Z<W&&SEA-1-hmap[Z*W+X]<(v.st.deep||1)+.3&&once('shoal',35,'Shoal ahead! Turn her!',{loud:1}))return}
-   if(WX.on&&WX.r>.15&&v&&v.rigs.some(r=>r.hoistT>.5)&&once('sq',200,`Squall! Force ${bft(wind.spd*1.4/(1+.4*WX.r))} coming. <kbd>1</kbd> reefs her down, <kbd>H</kbd> drops the sail.`,{loud:1}))return;
-   if(!v&&vessels.some(o=>o.ways&&o.pos.distanceTo(W_)<45)&&once('roll',20,'Timber! Stand clear! She is rolling!',{loud:1}))return;
-   if(STM.near&&STM.ap>.12&&v&&once('cloud',120,'See that cloud? I have seen that cloud. We will not like it.',{loud:1}))return;
-   if(STM.on&&v){const up=v.rigs.some(r=>r.hoistT>.5);if(up&&once('stm',40,`Storm! Force ${bft(STM.u)}! Heave to, <kbd>Z</kbd>!`,{loud:1}))return;
-    if(STM.s>.6&&once('stm2',75,v.M<6e4?v.heave?'Snug as an egg. She will look after us now.':'Little boat, big sea. Heave to, <kbd>Z</kbd>! Never side on!':'Hold on! She is heavy. She will go through them.',{loud:1}))return}
+  if(!S.on||S.talk<1||!S.ldn){
+   if(P.headW&&mode==='survival'&&P.air<5&&once('air',20,'Up! Up! You are no fish!',{loud:1}))return;
+   if(!v&&mode==='survival'&&near(P.swimming?['croc','shark','hammer']:['croc','bear','bigcat','wolf'],P.swimming?16:11)&&once('beast',180,'Teeth! Big teeth! Back away!',{loud:1}))return;
+   if(P.helm&&sp>1.6&&!v.st.grounded){const k=22/sp,X=Math.floor(v.pos.x+v.v.x*k),Z=Math.floor(v.pos.z+v.v.z*k);if(X>=0&&Z>=0&&X<W&&Z<W&&SEA-1-hmap[Z*W+X]<(v.st.deep||1)+.3&&once('shoal',60,'Shoal ahead! Turn her!',{loud:1}))return}
+   if(WX.on&&WX.r>.15&&v&&v.rigs.some(r=>r.hoistT>.5)&&once('sq',600,`Squall! Force ${bft(wind.spd*1.4/(1+.4*WX.r))} coming. <kbd>1</kbd> reefs her down, <kbd>H</kbd> drops the sail.`,{loud:1}))return;
+   if(!v&&vessels.some(o=>o.ways&&o.pos.distanceTo(W_)<45)&&once('roll',300,'Timber! Stand clear! She is rolling!',{loud:1}))return;
+   if(STM.near&&STM.ap>.12&&v&&once('cloud',600,'See that cloud? I have seen that cloud. We will not like it.',{loud:1}))return;
+   if(STM.on&&v){const up=v.rigs.some(r=>r.hoistT>.5);if(up&&once('stm',90,`Storm! Force ${bft(STM.u)}! Heave to, <kbd>Z</kbd>!`,{loud:1}))return;
+    if(STM.s>.6&&once('stm2',400,v.M<6e4?v.heave?'Snug as an egg. She will look after us now.':'Little boat, big sea. Heave to, <kbd>Z</kbd>! Never side on!':'Hold on! She is heavy. She will go through them.',{loud:1}))return}
    if(!STM.on&&STM.s>0&&STM.s<.5&&v&&!v.st.sunk&&once('stm3',200,'Told you. Marooned twice, drowned never. Sails up when you are ready.'))return}
   if(S.on)return;
-  if(mode==='survival'&&P.hp<7&&TUT>2&&once('hp',120,'You look worse than I do. Eat, rest, then fight.'))return;
+  if(mode==='survival'&&P.hp<7&&TUT>2&&once('hp',240,'You look worse than I do. Eat, rest, then fight.'))return;
   const gs=guideStep(),key=TUT<3?'tut'+TUT:gs?wordsFor(gs):'';if(key!==S.gk){S.gk=key;S.gT=0}S.gT+=dt;S.saidT+=dt;
-  if(key&&S.gT>.9&&(key!==S.said&&(S.cd['g'+key]||0)<time||S.saidT>110&&(S.rep[key]||0)<2)){const w=TUT<3?TUTS()[TUT][1]:key;if(key===S.said)S.rep[key]=(S.rep[key]||0)+1;S.said=key;S.saidT=0;S.cd['g'+key]=time+45;S.wis=Math.max(S.wis,40);S.say(w);return}
+  const les=TUT<3||SK.on,g0=(gs||'').replace(/<[^>]*>/g,''),urg=!les&&(/^(Hungry|Stuck|Heeling|Aground|She is taking)/.exec(g0)||[])[0],ck='g'+(urg||key);
+  if(key&&S.gT>(les?.9:urg?2.5:8)&&(les?key!==S.said&&(S.cd[ck]||0)<time||S.saidT>110&&(S.rep[key]||0)<2:(S.cd[ck]||0)<time&&(urg||(S.rep[key]||0)<2&&time-S.last>25))){if(!les||key===S.said)S.rep[key]=(S.rep[key]||0)+1;S.said=key;S.saidT=0;S.cd[ck]=time+(les?45:urg==='Hungry'?240:urg?90:180);S.say(TUT<3?TUTS()[TUT][1]:key);return}
   if(TUT<3||SK.on)return;
-  if(SK.done){SK.age+=.25;if(!v&&SK.age>45&&once('nx1',1e9,'Black rock up the hill: furnace. Coal beside it. Glass and iron come from that.'))return;if(!v&&SK.age>110&&once('nx2',1e9,'A big ship: same bones as the skiff. Keel, floor, sides, rudder, mast, sail. Five wide or more, ballast low.'))return;if(!v&&SK.age>200&&once('nx3',1e9,'With a hold under the deck, a deckhouse kit makes the way below. Bench, <kbd>C</kbd>.'))return}
+  if(SK.done){SK.age+=.25;if(!v&&SK.age>45&&once('nx1',1e9,'Black rock up the hill: furnace. Coal beside it. Glass and iron come from that.'))return;if(!v&&SK.age>150&&once('nx2',1e9,'A big ship: same bones as the skiff. Keel, floor, sides, rudder, mast, sail. Five wide or more, ballast low.'))return;if(!v&&SK.age>330&&once('nx3',1e9,'With a hold under the deck, a deckhouse kit makes the way below. Bench, <kbd>C</kbd>.'))return}
   if(keelTalk(dt,v,sp))return;
-  if(mode==='survival'&&!v&&tod>.5&&tod<.85&&dayFactor()<.7&&once('dusk',DAYLEN*.8,'Sun is going. Light a torch, or find your bed.'))return;
-  if(v&&sp>3.6&&v.rigs.some(r=>r.hoist>.5)&&once('fast',900,'Now that is sailing! Hold on to me. Or the other way round.'))return;
-  if(!isHome()&&!(WV>3&&isKeelReg())&&once('new'+REG.x+','+REG.z,1e9,'New waters. Even I have no story about these.'))return;
-  if(near(['eagle'],26)&&MOBS.some(m=>m.kind==='eagle'&&Math.hypot(m.x-W_.x,m.z-W_.z)<26)&&once('eagle',1500,'Eagle! If anyone asks, I am a hat.'))return;
+  if(mode==='survival'&&!v&&tod>.5&&tod<.85&&dayFactor()<.7&&(S.dk||0)<2&&once('dusk',DAYLEN*.8,'Sun is going. Light a torch, or find your bed.')){S.dk=(S.dk||0)+1;return}
+  if(v&&sp>3.6&&v.rigs.some(r=>r.hoist>.5)&&once('fast',1e9,'Now that is sailing! Hold on to me. Or the other way round.'))return;
+  if(!isHome()&&!(WV>3&&isKeelReg())&&once('new',1e9,'New waters. Even I have no story about these.'))return;
+  if(near(['eagle'],26)&&MOBS.some(m=>m.kind==='eagle'&&Math.hypot(m.x-W_.x,m.z-W_.z)<26)&&once('eagle',1e9,'Eagle! If anyone asks, I am a hat.'))return;
   if(mode==='survival'&&S.age>45&&S.calm>2&&inv[CRACKER]>0&&once('snack',1e9,'Crackers in your pocket. I can smell them. Hold one out.'))return;
-  if(S.st==='arm'||S.st==='perch'){S.wis-=dt;if(S.wis<=0){S.wis=75+Math.random()*60;S.say(S.wisdom())}}}
+  if(v&&!v.npc&&P.helm&&v.rigs.some(r=>r.hoist>.5)&&sp>1.5){S.hT=(S.hT||0)+dt;
+   if(isHome()&&!SK.done){const d=Math.hypot(v.pos.x-HOME.x,v.pos.z-HOME.z);if(d>R_BEACH+6&&d<R_REEF-14&&once('gap',1e9,'Gap in the reef is on the south-east side. Aim for that.'))return}
+   if(S.hT>90&&!v.hold&&once('vane',1e9,'Tired arms? Leave the helm, <kbd>R</kbd>, and the vane holds her course.'))return}else S.hT=0}
  // crackers: hold one and he comes; the use button gives it to him, and he pays in advice
  S.offer=()=>HOT[sel]===CRACKER&&(mode==='creative'||inv[CRACKER]>0)&&!P.swimming&&!P.headW;S.near=()=>S.st==='arm'&&S.offer();
- S.thanks=()=>{const T=['Cracker! Fair trade: ','Mm. Stale. Perfect. ','Good sailor. ','Worth being marooned for. '];S.th=((S.th||0)+1)%T.length;S.wis=60;const g=TUT<3?'':guideStep();return T[S.th]+(S.th%2&&g&&wordsFor(g)||S.wisdom())};
+ S.thanks=()=>{const T=['Cracker! Fair trade: ','Mm. Stale. Perfect. ','Good sailor. ','Worth being marooned for. '];S.th=((S.th||0)+1)%T.length;const g=TUT<3?'':guideStep();return T[S.th]+(S.th%2&&g&&wordsFor(g)||S.wisdom())};
  S.feed=()=>{if(!S.offer()||S.eat>0)return;if(S.st!=='arm'){S.squawk(1,.7);return}if(!take(CRACKER))return;P.swing=.6;S.hush();S.eat=1.9;S.bite=0;S.sit=25;drawHot()};
  // places to sit near you: a yard or boom, a rail or the hull's edge, a branch or a timber of your build. A place is found by sampling,
  // and dropped again if the block goes or you build where he is
@@ -5800,7 +5858,7 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
  mapT+=dt;chVel(dt);if(mapT>.5){mapT=0;if(playing){markSeen();chTrack()}}if(!$('map').hidden){CH.t+=dt;if(CH.t>((P.ves?CHD.size||CH.k===0:1)?.1:.3)){CH.t=0;drawMap()}}
  natT+=dt;if(natT>1&&!$('nat').hidden){const nv=P.ves||nearestVessel(40);if(nv)drawNat(nv);natT=0}
  if(toastT>0){toastT-=dt;if(toastT<=0){if(toastQ.length)toast(toastQ.shift());else $('toast').style.opacity=0}}}
-function render(){renderer.render(scene,camera)}
+function render(){rodLine();renderer.render(scene,camera)}
 function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(SC.pause||!ready)return;try{if(!(playing&&!$('menu').hidden)){update(dt);for(let k=0;WATCH&&k<5;k++){update(.05);watchStep(.05)}if(WATCH)watchStep(dt)}touchHud();render()}catch(e){if(!errShown){errShown=true;console.error(e);toast('Something went wrong: '+e.message)}}}
 
 // ---------- saving worlds: the terrain is regenerated from its seed and only the changes are stored, with vessels, chests and the player
@@ -5821,14 +5879,14 @@ function restoreVessel(s){const v=makeVessel(s.nx,s.ny,s.nz,ids(s.cells,s.cellsH
 function regionDiff(skip){const ix=[],B=[],L=[],Wt=[];
  for(let i=0;i<wb.length;i++)if(wb[i]!==wb0[i]||wpl[i]||wet[i]!==wet0[i]){ix.push(i);B.push(wb[i]);L.push(wpl[i]);Wt.push(wet[i])}
  const ii=new Int32Array(ix),bits=new Uint8Array(W*W/8);for(let i=0;i<W*W;i++)if(seen[i])bits[i>>3]|=1<<(i&7);
- return{gv:GV,edits:{i:b64(bytesOf(ii)),b:idLo(B),bh:idHi(B),p:b64(new Uint8Array(L)),w:b64(new Uint8Array(Wt))},chests:[...chests],signs:[...signs],jibs:[...landNJ],tv:CKEEL.on?2:undefined,stock:TRADE.stock(),seen:b64(bits),vs:vessels.filter(v=>!v.npc&&v!==skip&&!(skip instanceof Set&&skip.has(v))).map(vesselData)}}
+ return{gv:GV,edits:{i:b64(bytesOf(ii)),b:idLo(B),bh:idHi(B),p:b64(new Uint8Array(L)),w:b64(new Uint8Array(Wt))},chests:[...chests],signs:[...signs],jibs:[...landNJ],tv:CKEEL.on?3:undefined,fs:CKEEL.on&&CKEEL.skip.length?CKEEL.skip:undefined,stock:TRADE.stock(),seen:b64(bits),vs:vessels.filter(v=>!v.npc&&v!==skip&&!(skip instanceof Set&&skip.has(v))).map(vesselData)}}
 function applyRegion(st){const ii=new Int32Array(unb64(st.edits.i).buffer),B=ids(st.edits.b,st.edits.bh),L=unb64(st.edits.p),Wt=unb64(st.edits.w);for(let k=0;k<ii.length;k++)putCell(ii[k],B[k],L[k],Wt[k]);fwRestore(ii);
  chests.clear();for(const[k,c]of st.chests||[])chests.set(+k,c);signs.clear();for(const[k,t]of st.signs||[])signs.set(+k,t);landNJ.clear();for(const[k,t]of st.jibs||[])landNJ.set(k,t);redrawSigns();const bits=unb64(st.seen);for(let i=0;i<W*W;i++)seen[i]=bits[i>>3]>>(i&7)&1;
  keelAdd(st);TRADE.restore(st.stock);for(const s of st.vs||[])restoreVessel(s)}
 function saveData(){const cur=regionDiff(null);
  return{game:'seacrafter',ver:2,id:worldId,saved:Date.now(),mode,tod,dayN,simT,wind:{from:wind.from,spd:wind.spd,fixed:wind.fixed},sea:{u:SEAS.u,ph:WAVES.map(w=>w.ph)},vesselCount,wv:WV,found:[...FOUND],reg:{...REG},regions,
   P:{p:P.p.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,food:P.food,air:P.air,spawn:P.spawn.toArray(),spawnReg:P.spawnReg||{x:0,z:0},fly:P.fly,arm:P.arm||{},ves:P.ves&&P.ves.npc?-1:vessels.filter(v=>!v.npc).indexOf(P.ves),lp:P.lp.toArray(),helm:P.helm},
-  trk:CH.trk,inv:{...inv},wear:{...wear},HOT:[...HOT],edits:cur.edits,chests:cur.chests,signs:cur.signs,jibs:cur.jibs,tv:cur.tv,stock:cur.stock,gv:cur.gv,kits:kits.map(k=>k),seen:cur.seen,vs:cur.vs,story:{on:SK.on,done:SK.done,les:SK.les,m:SK.m,ch:SK.ch,anc:SK.anc,gap:SK.on||SK.done?1:0}}}
+  trk:CH.trk,inv:{...inv},wear:{...wear},HOT:[...HOT],edits:cur.edits,chests:cur.chests,signs:cur.signs,jibs:cur.jibs,tv:cur.tv,fs:cur.fs,stock:cur.stock,gv:cur.gv,kits:kits.map(k=>k),bf:{...BFISH.best},seen:cur.seen,vs:cur.vs,story:{on:SK.on,done:SK.done,les:SK.les,m:SK.m,ch:SK.ch,anc:SK.anc,gap:SK.on||SK.done?1:0}}}
 // regenerate the world for another sea area
 function switchRegion(x,z,gv,at){TRADE.restore();REG={x,z};landPts=null;const was=regions[regKey(x,z)];keelUp(x===0&&z===4&&WV>3?was:null);GV=gv||(was?was.gv||1:WV>3?GV_(x,z):3);if(typeof PUFF!=='undefined')PUFF.clear();resetWorld();gen();curSolve();fallSpots();wb0=wb.slice();wet0=wet.slice();
  dirty.clear();const L=[];for(let cz=0;cz<W/CS;cz++)for(let cx=0;cx<W/CS;cx++)L.push([cx,cz,at?Math.hypot(cx*CS+8-at.x,cz*CS+8-at.z):0]);if(at)L.sort((a,b)=>a[2]-b[2]);
@@ -5918,7 +5976,7 @@ function loadWorld(d){if(!d||d.game!=='seacrafter')throw new Error('not a Seacra
  vesselCount=Math.max(vesselCount,d.vesselCount||0);
  {const s=d.story||{};Object.assign(SK,{on:!!s.on,done:!!s.done,les:s.les||0,m:s.m||{},ch:s.ch||null,anc:s.anc||0,v:null,age:400});if(s.gap&&isHome())skH();SKG=null;skMarks([])}TUT=99;if(!mode)start(d.mode,1);else if(mode!==d.mode){mode=d.mode;$('crBtns').hidden=mode!=='creative';$('vit').hidden=mode!=='survival'}
  worldId=d.id||newId();tod=d.tod;dayN=d.dayN;simT=d.simT||0;if(d.wind)Object.assign(wind,d.wind);STM.on=false;STM.near=false;STM.ap=0;STM.lv=0;STM.dark=0;STM.s=0;STM.psg=null;WX.on=false;WX.r=0;if(d.sea){SEAS.u=Math.min(d.sea.u,12);WAVES.forEach((w,i)=>{w.ph=d.sea.ph[i]??w.ph})}seaT=NaN;
- for(const k in inv)delete inv[k];Object.assign(inv,d.inv||{});for(const k in wear)delete wear[k];Object.assign(wear,d.wear||{});for(const x of drops)scene.remove(x.sp);drops.length=0;HOT.splice(0,9,...(d.HOT||HOT));
+ for(const k in inv)delete inv[k];Object.assign(inv,d.inv||{});BFISH.load(d.bf);for(const k in wear)delete wear[k];Object.assign(wear,d.wear||{});for(const x of drops)scene.remove(x.sp);drops.length=0;HOT.splice(0,9,...(d.HOT||HOT));
  const q=d.P;P.p.fromArray(q.p);P.v.set(0,0,0);P.yaw=q.yaw;P.pitch=q.pitch;P.hp=q.hp;P.food=q.food;P.air=q.air;P.spawn.fromArray(q.spawn);P.spawnReg=q.spawnReg||{x:0,z:0};P.arm=q.arm||{};if(typeof drawArm==='function')drawArm();P.fly=!!q.fly&&mode==='creative';
  if(q.ves>=0&&vessels[q.ves]){P.ves=vessels[q.ves];P.lp.fromArray(q.lp);P.helm=!!q.helm}
  for(const k of[...dirty]){dirty.delete(k);const[a,b]=k.split(',').map(Number);buildChunk(a,b)}ampDirty=true;redrawSigns();
@@ -5932,7 +5990,7 @@ function populate(){for(const m of MOBS)scene.remove(m.mesh);MOBS.length=0;
  for(const k in SP)MSPOTS[k]=[];
  for(let z=0;z<W;z++)for(let x=0;x<W;x++){const k=z*W+x,t=hmap[k],zn=zone[k],b=wb[idx(x,t,z)],bi=biomeA[k],up=getB(x,t+1,z);const clear=!up||!MAT[up].solid;
   const cold=AK.cold>0,trop=AK.trop>0||isHome();
-  if(t<SEA-8&&x>20&&z>20&&x<W-20&&z<W-20&&hash2(x,z,91)<.05&&!wb[idx(x,SEA-1,z)]){const dp=SEA-1-t;if(cold)MSPOTS.lseal.push([x,z]);if(dp>=8)MSPOTS.whale.push([x,z]);if(dp>=6)MSPOTS.orca.push([x,z]);MSPOTS.dolphin.push([x,z]);if(dp<20)MSPOTS.manta.push([x,z])}
+  if(t<SEA-8&&x>20&&z>20&&x<W-20&&z<W-20&&hash2(x,z,91)<.05&&!wb[idx(x,SEA-1,z)]){const dp=SEA-1-t;if(cold)MSPOTS.lseal.push([x,z]);if(dp>=8)MSPOTS.whale.push([x,z]);if(dp>=6)MSPOTS.orca.push([x,z]);MSPOTS.dolphin.push([x,z]);if(dp>=12&&AK.cold<2&&landDist(x,z)>=60)MSPOTS.tuna.push([x,z]);if(dp<20)MSPOTS.manta.push([x,z])}
   if((zn===1||zn===4||zn===5)&&t>=SEA&&clear&&cold){if((b===SAND||b===STONE||b===SNOW)&&t<=SEA+2)MSPOTS.seal.push([x,z]);if((b===TURF||b===SNOW)&&(bi===9||bi===2||bi===8))MSPOTS.elk.push([x,z])}
   if((zn===1||zn===4||zn===5)&&t>=SEA&&clear&&trop&&b===TURF&&(bi===6||bi===1))MSPOTS.parrot.push([x,z]);
   if(CKEEL.on&&t>=SEA&&t<SEA+4&&inKeel(x,z)&&hash2(x,z,93)<.1)MSPOTS.gull.push([x,z]);const land=(zn===1||zn===4||zn===5)&&t>=SEA&&clear&&!inKeel(x,z),AT=AK.trop>0,HM=isHome();
@@ -5974,7 +6032,7 @@ function populate(){for(const m of MOBS)scene.remove(m.mesh);MOBS.length=0;
  // nothing that bites in the harbour or the streets
  if(CKEEL.on)for(const k of['piranha','croc','bigcat','boar','wolf','shark','hammer'])if(MSPOTS[k])MSPOTS[k]=MSPOTS[k].filter(c=>c[0]<CKEEL.box[0]-20||c[0]>CKEEL.box[2]+20||c[1]<CKEEL.box[1]-20||c[1]>CKEEL.box[3]+20);
  const C=AK.cold,Tr=AK.trop;for(const[k,n]of[['crab',14],['turtle',6],['boar',9],['goat',9],['fowl',10],['fish',C?10:20],['seal',C>=2?14:8],['elk',8],['parrot',Tr?10:6],
-  ['whale',C?3:2],['orca',C?2:Tr?0:1],['dolphin',Tr?3:C?1:2],['manta',Tr?4:C?0:2],
+  ['whale',C?3:2],['orca',C?2:Tr?0:1],['dolphin',Tr?3:C?1:2],['manta',Tr?4:C?0:2],['tuna',C>=2?0:2],
   ['wolf',C?3:0],['bear',C>=2?6:C?3:0],['fox',C?5:4],['rabbit',10],['puffin',C?10:0],['deer',C?0:8],['bigcat',Tr?3:0],['monkey',Tr?10:0],['flamingo',Tr?10:isHome()?5:0],
   ['croc',10],['piranha',8],['narwhal',C>=2?3:0],['beluga',C>=2?2:0],['clown',C?0:10],['parrotfish',C?0:8],['octopus',C?0:4],['lobster',C?0:6],['capybara',8],['toucan',10],['boto',4],
   ['tortoise',Tr?5:isHome()?3:0],['penguin',C>=2?7:0],['walrus',C>=2?4:0],['muskox',C?3:0],['caribou',C?3:0],['owl',C?5:0],['lseal',C?2:0],['otter',C?3:0],
@@ -5989,7 +6047,7 @@ function init(){gen();curSolve();fallSpots();wb0=wb.slice();wet0=wet.slice();for
 // ---------- villagers: blocky men in the castaway's own style, and the round women from Tributary 3D (Kyle's sauna game),
 // rebuilt light and dressed for a pirate port. Each villager is one skinned mesh, and all of them share one material.
 const VILL=(()=>{
- const V=[],AT={cv:null,tex:null},AW=1024,FW=256,FH=200,WHITE=[.8,1-900/1024];
+ const V=[],AT={cv:null,tex:null},AW=1024,AY=1280,FW=256,FH=200,WHITE=[.8,1-1100/AY];
  // bones: root, head, shoulders, elbows, legs
  const BN={body:0,head:1,shL:2,elL:3,shR:4,elR:5,legL:6,legR:7,mugL:8,mugR:9};
  const hx=c=>typeof c==='number'?[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255]:[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
@@ -6068,7 +6126,7 @@ const VILL=(()=>{
   // a full mug in each hand
   if(s.mugs)for(const sd of[-1,1]){const B_=BN['mug'+(sd<0?'L':'R')],X=sd*.2,Y=.835,Z=.03;put(b,cyl(.05,.052,.13,10,false),MX(X,Y,Z),(x,y)=>y>Y+.05?'#fffaf0':y<Y-.05?'#c98a2c':'#eeb03c',B_);put(b,sph(9,5),MX(X,Y+.068,Z,.056,.03,.056),'#fffdf6',B_);put(b,sph(6,4),MX(X+.02,Y+.09,Z+.012,.026,.02,.026),'#ffffff',B_);put(b,new THREE.TorusGeometry(.036,.0095,5,10),MX(X-sd*.062,Y,Z),'#f4e6c0',B_);for(const q of[-.045,.03])put(b,cyl(.0535,.0535,.012,10),MX(X,Y+q,Z),'#d8dde2',B_)}
   // head
-  const H=m=>MX(0,HY,0,HS,HS,HS).multiply(m),cx=slot%4*FW,cy=(slot/4|0)*FH,uvF=(phi,th)=>{const u=clamp((phi-(Math.PI/2-.9))/1.8,.012,.988),v=clamp((th-(Math.PI/2-.7))/1.4,.012,.988);return[(cx+u*FW)/AW,1-(cy+v*FH)/AW]};
+  const H=m=>MX(0,HY,0,HS,HS,HS).multiply(m),cx=slot%4*FW,cy=(slot/4|0)*FH,uvF=(phi,th)=>{const u=clamp((phi-(Math.PI/2-.9))/1.8,.012,.988),v=clamp((th-(Math.PI/2-.7))/1.4,.012,.988);return[(cx+u*FW)/AW,1-(cy+v*FH)/AY]};
   const h=headDeform(new THREE.SphereGeometry(1,26,18)),f0=b.u.length;put(b,h,H(MX(0,0,0,.115,.13,.12)),0xffffff,1,{uv:(u,v)=>uvF(u*Math.PI*2,(1-v)*Math.PI)});b.face=[f0,b.u.length];
   for(const sd of[-1,1])put(b,sph(7,5),H(MX(sd*.111,-.012,-.004,.016,.03,.022)),s.skin,1);
   for(const[g,m]of hairParts(s.style,s.hat))put(b,g,H(m),s.hair,1,{sh:(x,y,z)=>.93+.1*Math.sin(Math.atan2(x,z)*19)});
@@ -6122,7 +6180,9 @@ const VILL=(()=>{
   {n:'Mei',style:'bob',hair:'#111018',eye:'#2e1e14',skin:'#f2d4bd',ht:.98,hat:'straw',scarf:'#d8486c',blouse:'#ffeef3',corset:'#3c7a5c',skirt:'#7cae6a',trim:'#fff2f6',apron:'#fdf6ee'},
   {n:'Greta',style:'braids',hair:'#e0b35a',eye:'#3a78a8',skin:'#f8e0d0',ht:1.02,blouse:'#ffffff',corset:'#2f6a44',skirt:'#8e2f3c',trim:'#1f4a30',lace:'#f0e4c0',apron:'#f3efe6',dirndl:1,mugs:1},
   {n:'Liesl',style:'crown',hair:'#7a4424',eye:'#4a7a4a',skin:'#f4d6c2',ht:1,hat:'flower',scarf:'#f2f0ff',blouse:'#fffdf8',corset:'#22406e',skirt:'#3a62a0',trim:'#1b2f52',lace:'#dfe6f0',apron:'#e9b8c4',dirndl:1,mugs:1},
-  {n:'Rosa',style:'bob',hair:'#3a2620',eye:'#4a2c18',skin:'#d9a585',ht:.99,waist:1.1,hat:'mob',scarf:'#dfe9f0',blouse:'#eef4f8',corset:'#3f6d86',skirt:'#53707e',trim:'#cfe0ea',apron:'#e8edf0'}];
+  {n:'Rosa',style:'bob',hair:'#3a2620',eye:'#4a2c18',skin:'#d9a585',ht:.99,waist:1.1,hat:'mob',scarf:'#dfe9f0',blouse:'#eef4f8',corset:'#3f6d86',skirt:'#53707e',trim:'#cfe0ea',apron:'#e8edf0'},
+  {n:'Hanna',style:'braids',hair:'#c98a3c',eye:'#4a7a9a',skin:'#f6dac6',ht:1.03,waist:1.04,hat:'straw',scarf:'#e6c878',blouse:'#fdf6e4',corset:'#8a5a34',skirt:'#6f8a4a',trim:'#e6d6a4',apron:'#f3ead2'},
+  {n:'Marta',style:'bob',hair:'#2e2420',eye:'#4a3020',skin:'#c98f68',ht:.98,waist:1.1,hat:'bandana',scarf:'#d8a02c',blouse:'#fbeed6',corset:'#7a2f3a',skirt:'#4f6a7a',trim:'#e8c98a',apron:'#efe4cc'}];
  const MEN=[
   {n:'Barnaby',job:'tavern keeper',skin:'#e0a47c',nose:'#d08e68',blush:'#e08a70',hair:'#8a4a24',bald:1,beard:'#a4572a',beardL:.12,shirt:'#f0e6d0',rolled:1,vest:'#7a3a2a',breech:'#5a4636',sash:'#3a2a20',buckle:1,apron:'#efe5cf'},
   {n:'Silas',job:'harbour master',skin:'#d9a070',nose:'#c88c5e',blush:'#d98a6a',hair:'#2a2220',long:1,tache:'#2a2220',shirt:'#f3ecdc',coat:'#24406a',trim:'#d8ab3e',breech:'#e2d6bc',boots:'#2c221c',cuff:'#4a382c',sash:'#a82c2c',hat:'tricorn',hatC:'#26222a'},
@@ -6130,7 +6190,9 @@ const VILL=(()=>{
   {n:'Tobias',job:'old salt',skin:'#d8a27a',nose:'#cc8c6a',blush:'#dd8a72',hair:'#d8d4cc',beard:'#e4e0d8',beardL:.2,shirt:'#c9b98e',vest:'#4a5a4a',breech:'#4a4238',boots:'#3a2c22',sash:'#8a6a34',hat:'cap',hatC:'#5a4a7a',patch:1},
   {n:'Mateo',job:'shipwright',skin:'#a86c44',nose:'#965c38',blush:'#b86a48',hair:'#1c1614',tail:1,beard:'#1c1614',shirt:'#e8dcc0',rolled:1,vest:'#b06a2c',breech:'#3c4a5a',boots:'#5a3c26',sash:'#2f7a72'},
   {n:'Kofi',job:'market trader',skin:'#6e442c',nose:'#603a26',blush:'#844a34',hair:'#17110f',shirt:'#fbf2de',vest:'#2f7a5c',breech:'#7a2f3a',sash:'#e0a030',hat:'brim',hatC:'#d2b06a',tache:'#17110f'},
-  {n:'Bram',job:'drover',skin:'#e2ac84',nose:'#d2966e',blush:'#e2947a',hair:'#6a4a2c',tache:'#6a4a2c',shirt:'#e9ddc0',rolled:1,vest:'#6a7a3a',breech:'#6a4e34',boots:'#3f2c1e',sash:'#a8642c',hat:'brim',hatC:'#8a6a3c'}],
+  {n:'Bram',job:'drover',skin:'#e2ac84',nose:'#d2966e',blush:'#e2947a',hair:'#6a4a2c',tache:'#6a4a2c',shirt:'#e9ddc0',rolled:1,vest:'#6a7a3a',breech:'#6a4e34',boots:'#3f2c1e',sash:'#a8642c',hat:'brim',hatC:'#8a6a3c'},
+  {n:'Jonas',job:'farmer',skin:'#eabb94',nose:'#d9a27c',blush:'#e8a08a',hair:'#b98a4a',beard:'#b98a4a',shirt:'#dfe6da',rolled:1,vest:'#4a6a7a',breech:'#7a6444',boots:'#4a3626',sash:'#8a4a2c',hat:'straw',hatC:'#dcc07a'},
+  {n:'Pedro',job:'farmer',skin:'#a9744c',nose:'#97633e',blush:'#b8704e',hair:'#1e1612',tache:'#1e1612',shirt:'#f0e2c4',rolled:1,vest:'#a8482c',breech:'#4a5236',boots:'#3c2a1c',sash:'#d8a83c',hat:'straw',hatC:'#cdab62'}],
   // the order they are made in: women and men by turns, as before, then the newcomers
   ALL=[];for(let k=0;k<Math.max(WOMEN.length,MEN.length);k++){if(WOMEN[k])ALL.push([WOMEN[k],k,true]);if(MEN[k])ALL.push([MEN[k],k,false])}
  const NW=WOMEN.length;
@@ -6138,7 +6200,7 @@ const VILL=(()=>{
  // lamplight on a villager: the nearest lamp ashore, or one carried past
  function lampAt(v){let b=0;for(const i of lamps){const y=i/(W*W)|0,r=i-y*W*W,x=r%W+.5-v.x,z=(r/W|0)+.5-v.z,h=y-v.y-1;const q=1-Math.sqrt(x*x+z*z+h*h)/11;if(q>b)b=q}v.lampS=Math.min(1,b*1.15)}
  const carried=v=>{let b=0;for(const l of DLU.value)if(l.y>-900)b=Math.max(b,1-Math.hypot(l.x-v.x,l.y-v.y-1,l.z-v.z)/l.w);return b*.95};let lampN=0;
- function atlasFaces(){const c=document.createElement('canvas');c.width=c.height=AW;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,AW,AW);WOMEN.forEach((s,i)=>{drawFace(g,i%4*FW,(i/4|0)*FH,s,false);const k=i+NW;drawFace(g,k%4*FW,(k/4|0)*FH,s,true)});
+ function atlasFaces(){const c=document.createElement('canvas');c.width=AW;c.height=AY;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,AW,AY);WOMEN.forEach((s,i)=>{drawFace(g,i%4*FW,(i/4|0)*FH,s,false);const k=i+NW;drawFace(g,k%4*FW,(k/4|0)*FH,s,true)});
   const t=new THREE.CanvasTexture(c);t.anisotropy=2;return t}
  function make(spec,i,fem){if(!mat){mat=new THREE.MeshBasicMaterial({vertexColors:true,map:atlasFaces(),side:THREE.DoubleSide});MM.push([mat,0xffffff]);mat.onBeforeCompile=sh=>{sh.uniforms.uLamp=LAMP;sh.fragmentShader='uniform float uLamp;\n'+sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor=vec4(max(diffuse,uLamp*vec3(1.,.87,.66)),opacity);')}}
   const b=fem?woman(spec,i):man(spec),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
@@ -6147,7 +6209,7 @@ const VILL=(()=>{
   const ax=fem?.158:.34,lx=fem?.085:.13,sy=fem?1.315:1.42;bo[1].position.set(0,fem?1.48:1.45,0);bo[2].position.set(-ax,sy,0);bo[4].position.set(ax,sy,0);bo[3].position.set(0,-.24,0);bo[5].position.set(0,-.24,0);bo[6].position.set(-lx,fem?.86:.75,0);bo[7].position.set(lx,fem?.86:.75,0);
   const m=new THREE.SkinnedMesh(g,mat);m.add(bo[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bo));m.scale.setScalar(fem?spec.ht:1);m.onBeforeRender=()=>{LAMP.value=m.lamp||0;mat.uniformsNeedUpdate=true};
   return{n:spec.n,job:spec.job,fem,mugs:!!spec.mugs,mesh:m,bo,face:b.face,slot:i,tris:b.ix.length/3,x:0,y:0,z:0,yaw:0,ph:i*2.1+(fem?0:1),wk:0,t:1+i*.7,wave:0,met:false,happy:false,w:0}}
- function smile(v,on){if(!v.fem||v.happy===on)return;v.happy=on;const a=v.mesh.geometry.attributes.uv,d=((on?v.slot+NW:v.slot)%4-(on?v.slot:v.slot+NW)%4)*FW/AW,e=-(((on?v.slot+NW:v.slot)/4|0)-((on?v.slot:v.slot+NW)/4|0))*FH/AW;for(let i=v.face[0]/2;i<v.face[1]/2;i++)a.setXY(i,a.getX(i)+d,a.getY(i)+e);a.needsUpdate=true}
+ function smile(v,on){if(!v.fem||v.happy===on)return;v.happy=on;const a=v.mesh.geometry.attributes.uv,d=((on?v.slot+NW:v.slot)%4-(on?v.slot:v.slot+NW)%4)*FW/AW,e=-(((on?v.slot+NW:v.slot)/4|0)-((on?v.slot:v.slot+NW)/4|0))*FH/AY;for(let i=v.face[0]/2;i<v.face[1]/2;i++)a.setXY(i,a.getX(i)+d,a.getY(i)+e);a.needsUpdate=true}
  const S={V,WOMEN,MEN,make,on:true,ms:[],
   // one villager is built per call, so a village streams in over a dozen frames instead of stopping the game
   build(){const i=V.length;if(i>=ALL.length)return false;const t=performance.now(),v=make(...ALL[i]);v.mesh.visible=false;scene.add(v.mesh);V.push(v);S.ms.push(performance.now()-t);return true},
@@ -6185,11 +6247,11 @@ const FOLK=(()=>{const V=VILL.V,B=[],HR=()=>tod*24,X0=()=>CKEEL.box[0],Z0=()=>CK
   const out=[P_[0]],clear=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L*3);let h=nh(...a);for(let i=1;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;for(const[p,r]of[[.3,.3],[-.3,.3],[.3,-.3],[-.3,-.3]]){const e=nh(x+p,z+r);if(!e||Math.abs(e-h)>.01)return false}}return true};
   for(let i=0;i<P_.length-1;){let j=i+1;for(let k=Math.min(P_.length-1,i+14);k>i+1;k--)if(clear(P_[i],P_[k])){j=k;break}out.push(P_[j]);i=j}return out}
  // ---- a day in the town, by the hour: from this hour on, at this spot
- const DAY={Greta:[[0,'bed'],[10,'serve'],[23.4,'bed']],Liesl:[[0,'bed'],[11.5,'serve'],[23.7,'bed']],Rosa:[[0,'bed'],[6.4,'fishm'],[20.2,'inn4'],[22.6,'bed']],Bram:[[0,'bed'],[6.6,'drove'],[18.8,'seat6'],[22.3,'bed']],Barnaby:[[0,'bed'],[7.5,'bar']],Silas:[[0,'bed'],[6,'master'],[9,'pier'],[11,'quay1'],[13,'inn0'],[14.5,'quay2'],[17,'pier2'],[19,'inn0'],[22,'bed']],
+ const DAY={Greta:[[0,'bed'],[10,'serve'],[23.4,'bed']],Liesl:[[0,'bed'],[11.5,'serve'],[23.7,'bed']],Hanna:[[0,'bed'],[6.2,'row1'],[9.2,'field1'],[12,'porch1'],[13.2,'row1'],[16,'field1'],[18.6,'porch1'],[21.2,'bed']],Jonas:[[0,'bed'],[5.8,'field1'],[8.6,'row0'],[12.2,'field1'],[14,'field0'],[18.2,'seat7'],[21.6,'bed']],Marta:[[0,'bed'],[6.4,'field3'],[9.5,'row3'],[12.4,'porch3'],[13.6,'field3'],[17.4,'sq1'],[20,'bed']],Pedro:[[0,'bed'],[6,'field4'],[10,'row4'],[12.5,'porch4'],[14,'field4'],[18,'quay0'],[22,'bed']],Rosa:[[0,'bed'],[5.6,'fishm'],[20.2,'inn4'],[22.6,'bed']],Bram:[[0,'bed'],[5,'field2'],[6.4,'drove'],[18.8,'seat6'],[22.3,'bed']],Barnaby:[[0,'bed'],[7.5,'bar']],Silas:[[0,'bed'],[6,'master'],[9,'pier'],[11,'quay1'],[13,'inn0'],[14.5,'quay2'],[17,'pier2'],[19,'inn0'],[22,'bed']],
   Finn:[[0,'bed'],[4.9,'boat'],[18.2,'seat0'],[21.8,'bed']],Yuki:[[0,'bed'],[5.6,'boat'],[19,'inn1'],[21.9,'bed']],Mei:[[0,'bed'],[6.2,'boat'],[20.6,'inn2'],[23,'bed']],
   Tobias:[[0,'bed'],[7,'stoop'],[11.5,'seat2'],[13.5,'stoop'],[18,'seat3'],[22.6,'bed']],Mateo:[[0,'bed'],[6.6,'yard'],[12,'seat1'],[13.2,'yard'],[18.3,'seat5'],[22.2,'bed']],Kofi:[[0,'bed'],[6.8,'stall'],[17.8,'seat4'],[21.5,'bed']],
   Aiko:[[0,'bed'],[7,'sq0'],[9,'loft'],[12.5,'sq2'],[14,'loft'],[17.6,'inn5'],[21.7,'bed']],Priya:[[0,'bed'],[7.2,'stall2'],[17.4,'sq1'],[19.4,'inn3'],[22,'bed']],Lucia:[[0,'bed'],[8,'sq3'],[10,'quay0'],[12.4,'inn1'],[14.4,'fishend'],[17,'sq0'],[19,'inn6'],[23,'bed']],Gwen:[[0,'bed'],[5.6,'bake'],[11,'garden'],[15,'bake'],[18,'sq2'],[20.8,'bed']]};
- const SAY={Greta:'Grüß Gott! Sit down, I will bring you a mug.',Liesl:'Prost! Mind the foam.',Rosa:'Off the boat and onto the counter. You will not find it fresher.',Bram:'Hens, goats, sheep and a pig or two. All good sailors, I promise.',Barnaby:'Welcome to the Leaning Mast! Mind the floor, it leans too.',Silas:'Ten metres at the pier head? No, six. Still enough for a clipper.',Finn:'We go out before first light. The fish do not wait for breakfast.',Yuki:'A red sky last night. We will have a fair wind today.',Mei:'My boat is the Marigold. She is slow, but she always comes home.',Tobias:'That roof there? I sailed in her. Now I drink beside her.',Mateo:'Straight keel, fair frames, and never trust a green plank.',Kofi:'Fresh fruit! Better for you than ship’s crackers.',Aiko:'Bring me cloth and I will cut you a sail that pulls.',Priya:'You have the look of someone who built their own ship.',Lucia:'Climb the old mast in the square. You can see the whole bay.',Gwen:'The bread is still warm. The harbour master had two already.'};
+ const SAY={Hanna:'Rain at night and sun by day. That is all a field asks for.',Jonas:'Seven rows done, three to go. Then the tavern.',Marta:'Try the berries. The birds say they are good.',Pedro:'My goats eat better than I do.',Greta:'Grüß Gott! Sit down, I will bring you a mug.',Liesl:'Prost! Mind the foam.',Rosa:'Off the boat and onto the counter. You will not find it fresher.',Bram:'Hens, goats, sheep and a pig or two. All good sailors, I promise.',Barnaby:'Welcome to the Leaning Mast! Mind the floor, it leans too.',Silas:'Ten metres at the pier head? No, six. Still enough for a clipper.',Finn:'We go out before first light. The fish do not wait for breakfast.',Yuki:'A red sky last night. We will have a fair wind today.',Mei:'I take the Marigold far out for the big tuna. She is slow, but she always comes home.',Tobias:'That roof there? I sailed in her. Now I drink beside her.',Mateo:'Straight keel, fair frames, and never trust a green plank.',Kofi:'Fresh fruit! Better for you than ship’s crackers.',Aiko:'Bring me cloth and I will cut you a sail that pulls.',Priya:'You have the look of someone who built their own ship.',Lucia:'Climb the old mast in the square. You can see the whole bay.',Gwen:'The bread is still warm. The harbour master had two already.'};
  // the beer servers' rounds: from the bar to the tables, and out to the old salt's table by day
  const RND={Greta:[0,1,0,2,5],Liesl:[3,0,4,0,2]},SV={Greta:0,Liesl:0},JOB2={Finn:'nets',Yuki:'jet1',Mei:'jet2'};
  const planOf_=(n,h)=>{const L=DAY[n];let r=L[0];for(const e of L)if(h>=e[0])r=e;if(r[1]==='serve')return'srv'+RND[n][SV[n]%RND[n].length];const b=berth(n);if(r[1]==='boat'&&b&&(b.p>=b.w.L-.3||h>7.5&&b.p<.5))return JOB2[n];return r[1]==='bed'?'bed:'+n:r[1]};
@@ -6234,7 +6296,7 @@ const FOLK=(()=>{const V=VILL.V,B=[],HR=()=>tod*24,X0=()=>CKEEL.box[0],Z0=()=>CK
  // the catch: two crates in each boat on her way home, then on the quay behind the counter until the evening
  let crT=null;function crates(n){if(!crT){const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');for(const[k,t]of[[0,T.fishc],[1,T.crate]])g.drawImage(atlas,t%8*16,(t>>3)*16,16,16,k*16,0,16,16);const x=new THREE.CanvasTexture(c);x.magFilter=THREE.NearestFilter;x.minFilter=THREE.NearestFilter;crT=new THREE.MeshBasicMaterial({map:x});MM.push([crT,0xffffff])}
   const g=new THREE.BoxGeometry(.8,.62,.8),u=g.attributes.uv;for(let i=0;i<24;i++)u.setX(i,(u.getX(i)*.98+.01+(i>=8&&i<12?0:1))/4);const o=new THREE.Group();for(let k=0;k<n;k++)o.add(new THREE.Mesh(g,crT));return o}
- let QC=null;function catches(){if(!QC){QC=crates(6);scene.add(QC);[[225.6,26,216.7],[226.5,26,216.8],[227.4,26,216.7],[226,26.62,216.75],[226.95,26.62,216.75],[228.4,26,216.8]].forEach((p,k)=>{QC.children[k].position.set(p[0],p[1]+.31,p[2]);QC.children[k].rotation.y=(k*7%5-2)*.08})}const h=HR();let n=0;for(const b of B){if(b.cr)b.cr.visible=b.p>b.w.G-30&&b.p<=b.w.K+.4&&h<b.T+.6&&h>b.o;if(h>b.T+.6&&h<20&&b.sold)n+=2;if(h>b.T&&b.p>b.w.K-.4)b.sold=1;if(h<b.o)b.sold=0}QC.visible=on&&n>0;QC.children.forEach((c,k)=>c.visible=k<n);S_.landed=n}
+ let QC=null;function catches(){if(!QC){QC=crates(6);scene.add(QC);[[225.6,26,216.7],[226.5,26,216.8],[227.4,26,216.7],[226,26.62,216.75],[226.95,26.62,216.75],[228.4,26,216.8]].forEach((p,k)=>{QC.children[k].position.set(p[0],p[1]+.31,p[2]);QC.children[k].rotation.y=(k*7%5-2)*.08})}const h=HR();let n=0;for(const b of B){if(b.cr)b.cr.visible=b.p>b.w.G-30&&b.p<=b.w.K+.4&&h<b.T+.6&&h>b.o;if(h>b.T+.6&&h<20&&b.sold)n+=2;if(b.n==='Mei')BFISH.aboard(b,!!(b.cr&&b.cr.visible));if(h>b.T&&b.p>b.w.K-.4)b.sold=1;if(h<b.o)b.sold=0}QC.visible=on&&n>0;BFISH.counter(on);QC.children.forEach((c,k)=>c.visible=k<n);S_.landed=n}
  function launchBoat(i){const s=CKEEL.berths[i],vc=vesselCount,g=template('fisher'),v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.tan=1;if(!rebuild(v)){removeVessel(v);vesselCount=vc;return}vesselCount=vc;v.npc=s.n;v.name=s.b;v.pos.set(s.x,SEA+.5,s.z);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;
   const w=seaWay(s.x,s.z,210+i*30,i)||{P:[[s.x,s.z],[s.x+6,s.z]],S:[0,6],L:0,G:0,K:99,J:0},h0=hydroAt(v,0),b={v,w,n:s.n,s:s.s,i,p:0,out:false,crew:false,h:h0?h0.h:1,a:Math.PI/2,sp:0,seat:new V3(2.5-g.min[0],0,1.5-g.min[2])};
   {const x=Math.floor(b.seat.x),z=Math.floor(b.seat.z);let y=0;for(let q=0;q<4;q++){const c=vGet(v,x,q,z);if(c&&MAT[c].solid)y=q+1}b.seat.y=y}
@@ -6257,7 +6319,7 @@ const FOLK=(()=>{const V=VILL.V,B=[],HR=()=>tod*24,X0=()=>CKEEL.box[0],Z0=()=>CK
   const hs=mv&&!pinch?1:0;let hl=0;for(const R of v.rigs){R.hoistT=hs;R.hoist=first?hs:R.hoist+clamp(hs-R.hoist,-dt*.3,dt*.3);R.aw=wl;R.awx=lx/wl;R.awz=lz/wl;R.aoa=R.hoist>.1?.35:0;R.wet=false;R.boom+=((Math.sign(bf)||1)*clamp(Math.abs(bf)*.5,.15,1.35)-R.boom)*(first?1:Math.min(1,dt*1.5));hl=Math.max(hl,R.hoist)}
   b.rl=(b.rl||0)+(clamp(lx*hl*.016,-.16,.16)+Math.sin(time*.8+b.i)*.02*(1+am)-(b.rl||0))*Math.min(1,dt);v.q.setFromEuler(eul.set(b.pt,b.a,-b.rl));v.awl=[lx/wl,lz/wl];v.rowing=b.sp>.2&&hl<.3;v.rud=clamp(-tr*1.2,-.5,.5);
   b.sp0=b.sp;const m=(c[0]-ox)*fx+(c[1]-oz)*fz;v.v.set(first?0:fx*m/Math.max(dt,.004),0,first?0:fz*m/Math.max(dt,.004));if(v.v.length()>5)v.v.set(0,0,0);v.group.visible=Math.hypot(c[0]-camera.position.x,c[1]-camera.position.z)<300}
- function clear(){if(QC)QC.visible=false;for(const b of B.slice())removeVessel(b.v);B.length=0;for(const v of V){v.put=false;v.k=null;v.ab=null;v.sp=null;v.go=false;v.lie=v.sit=v.work=false}on=false}
+ function clear(){BFISH.counter(false);if(QC)QC.visible=false;for(const b of B.slice())removeVessel(b.v);B.length=0;for(const v of V){v.put=false;v.k=null;v.ab=null;v.sp=null;v.go=false;v.lie=v.sit=v.work=false}on=false}
  // the villagers and boats are made one at a time once you are in sight of the town, so arriving does not stop the game
  let lastH=0;
  const S_={B,nav,path,clear,DAY,send,on_,posAt,V,lines:SAY,landed:0,step(dt){if(!CKEEL.on||!isKeelReg()||INTRO){if(on||B.length)clear();for(const v of V)v.mesh.visible=false;return}
@@ -6270,27 +6332,107 @@ const FOLK=(()=>{const V=VILL.V,B=[],HR=()=>tod*24,X0=()=>CKEEL.box[0],Z0=()=>CK
   for(const n in RND){const v=V.find(q=>q.n===n);if(v&&v.serve&&v.put&&!v.go){v.wt=(v.wt||0)+dt;if(v.wt>(v.sv0?7:4)+v.ph%3&&Math.hypot(v.x-P.wp.x,v.z-P.wp.z)>2.6&&!uiOpen){v.wt=0;SV[n]++}}}
   for(const v of V){if(!v.put||leap){v.put=true;send(v,h,true)}else send(v,h,false)}
   VILL.step(dt);sayT-=dt;if(sayT<0&&playing&&!uiOpen)for(const v of V){if(v.lie||v.said&&time-v.said<300||Math.hypot(v.x-P.wp.x,v.z-P.wp.z)>3||Math.abs(v.y-P.wp.y)>1.6)continue;v.said=time;sayT=6;toast(`<b>${v.n}</b>, ${v.job}: “${SAY[v.n]}”`);break}}};return S_})();
-{const J={Aiko:'sailmaker',Priya:'spice trader',Yuki:'fishing skipper',Gwen:'baker',Lucia:'singer at the tavern',Mei:'fishing skipper',Greta:'beer server',Liesl:'beer server',Rosa:'fishmonger'};for(const w of VILL.WOMEN)w.job=J[w.n]}
+{const J={Aiko:'sailmaker',Priya:'spice trader',Yuki:'fishing skipper',Gwen:'baker',Lucia:'singer at the tavern',Mei:'fishing skipper',Greta:'beer server',Liesl:'beer server',Rosa:'fishmonger',Hanna:'farmer',Marta:'fruit grower'};for(const w of VILL.WOMEN)w.job=J[w.n]}
 {const f=VILL.MEN.find(m=>m.n==='Finn');if(f)f.job='fishing skipper'}
+// ---------- the big fish of the open sea: which ones live where, how they bite, the fight on the line, and the catch on Rosa's counter.
+// Temperature ranges and largest weights are after FishBase and NOAA Fisheries; the odds, the fight and the prices are the game's own
+const BFISH=(()=>{
+ // item, sea temperature it keeps to (°C), usual weights (kg), pull on the line (1 parts it if you reel against a run), stamina, how common, kg per cubic metre of its length cubed
+ const F={
+ [BFT]:{k:'Bluefin tuna',t:[4,31],kg:[70,420],max:680,pw:1.02,st:1.05,odds:t=>t>26?.45:1,q:20,run:1.25,
+  b:[[1.15,.5,.42,0x1d3557,.05,.1,0],[1.05,.3,.4,0xc3ccd2,.05,-.18,0],[.5,.38,.34,0x24406a,.78,.03,0],[.24,.24,.24,0x24406a,1.1,0,0],[.6,.3,.24,0x24406a,-.72,.03,0],[.34,.13,.12,0x1d3557,-1.12,.02,0],[.08,.95,.05,0x16283f,-1.32,.02,0],[.2,.24,.04,0x24406a,.25,.44,0],[.1,.34,.04,0xe8c22e,-.35,.42,0],[.1,.34,.04,0xe8c22e,-.4,-.4,0],[.06,.07,.04,0xf2d23c,-.7,.24,0],[.06,.07,.04,0xf2d23c,-.88,.18,0],[.42,.05,.5,0x1d3557,.35,-.05,0]]},
+ [YFT]:{k:'Yellowfin tuna',t:[18,40],kg:[25,110],max:180,pw:.93,st:.8,odds:()=>1.1,q:20,run:1.2,
+  b:[[1.1,.42,.36,0x1f4a78,.05,.08,0],[1.05,.24,.35,0xd9dcd4,.05,-.16,0],[1.5,.07,.37,0xe8c22e,0,.0,0],[.5,.32,.3,0x1f4a78,.76,.02,0],[.22,.2,.2,0x1f4a78,1.06,0,0],[.6,.24,.2,0x1f4a78,-.7,.02,0],[.34,.11,.1,0xb8a030,-1.1,.02,0],[.08,.85,.05,0xe8c22e,-1.3,.02,0],[.2,.2,.04,0xe8c22e,.25,.36,0],[.09,.62,.04,0xf6d21e,-.36,.5,0],[.09,.62,.04,0xf6d21e,-.4,-.48,0],[.5,.05,.46,0x1f4a78,.35,-.04,0]]},
+ [MAHI]:{k:'Mahi-mahi',t:[21,40],kg:[6,24],max:40,pw:.62,st:.5,odds:()=>1,q:8,run:1.3,leap:.8,
+  b:[[1.0,.42,.2,0x2fae5a,.1,.05,0],[1.0,.22,.19,0xf0d234,.1,-.18,0],[.4,.56,.22,0x2a9fb0,.75,.06,0],[.7,.26,.16,0x3fb860,-.65,.02,0],[.3,.12,.1,0xe8d040,-1.05,.02,0],[1.7,.2,.05,0x1f6fc0,.02,.36,0],[.09,.4,.04,0xf0d234,-1.28,.24,0],[.09,.4,.04,0xf0d234,-1.28,-.2,0]]},
+ [WAHOO]:{k:'Wahoo',t:[20,40],kg:[10,45],max:80,pw:.76,st:.5,odds:()=>.75,q:7,run:1.6,
+  b:[[1.5,.28,.24,0x2a5a86,0,.05,0],[1.5,.14,.23,0xc8d2d8,0,-.12,0],[.5,.2,.18,0x2a5a86,.95,0,0],[.35,.09,.1,0x20466a,1.3,.0,0],[.4,.12,.1,0x2a5a86,-.95,.02,0],[.07,.55,.04,0x20466a,-1.18,.02,0],...[-.6,-.35,-.1,.15,.4,.65].map(x=>[.06,.3,.25,0x6fb4dc,x,.03,0]),[.9,.12,.04,0x20466a,.2,.25,0]]},
+ [SWORDF]:{k:'Swordfish',t:[8,30],kg:[60,280],max:530,pw:.98,st:1,odds:(t,n)=>n?1.5:.22,q:9,run:1.15,leap:.3,
+  b:[[1.0,.36,.32,0x4a4458,0,.05,0],[1.0,.2,.3,0xb8b0b4,0,-.14,0],[.4,.3,.28,0x4a4458,.62,0,0],[1.0,.05,.12,0x2c2838,1.3,.02,0],[.6,.2,.18,0x4a4458,-.7,.02,0],[.3,.09,.12,0x3a3446,-1.1,.02,0],[.08,.9,.05,0x2c2838,-1.28,.02,0],[.18,.5,.04,0x2c2838,.3,.45,0],[.4,.05,.6,0x3a3446,.35,-.1,0],[.05,.09,.3,0x9ac4ff,.72,.05,0]]},
+ [MARLIN]:{k:'Blue marlin',t:[21,40],kg:[80,380],max:630,pw:1.08,st:1.15,odds:()=>.4,q:9,run:1.4,leap:.75,
+  b:[[1.0,.4,.32,0x1a3a7c,0,.06,0],[1.0,.2,.3,0xd4dade,0,-.16,0],[.45,.34,.28,0x1a3a7c,.62,.02,0],[.75,.06,.07,0x22305a,1.18,.04,0],[.6,.24,.2,0x1a3a7c,-.72,.02,0],[.3,.09,.12,0x22305a,-1.12,.02,0],[.08,1.0,.05,0x22305a,-1.32,.02,0],[.2,.52,.04,0x12265c,.42,.44,0],[.9,.18,.04,0x12265c,-.12,.32,0],[.05,.5,.04,0x22305a,.4,-.42,0],...[-.35,-.1,.15].map(x=>[.05,.36,.325,0x5a9ae0,x,.06,0])]},
+ [HALIB]:{k:'Atlantic halibut',t:[-9,11],kg:[25,190],max:320,pw:.82,st:.9,odds:()=>.8,q:12,run:.8,bot:1,
+  b:[[1.1,.16,.8,0x5a5438,0,.03,0],[1.05,.08,.76,0xe8e4da,0,-.08,0],[.4,.15,.5,0x5a5438,.68,.02,0],[.2,.12,.26,0x4a452e,.94,0,0],[.5,.12,.36,0x5a5438,-.72,.01,0],[.1,.1,.62,0x4a452e,-1.04,.01,0],[.09,.09,.09,0x17170f,.74,.13,.1],[.09,.09,.09,0x17170f,.78,.13,-.12],...[[.2,.2],[-.2,-.15],[-.35,.22],[.35,-.2]].map(p=>[.14,.01,.14,0x7a7250,p[0],.115,p[1]])]},
+ [COD]:{k:'Atlantic cod',t:[-9,14],kg:[4,32],max:90,pw:.48,st:.4,odds:()=>1.2,q:9,run:.7,bot:1,
+  b:[[1.0,.4,.32,0x8a7a4a,.1,.05,0],[1.0,.2,.3,0xe4dcc4,.1,-.16,0],[.4,.34,.28,0x8a7a4a,.76,0,0],[.6,.22,.18,0x8a7a4a,-.65,.03,0],[.1,.5,.05,0x6a5c36,-1.02,.03,0],[.3,.2,.04,0x6a5c36,.4,.33,0],[.28,.18,.04,0x6a5c36,-.05,.32,0],[.24,.15,.04,0x6a5c36,-.45,.24,0],[.04,.16,.04,0xe4dcc4,.86,-.24,0],[1.1,.03,.33,0xe4dcc4,.05,.08,0]]}};
+ // ---- a fish as one mesh, a metre from fork to nose, head toward +x
+ const mat=new THREE.MeshBasicMaterial({vertexColors:true}),geo={};MM.push([mat,0xffffff]);
+ function mesh(id){if(!geo[id]){const L=F[id].b,P_=[],C=[],I=[],c=new THREE.Color();let x0=9,x1=-9;for(const[w,h,d,col,x,y,z]of L){x0=Math.min(x0,x-w/2);x1=Math.max(x1,x+w/2);const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,b=P_.length/3;c.set(col);for(let i=0;i<p.count;i++){P_.push(p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z);const s=n.getY(i)>.5?1.08:n.getY(i)<-.5?.82:n.getX(i)?.92:1;C.push(Math.min(1,c.r*s),Math.min(1,c.g*s),Math.min(1,c.b*s))}for(const i of g.index.array)I.push(b+i);g.dispose()}
+   {const e=L.find(q=>q[4]>.5&&q[4]<.9)||L[0];if(!F[id].bot||id===COD)for(const s of[-1,1]){const g=new THREE.BoxGeometry(.07,.07,.02),p=g.attributes.position,b=P_.length/3;for(let i=0;i<p.count;i++){P_.push(p.getX(i)+e[4]+e[0]*.22,p.getY(i)+e[5]+e[1]*.16,p.getZ(i)+s*e[2]/2);C.push(.05,.05,.06)}for(const i of g.index.array)I.push(b+i);g.dispose()}}
+   const k=1/(x1-x0),m=(x0+x1)/2;for(let i=0;i<P_.length;i+=3){P_[i]=(P_[i]-m)*k;P_[i+1]*=k;P_[i+2]*=k}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeBoundingSphere();geo[id]=g}
+  return new THREE.Mesh(geo[id],mat)}
+ const lenOf=(id,kg)=>Math.cbrt(kg/F[id].q),midKg=id=>Math.sqrt(F[id].kg[0]*F[id].kg[1]);
+ // ---- where: open sea at least 60 m from any shore over 9 m of water, or anywhere on passage between two sea areas
+ const OFF=60,depth=(x,z)=>{const X=Math.floor(x),Z=Math.floor(z);return X>=0&&Z>=0&&X<W&&Z<W?SEA-1-hmap[Z*W+X]:20},
+  offshore=(x,z)=>depth(x,z)>=9&&!(fwAt(Math.floor(x),Math.floor(z))>0)&&landDist(x,z)>=OFF;
+ function odds(x,z,sp){const t=tempSea(x,z),n=dayFactor()<.3,o=[];for(const i in F){const f=F[i];if(t<f.t[0]||t>f.t[1]||f.bot&&sp>1.5)continue;o.push([+i,f.odds(t,n)])}return o}
+ function pick(L){let s=0;for(const e of L)s+=e[1];s*=Math.random();for(const e of L)if((s-=e[1])<=0)return e[0];return L.length?L[0][0]:0}
+ const near=(x,z)=>MOBS.some(m=>m.s.rod&&Math.hypot(m.x-x,m.z-z)<30);
+ // ---- the fight. She runs and she rests: reel while she rests, let her take line while she runs, or it parts
+ let H=null,held=null,btn=false;const best={};
+ const ui=$('bf'),reelB=$('bfR');
+ for(const e of['pointerdown'])reelB.addEventListener(e,q=>{q.preventDefault();q.stopPropagation();btn=true;try{reelB.setPointerCapture(q.pointerId)}catch(_){}});
+ for(const e of['pointerup','pointercancel','lostpointercapture'])reelB.addEventListener(e,()=>{btn=false});addEventListener('blur',()=>{btn=false});reelB.addEventListener('contextmenu',e=>e.preventDefault());
+ function hook(id,x,z,kg){const f=F[id];kg=kg||f.kg[0]*Math.pow(f.kg[1]/f.kg[0],Math.pow(Math.random(),1.25));if(Math.random()<.05)kg=Math.min(f.max,kg*1.5);
+  const m=mesh(id),L=lenOf(id,kg);m.scale.setScalar(L);scene.add(m);H={id,f,kg,L,m,D:Math.max(20,Math.hypot(x-P.wp.x,z-P.wp.z)+10),a:Math.atan2(z-P.wp.z,x-P.wp.x),st:1,T:.3,run:true,t:2.4,hot:0,slack:0,x,z,y:SEA-1.5,vy:0,air:false,jump:false,age:0,h:0,tip:0};
+  ui.hidden=false;document.body.classList.add('bf');$('bfN').textContent='Something big!';SND.splash(.7);buzz(60);toast(best.n?`Fish on! ${TOUCH.on?'Hold <b>Reel</b>':'Hold the mouse button to reel'}, and let go when she runs.`:`Fish on! ${TOUCH.on?'Hold <b>Reel</b>':'Hold the mouse button to reel'}. Let go while she runs, or the line parts.`)}
+ function stop(txt){if(H){scene.remove(H.m);H=null}btn=false;ui.hidden=true;document.body.classList.remove('bf');if(txt)toast(txt)}
+ function land(){const{id,f,kg}=H,w=kg<10?kg.toFixed(1):Math.round(kg),rec=kg>(best[id]||0),was=best[id];if(rec)best[id]=+kg.toFixed(1);best.n=(best.n||0)+1;const m=H.m;H.m=new THREE.Object3D();stop();if(held)scene.remove(held.m);held={m,t:0,L:lenOf(id,kg)};give(id);SND.splash(.8);SND.chime(660,0,.6);SND.chime(880,.1,.6);buzz(40);logAch('bigfish');
+  toast(`<b>${f.k}, ${w} kg!</b>${rec&&was?' Your biggest yet.':''}<br><small>Cut it into steaks with a sushi knife (<kbd>C</kbd>), or sell it to Rosa in Crooked Keel.</small>`)}
+ const reeling=()=>btn||mDown||rDown;
+ function fight(dt){const h=H,f=h.f;h.age+=dt;h.t-=dt;
+  if(h.t<0){h.run=!h.run;h.t=h.run?1.3+Math.random()*1.7:1.8+Math.random()*1.8;if(h.run){h.a+=(Math.random()-.5)*1.1;if(f.leap&&Math.random()<f.leap*(.5+h.st*.5))h.jump=true;SND.splash(.35);buzz(25)}}
+  const kg=clamp(Math.sqrt(h.kg/midKg(h.id)),.75,1.3),pull=f.pw*(.3+.7*h.st)*(h.run?1:.34)*(.85+.15*kg),r=reeling();
+  h.T+=((r?.26+pull*.88:Math.min(.6,.08+pull*.5))-h.T)*Math.min(1,dt*2.4);
+  h.D+=dt*(r?h.run?pull*.9-.9*(1-pull*.5):-(3.4-pull*2.6):h.run?pull*4.2*f.run:.35);
+  h.st=Math.max(.12,h.st-dt*(r?.062:h.run?.05:.012)/f.st);
+  h.hot=h.T>.97?h.hot+dt:Math.max(0,h.hot-dt*.7);h.slack=!r&&!h.run?h.slack+dt:Math.max(0,h.slack-dt*2);
+  if(h.hot>.55){SND.burst(1800,3,.06,.4);stop('The line parted. Let go of the reel while she runs.');return true}
+  if(h.D>85){stop('She took all your line. Reel harder while she rests.');return true}
+  if(h.D<3.5){land();return true}
+  // where she is: out along the line, kept in the water, up at the surface when she runs
+  let X=P.wp.x+Math.cos(h.a)*h.D,Z=P.wp.z+Math.sin(h.a)*h.D;if(!colWet(X,SEA-1.2,Z)&&!h.air)h.a+=dt*1.6*(h.side||(h.side=Math.random()<.5?1:-1));else{const ox=h.x,oz=h.z,k=Math.min(1,dt*3);h.x+=(X-h.x)*k;h.z+=(Z-h.z)*k;if(h.run)h.a+=dt*.12*(h.side||1);const dx=h.x-ox,dz=h.z-oz,sp=Math.hypot(dx,dz)/Math.max(dt,1e-3);if(sp>.4)h.hd=Math.atan2(dz,dx)}
+  const sf=wsurf(h.x,SEA-.5,h.z);if(h.jump&&h.y>sf-1.2){h.jump=false;h.air=true;h.vy=4.6+Math.random()*1.6;SND.splash(.9);PUFF.emit(h.x,sf,h.z,18,'splash')}
+  if(h.air){h.vy-=9.81*dt;h.y+=h.vy*dt;if(h.y<sf-.3&&h.vy<0){h.air=false;SND.splash(1);for(let q=0;q<2;q++)PUFF.emit(h.x,sf+.1,h.z,16,'splash')}}else{const d=f.bot&&h.D>9?2.6:h.run||h.jump?.35:.8;h.y+=(sf-d*Math.min(1,h.L)-h.y)*Math.min(1,dt*2);h.vy=0;if(h.run&&h.y>sf-1&&Math.random()<dt*7)PUFF.emit(h.x,sf,h.z,5,'splash')}
+  h.m.position.set(h.x,h.y,h.z);h.m.rotation.set(0,-(h.hd??h.a)+Math.sin(time*(h.run?17:8))*.13,0);h.m.rotateZ(h.air?clamp(h.vy*.2,-.9,.9):0);if(h.air)h.m.rotateX(Math.sin(h.age*5)*.5);
+  // a small boat is towed by a big fish
+  const v=P.ves;if(v&&!v.npc&&!v.puppet&&v.M<4000&&v.anchor?.st!=='down'){const N=h.T*Math.min(420,40+h.kg*1.4);v.v.x+=Math.cos(h.a)*N/v.M*dt;v.v.z+=Math.sin(h.a)*N/v.M*dt}
+  // the panel
+  const T=clamp(h.T,0,1.05)/1.05;$('bfT').style.width=T*100+'%';$('bfT').style.background=h.T>.85?'#e04848':h.T>.62?'#ffb84a':'#5ad07a';$('bfD').textContent=Math.round(h.D)+' m';$('bfS').style.width=h.st*100+'%';
+  const say=h.run&&r&&h.T>.7?'Let go!':h.run?'She runs':'Reel!';if(h.say!==say){h.say=say;$('bfH').textContent=say;ui.className='panel '+(say==='Reel!'?'go':say==='Let go!'?'stop':'wait')}
+  if(h.age>4&&!h.named){h.named=1;$('bfN').textContent=f.k}reelB.classList.toggle('on',r);return false}
+ // a moment to look at her: held up in front of you, then stowed
+ const fw=new V3();function show(dt){if(!held)return;held.t+=dt;if(held.t>3.4||INTRO){scene.remove(held.m);held=null;return}camera.getWorldDirection(fw);const s=Math.min(1,held.t*3),d=1.6+held.L*1.05,L=held.L;held.m.scale.setScalar(L);held.m.position.copy(camera.position).addScaledVector(fw,d);held.m.position.y+=-.1*L-(1-s)*1.6;held.m.rotation.set(0,Math.atan2(-fw.x,-fw.z)+Math.sin(held.t*1.6)*.35,Math.sin(held.t*9)*.04*Math.max(0,1-held.t*.5))}
+ // ---- schools to look for: tunas breaking the surface
+ SP.tuna={hp:0,marine:1,rod:1,spd:4,len:1.8,sub:.3,deep:4,minD:9,pod:[4,6],leap:1,r:.8,cy:0,pmax:.9,msg:'Tuna',build(){const g=new THREE.Group(),m=mesh(AK.trop?YFT:BFT);m.scale.setScalar(AK.trop?1.45:1.8);g.add(m);return g}};
+ // ---- what the Marigold brought in: the last landing, on Rosa's counter until the next one
+ const DAYS=[YFT,BFT,MAHI,BFT,YFT,WAHOO],SELL={[BFT]:18,[YFT]:9,[MAHI]:4,[WAHOO]:4};
+ function todays(){const b=FOLK.B.find(q=>q.n==='Mei'),T=b?b.T:18.5,d=Math.floor(dayN)-(tod*24<T?1:0);return DAYS[((d%6)+6)%6]}
+ const comes=()=>DAYS[((Math.floor(dayN)%6)+6)%6];
+ let cn=null;function counter(on){const id=on?todays():0;if(cn&&cn.id===id)return;if(cn){scene.remove(cn.m);cn=null}if(id){const m=mesh(id);m.scale.setScalar(lenOf(id,midKg(id))*.95);m.position.set(228.1,27+m.scale.x*.125,213.42);m.rotation.set(-.3,.06,0);scene.add(m);cn={id,m}}}
+ function aboard(b,on){if(!b.big&&!on)return;const id=comes();if(b.big&&b.big.userData.id!==id){b.v.inner.remove(b.big);b.big=null}if(!b.big){const m=b.big=mesh(id);m.userData.id=id;m.scale.setScalar(lenOf(id,midKg(id))*.9);m.position.set(b.seat.x+1.05,b.seat.y+1.24+m.scale.x*.125,b.seat.z+.65);m.rotation.set(.25,1.75,0,'YXZ');b.v.inner.add(m)}b.big.visible=on}
+ return{F,best,mesh,lenOf,offshore,odds,pick,near,hook,fight,show,stop,todays,counter,aboard,SELL,reeling,setBtn:v=>{btn=v},get H(){return H},get held(){return held},
+  load(o){for(const k in best)delete best[k];Object.assign(best,o||{});stop();if(held){scene.remove(held.m);held=null}}}})();
 // ---------- trading: what each villager buys and sells, the livestock pens, and animals of your own.
 // Silver pieces are the coin. Every offer is [what you give, what you get]; no chain of offers and recipes makes silver from silver
-const TRADE=(()=>{
- const S=SILV,O={
+const TRADE=(()=>{// the farmers' offers are added below, beside the others
+ const S=SILV,CATCH_=[[SILV,18],[BFT,1]],O={
  Kofi:[[[S,1],[MELON_S,6]],[[S,1],[BERRY,8]],[[S,1],[COCO,3]],[[S,1],[SAPLING,2]],[[COCO,5],[S,1]],[[BERRY,12],[S,1]],[[WHEAT,6],[S,1]],[[EGG,3],[S,1]]],
  Priya:[[[S,1],[GLASS,4]],[[S,1],[RPAINT,6]],[[S,1],[YPAINT,6]],[[S,1],[TPAINT,6]],[[S,1],[BPAINT,6]],[[S,1],[WOOL_R,2]],[[CRYST,1],[S,2]],[[CORAL,8],[S,1]],[[FEATHER,6],[S,1]],[[LEATHER,2],[S,1]]],
  Mateo:[[[OAKL,1],[OAKSP,4]],[[TEAKL,1],[TEAKSP,4]],[[CEDARL,1],[CEDSP,4]],[[LOG,6],[OAKSP,4]],[[LOG,8],[TEAKSP,4]],[[LOG,6],[CEDSP,4]],[[S,2],[OAKSP,4]],[[S,3],[TEAKSP,4]],[[S,2],[CEDSP,4]],[[SPRUCEL,8],[SPRSET,1]],[[S,10],[SPRSET,1]],[[LOG,4],[S,1]]],
  Aiko:[[[LOG,4],[SAIL,4]],[[FISH,4],[SAIL,4]],[[S,1],[SAIL,4]],[[S,1],[COIL,2]],[[FIBRE,10],[S,1]],[[WOOL_W,1],[S,1]]],
  Silas:[[[S,6],'near'],[[LOG,24],'near'],[[FISH,24],'near'],[[S,10],'far'],[[LOG,40],'far'],[[FISH,40],'far']],
- Barnaby:[[[S,1],[BEER,2]],[[S,1],[MEAT_C,2]],[[S,1],[BREAD,2]],[[FISH,3],[BEER,2]],[[MEAT,4],[S,1]],[[MILK,2],[S,1]],[[MUSH_B,3],[S,1]]],
+ Barnaby:[[[S,1],[BEER,2]],[[S,1],[STEAK_C,1]],[[STEAK,4],[S,1]],[[S,1],[MEAT_C,2]],[[S,1],[BREAD,2]],[[FISH,3],[BEER,2]],[[MEAT,4],[S,1]],[[MILK,2],[S,1]],[[MUSH_B,3],[S,1]]],
  Gwen:[[[S,1],[BREAD,2]],[[WHEAT,3],[BREAD,2]],[[FISH_C,3],[BREAD,2]],[[EGG,3],[S,1]],[[MILK,2],[S,1]]],
  Tobias:[[[S,2],[IRON,1]],[[S,5],[BELLB,1]],[[S,3],[STERNL,1]],[[S,5],[WHEEL_Z,1]],[[S,6],[FIGURE,1]],[[BONE,2],[S,1]]],
  Lucia:[[[S,1],[POT,2]],[[S,1],[PENN_Z,6]],[[S,1],[FLOWER_R,4]],[[FEATHER,6],[S,1]]],
- Rosa:[[[FISH,4],[S,1]],[[CRAB,3],[S,1]],[[SEAWEED,10],[S,1]],[[S,1],[FISH,3]],[[S,1],[FISHCR,1]],[[S,2],[SUSHI,3]]],
+ Rosa:[CATCH_,[[BFT,1],[S,12]],[[SWORDF,1],[S,11]],[[MARLIN,1],[S,11]],[[HALIB,1],[S,8]],[[YFT,1],[S,6]],[[MAHI,1],[S,3]],[[WAHOO,1],[S,3]],[[COD,1],[S,2]],[[S,1],[STEAK,2]],[[FISH,4],[S,1]],[[CRAB,3],[S,1]],[[SEAWEED,10],[S,1]],[[S,1],[FISH,3]],[[S,1],[FISHCR,1]],[[S,2],[SUSHI,3]]],
  Finn:[[[S,1],[FISH,3]],[[BREAD,2],[FISH,3]],[[S,2],[ROD,1]],[[S,2],[FNET,1]]],
  Bram:[[[S,4],[HEN_,1]],[[S,8],[GOAT_,1]],[[S,8],[SHEEP_,1]],[[S,10],[PIG_,1]],[[FISH,16],[HEN_,1]],[[LOG,32],[GOAT_,1]],[[HEN_,1],[S,2]],[[GOAT_,1],[S,5]],[[SHEEP_,1],[S,5]],[[PIG_,1],[S,6]]]};
- O.Greta=O.Liesl=O.Barnaby.slice(0,4);O.Yuki=O.Finn;O.Mei=O.Finn;
- const WHAT={Kofi:'What grows here, I have.',Priya:'Glass, dyes and red cloth from over the sea.',Mateo:'Bring me the right log and I saw it for you. One log, four ship planks. My saw wastes nothing.',Aiko:'Good cloth, close woven. I take logs or fish for it.',Silas:'I drew every one of them myself. The rocks are where I say they are.',Barnaby:'Beer, bread, and something hot from the oven.',Gwen:'Still warm. Mind your fingers.',Tobias:'Bits and pieces, saved from old ships.',Lucia:'Flowers and flags. A ship should look her best.',Rosa:'I buy what you catch and sell what they land.',Finn:'A few off the top of the catch, and gear to catch your own.',Bram:'Take your pick. She comes in a crate, so she travels well.',Greta:'What may I bring you?',Liesl:'Beer first, or something to eat?'};
- WHAT.Yuki=WHAT.Mei=WHAT.Finn;
+ O.Hanna=[[[S,1],[BREAD,2]],[[S,1],[EGG,3]],[[S,1],[SEEDS,6]],[[S,3],[HAY,1]]];O.Jonas=[[[S,1],[WHEAT,3]],[[S,1],[SEEDS,6]],[[S,3],[HAY,1]],[[WHEAT,6],[S,1]]];O.Marta=[[[S,1],[BERRY,8]],[[S,1],[BUSH,1]],[[S,2],[FRUITC,1]],[[S,1],[FLOWER_Y,4]]];O.Pedro=[[[S,1],[MILK,2]],[[S,1],[PUMPKIN,2]],[[S,1],[MELON_S,6]],[[S,1],[SEEDS,6]]];
+ O.Greta=O.Liesl=[0,1,3,4].map(k=>O.Barnaby[k]);O.Yuki=O.Finn;O.Mei=O.Finn;
+ const WHAT={Kofi:'What grows here, I have.',Priya:'Glass, dyes and red cloth from over the sea.',Mateo:'Bring me the right log and I saw it for you. One log, four ship planks. My saw wastes nothing.',Aiko:'Good cloth, close woven. I take logs or fish for it.',Silas:'I drew every one of them myself. The rocks are where I say they are.',Barnaby:'Beer, bread, and something hot from the oven.',Gwen:'Still warm. Mind your fingers.',Tobias:'Bits and pieces, saved from old ships.',Lucia:'Flowers and flags. A ship should look her best.',Rosa:'I buy what you catch and sell what they land. Bring me a bluefin and I pay well.',Finn:'A few off the top of the catch, and gear to catch your own.',Bram:'Take your pick. She comes in a crate, so she travels well.',Greta:'What may I bring you?',Liesl:'Beer first, or something to eat?'};
+ WHAT.Yuki=WHAT.Mei=WHAT.Finn;Object.assign(WHAT,{Hanna:'Baked this morning, laid this morning.',Jonas:'Good grain. Sow it by water and it comes up quicker.',Marta:'Picked today. Take a bush and grow your own.',Pedro:'Straight from the goat, and the field behind me.'});
  let who=null;const free=()=>mode==='creative';
  // ---- charts: the places hidden in these waters, or the way to the nearest island you have not been to
  const hid=()=>POIS.filter(p=>!FOUND.has(poiKey(p))&&!FOUND.has('map:'+poiKey(p)));
@@ -6304,7 +6446,7 @@ const TRADE=(()=>{
  const chartRow=(L,w)=>{const ok=canC(w),pay=g=>g[0]===S?`${g[1]} silver`:`${g[1]} ${g[0]===LOG?'logs':'fish'}`;return`<div class="rec cht"><img alt="" src="${CHI}"><span>${label(w)}<br><small>${!ok?(w==='near'?'Nothing left to mark here':'You have them all'):(w==='near'?'Marks the hidden places near here':'A course to one not yet seen')+(free()?'':` <i>(have ${invN(LOG)} logs, ${invN(FISH)} fish)</i>`)}</small></span><div>${ok?L.map(([g,o],k)=>o!==w?'':`<button data-k="${k}"${once(g,o)?'':' disabled'}>${free()?'Take':pay(g)}</button>`).filter((b,i,a)=>b&&(!free()||a.findIndex(q=>q)===i)).join(''):''}</div></div>`};
  const once=(g,o)=>typeof o==='string'?(canC(o)&&(free()||invN(g[0])>=g[1])?1:0):free()?1:Math.floor(invN(g[0])/g[1]);
  const more=(n,o)=>who&&who.n==='Rosa'&&o[0]===FISH&&FOLK.landed?o[1]+1:o[1];// the catch is in: a fish more for your silver
- function draw(){if(!who)return;const L=O[who.n]||[];$('trT').textContent=`${who.n}, ${who.job}`;$('trS').innerHTML=free()?'Creative mode: everything is yours for the asking.':`<img alt="" src="${ICON[S]}"> You have <b>${inv[S]||0}</b> silver piece${inv[S]===1?'':'s'}`;$('trW').textContent='“'+(WHAT[who.n]||'')+'”';
+ function draw(){if(!who)return;if(who.n==='Rosa'){const f=BFISH.todays();CATCH_[0][1]=BFISH.SELL[f];CATCH_[1][0]=f}const L=O[who.n]||[];$('trT').textContent=`${who.n}, ${who.job}`;$('trS').innerHTML=free()?'Creative mode: everything is yours for the asking.':`<img alt="" src="${ICON[S]}"> You have <b>${inv[S]||0}</b> silver piece${inv[S]===1?'':'s'}`;$('trW').textContent='“'+(WHAT[who.n]||'')+'”';
   const row=([g,o],k)=>{const n=once(g,o),q=typeof o==='string'?null:[o[0],more(0,o)],sold=typeof o==='string'&&!canC(o),sell=q&&q[0]===S;return`<div class="rec"><img alt="" src="${sell?ICON[g[0]===LOG?LOG:g[0]]:q?ICON[q[0]]:ICON[CHARTT]}"><span>${sell?`${g[1]} × ${g[0]===LOG?'logs, any kind':nm(g[0])}`:label(q||o)}<br><small>${sell?`for ${q[1]} silver <i>(have ${invN(g[0])})</i>`:sold?(o==='near'?'Nothing left to mark here':'You have them all'):free()?'free':g[0]===S?`${g[1]} silver`:`${g[1]} ${g[0]===LOG?'logs, any kind':nm(g[0]).toLowerCase()} <i>(have ${invN(g[0])})</i>`}</small></span>${q&&n>=5?`<button class="all" data-k="${k}" data-m="5">×5</button>`:''}<button data-k="${k}"${n>0?'':' disabled'}>${g[0]===S||free()?(free()?'Take':'Buy'):o[0]===S?'Sell':'Swap'}</button></div>`};
   const A=[],B=[];L.forEach((e,k)=>{if(typeof e[1]==='string'){if(L.findIndex(q=>q[1]===e[1])===k)A.push(chartRow(L,e[1]));return}if(free()&&(e[1][0]===S||L.findIndex(q=>q[1]===e[1]||q[1][0]===e[1][0])!==k))return;(e[1][0]===S&&typeof e[1]!=='string'?B:A).push(row(e,k))});$('trO').innerHTML=(A.length?`<div class="skh">${who.fem&&0?'':'For sale'}</div>`+A.join(''):'')+(B.length?'<div class="skh">Will buy from you</div>'+B.join(''):'')}
  function open(v){if(v.lie){toast(`${v.n} is asleep. Come back in the morning.`);return}who=v;v.wave=2.5;v.said=time;openUI('trade',true);draw()}
@@ -6313,21 +6455,21 @@ const TRADE=(()=>{
  const KD={[HEN_]:'hen',[GOAT_]:'goat',[SHEEP_]:'sheep',[PIG_]:'pig'},GIVE={hen:[EGG,1,150,'an egg'],goat:[MILK,1,200,'a bottle of milk'],sheep:[WOOL_W,1,300,'its wool'],pig:[MUSH_B,2,240,'two mushrooms it rooted up']},ITEM={hen:HEN_,goat:GOAT_,sheep:SHEEP_,pig:PIG_};
  SP.pig={hp:9,spd:.7,hab:[],r:.6,cy:.5,drop:[],msg:'',build(){const g=new THREE.Group(),b=mc(0xe8a49a),d=mc(0xc87f78),k=mc(0x2a2020);bx3(g,1,.56,.6,b,0,.56,0);bx3(g,.42,.44,.46,b,.62,.64,0);bx3(g,.12,.18,.24,d,.88,.58,0);bx3(g,.04,.05,.05,k,.945,.6,.06);bx3(g,.04,.05,.05,k,.945,.6,-.06);for(const s of[-1,1]){bx3(g,.1,.16,.14,d,.6,.92,s*.17);bx3(g,.05,.06,.05,k,.83,.76,s*.15);bx3(g,.16,.3,.16,b,.34,.15,s*.19);bx3(g,.16,.3,.16,b,-.34,.15,s*.19)}bx3(g,.14,.06,.06,d,-.55,.72,.03);bx3(g,.06,.12,.06,d,-.6,.78,-.02);return g}};
  SP.hen={hp:3,spd:.8,hab:[],r:.34,cy:.35,drop:[],msg:'',build(c){const g=new THREE.Group(),b=mc(c||0xf2ece0),y=mc(0xe0a030),r=mc(0xd02828);bx3(g,.38,.28,.28,b,0,.34,0);bx3(g,.16,.24,.16,b,.2,.56,0);bx3(g,.12,.08,.04,r,.2,.71,0);bx3(g,.05,.08,.05,r,.29,.5,0);bx3(g,.1,.05,.07,y,.32,.58,0);bx3(g,.14,.24,.2,b,-.22,.48,0);for(const s of[-1,1]){bx3(g,.26,.18,.03,mc(c?0x7a4020:0xd8d0c0),-.02,.36,s*.155);bx3(g,.04,.2,.04,y,.02,.1,s*.07);bx3(g,.03,.03,.02,mc(0x111111),.24,.61,s*.085)}return g}};
- const OWN=[],PEN=[['sheep',0],['sheep',0],['goat',0],['goat',0],['pig',1],['pig',1],['hen',1],['hen',1,0xa8522a],['hen',1]].map(([k,p,c])=>({k,p,c,m:null}));
+ const OWN=[],PEN=[['sheep',0],['sheep',0],['goat',0],['goat',0],['pig',1],['pig',1],['hen',1],['hen',1,0xa8522a],['hen',1],['sheep',2],['sheep',2],['sheep',2],['goat',3],['goat',3],['hen',3,0xa8522a]].map(([k,p,c])=>({k,p,c,m:null}));
  const floor=(x,z,y0)=>{const X=Math.floor(x),Z=Math.floor(z);if(X<1||Z<1||X>=W-1||Z>=W-1)return 0;for(let y=Math.floor(y0)+1;y>=Math.floor(y0)-1;y--){const b=getB(X,y-1,Z),h=getB(X,y,Z);if(h&&MAT[h].solid)return 0;if(b&&MAT[b].solid){if(MAT[b].fence||MAT[b].gate||isWet(X,y,Z))return 0;const s=MAT[b].shape;return s==='stairs'||s==='slab'?y-.5:s?0:y}}return 0};
  function mob(m,dt){const s=m.s,R=m.pen;if(m.t<0){m.t=1.5+Math.random()*4;m.move=Math.random()<.5;m.dir+=(Math.random()-.5)*3;if(R.o&&Math.hypot(m.x-R.o.x,m.z-R.o.z)>6)m.dir=Math.atan2(R.o.z-m.z,R.o.x-m.x)}
   if(m.move){const q=s.r+.12,nx=m.x+Math.cos(m.dir)*s.spd*.7*dt,nz=m.z+Math.sin(m.dir)*s.spd*.7*dt,h=floor(nx+Math.cos(m.dir)*q,nz+Math.sin(m.dir)*q,m.y),y=floor(nx,nz,m.y);let ok=h>0&&y>0&&Math.abs(y-m.y)<1.1;if(ok&&!R.o)for(const u of MOBS)if(u!==m&&u.pen&&Math.hypot(u.x-nx,u.z-nz)<u.s.r+s.r&&Math.hypot(u.x-nx,u.z-nz)<Math.hypot(u.x-m.x,u.z-m.z)){ok=false;break}if(ok){m.x=nx;m.z=nz;m.y=y;if(R.o){R.o.px=nx;R.o.pz=nz;R.o.py=y}}else{m.dir+=1.6+Math.random()*2;m.t=Math.min(m.t,.6)}}
   else{const y=floor(m.x,m.z,m.y);if(y)m.y=y;else if(!getB(Math.floor(m.x),Math.floor(m.y)-1,Math.floor(m.z))&&m.y>2)m.y-=1}
   m.mesh.position.set(m.x,m.y+(m.move?Math.abs(Math.sin(time*9+m.dir))*.035:0),m.z);m.mesh.rotation.y=-m.dir}
  let pT=0;const drop=o=>{if(o.m){o.m.dead=true;o.m=null}};
- function keep(o,k,x,y,z,c,own){const d=Math.hypot(P.wp.x-x,P.wp.z-z);if(o.m&&!MOBS.includes(o.m))o.m=null;if(d>130){drop(o);return}if(o.m||d>115)return;const m=o.m=spawnMob(k,x,y,z,c);m.pen=own?{o}:{};m.dir=Math.random()*6.28}
- function step(dt){if(who&&$('trade').hidden)who=null;for(const o of OWN)o.t+=dt;pT-=dt;if(pT>0)return;pT=.5;const on=CKEEL.on&&isKeelReg()&&!INTRO&&CKEEL.pens;PEN.forEach((o,i)=>{if(!on){drop(o);return}const[a,b,c,d]=CKEEL.pens[o.p];if(o.m&&(o.m.x<a||o.m.x>c+1||o.m.z<b||o.m.z>d+1))drop(o);keep(o,o.k,a+1.5+(i*7%3)*1.2,26,b+1.5+(i*5%4)*.9,o.c,0)});for(const o of OWN)keep(o,o.k,o.px,o.py,o.pz,0,1)}
+ function keep(o,k,x,y,z,c,own){const d=Math.hypot(P.wp.x-x,P.wp.z-z);if(o.m&&!MOBS.includes(o.m))o.m=null;if(d>130){drop(o);return}if(o.m||d>115)return;const m=o.m=spawnMob(k,x,y,z,c);m.pen=own?{o}:{p:o.p};m.dir=Math.random()*6.28}
+ function step(dt){if(who&&$('trade').hidden)who=null;for(const o of OWN)o.t+=dt;pT-=dt;if(pT>0)return;pT=.5;const on=CKEEL.on&&isKeelReg()&&!INTRO&&CKEEL.pens;PEN.forEach((o,i)=>{if(!on||!CKEEL.pens[o.p]||CKEEL.skip.includes(o.p===2?2:o.p===3?4:-1)){drop(o);return}const[a,b,c,d]=CKEEL.pens[o.p];if(o.m&&(o.m.x<a||o.m.x>c+1||o.m.z<b||o.m.z>d+1))drop(o);keep(o,o.k,a+1.5+(i*7%3)*1.2,26,b+1.5+(i*5%4)*.9,o.c,0)});for(const o of OWN)keep(o,o.k,o.px,o.py,o.pz,0,1)}
  const restore=L=>{for(const o of OWN)drop(o);OWN.length=0;for(const q of L||[])if(ITEM[q[0]])OWN.push({k:q[0],x:+q[1],y:+q[2],z:+q[3],px:+q[1],py:+q[2],pz:+q[3],t:+q[4]||0,m:null})};
  function place(id,t){const k=KD[id],X=t.x+t.nx,Y=t.y+t.ny,Z=t.z+t.nz;if(t.ves){toast(`The ${k} stays in its crate aboard. Set it down on land.`);return}if(t.ny!==1||!floor(X+.5,Z+.5,Y)){toast(`Set the ${k} down on level ground.`);return}if(OWN.length>=24){toast('That is as many animals as one place can feed.');return}if(!take(id))return;
   OWN.push({k,x:X+.5,y:Y,z:Z+.5,px:X+.5,py:Y,pz:Z+.5,t:0,m:null});pT=0;toast(`Your ${k} is home. It stays near this spot, and a fence holds it. Come back for ${GIVE[k][3]}.`)}
- function use(m){if(m.folk){open(m.folk);return}const o=m.pen&&m.pen.o;if(!o){const b=VILL.V.find(v=>v.n==='Bram');if(b&&!b.lie&&Math.hypot(b.x-P.wp.x,b.z-P.wp.z)<22)open(b);else toast(`That ${m.kind} is Bram’s. He sells from the pens between about 07:00 and 18:45.`);return}
+ function use(m){if(m.folk){open(m.folk);return}const o=m.pen&&m.pen.o;if(!o){if(m.pen.p===3){const p=VILL.V.find(v=>v.n==='Pedro');if(p&&!p.lie&&Math.hypot(p.x-P.wp.x,p.z-P.wp.z)<16)open(p);else toast(`That ${m.kind} is Pedro’s.`);return}const b=VILL.V.find(v=>v.n==='Bram');if(b&&!b.lie&&Math.hypot(b.x-P.wp.x,b.z-P.wp.z)<22)open(b);else toast(`That ${m.kind} is Bram’s. He sells from the pens between about 07:00 and 18:45.`);return}
   const[it,n,T_,tx]=GIVE[o.k];if(o.t>=T_){o.t=0;give(it,n);toast(`Your ${o.k} gave you ${tx}.`);return}if(time-(o.ask||-99)<5){give(ITEM[o.k],1);drop(o);OWN.splice(OWN.indexOf(o),1);toast(`Your ${o.k} is back in its crate.`);return}o.ask=time;toast(`Nothing from your ${o.k} yet. Use it again to put it back in its crate.`)}
- const tip=m=>{if(m.folk)return m.folk.lie?null:['folk'+m.folk.n,.25,`<kbd>RMB</kbd> trade with ${m.folk.n}, ${m.folk.job}`,6];const o=m.pen&&m.pen.o;return o?['own'+o.k,.3,o.t>=GIVE[o.k][2]?`<kbd>RMB</kbd> take ${GIVE[o.k][3]}`:`<kbd>RMB</kbd> see to your ${o.k}`,5]:['pen'+m.kind,.3,`<kbd>RMB</kbd> ask Bram about the ${m.kind}`,5]};
+ const tip=m=>{if(m.folk)return m.folk.lie?null:['folk'+m.folk.n,.25,`<kbd>RMB</kbd> trade with ${m.folk.n}, ${m.folk.job}`,6];const o=m.pen&&m.pen.o;return o?['own'+o.k,.3,o.t>=GIVE[o.k][2]?`<kbd>RMB</kbd> take ${GIVE[o.k][3]}`:`<kbd>RMB</kbd> see to your ${o.k}`,5]:['pen'+m.kind,.3,`<kbd>RMB</kbd> ask ${m.pen.p===3?'Pedro':'Bram'} about the ${m.kind}`,5]};
  // villagers within reach, as things that can be looked at like an animal
  const buf=[];function targets(){if(!CKEEL.on)return MOBS;buf.length=0;for(const v of VILL.V)if(v.put&&v.mesh.visible&&Math.hypot(v.x-P.wp.x,v.z-P.wp.z)<6)for(const c of v.tg||(v.tg=[.5,1.35].map(cy=>({folk:v,kind:v.n,x:0,y:0,z:0,s:{r:.5,cy}})))){c.x=v.x;c.y=v.y;c.z=v.z;buf.push(c)}return buf.length?MOBS.concat(buf):MOBS}
  // a spruce set goes to the masts and spars of one vessel: the same rig, about a quarter lighter aloft
@@ -6423,7 +6565,7 @@ const KETCH=(()=>{let DEP=9,RET=2.6;const NAME='Good Intent',ISLE='Vasa',PORT=[0
    let first=0;if(!v){make();if(!v)return;first=1}if(jump)first=1;const hs=sail(first?.001:dt,first);if(here(PORT)&&!goods)stage();const inPort=here(PORT)&&(dir==='out'&&t<=0||dir==='back'&&t>=LEGS.back.T);if(goods)hoist.q=hoist(inPort);sayT-=dt;people(hs)}};
  return api})();
 requestAnimationFrame(frame);setTimeout(()=>{init();listWorlds()},30);
-Object.assign(SC,{KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,skSkip,skNeed,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
+Object.assign(SC,{BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,skSkip,skNeed,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
  update,render,ready:()=>ready,setDay:t=>{tod=t},HOME,BIG,SEA,MOBS,give,inv,HOT,wsurf,etaRaw,ampAt,camera,setSel:k=>{sel=k;drawHot()},drawNat,act,get target(){return target},get simT(){return simT},setWaveK:k=>{setSea(k*1.74,0);SEAS.lock=1},seaState,getWaveK:swh,SEAS,STM,STC,stormNear,rainD,rainHit,rainHulls,rainO:()=>rnS,storm,setSea,breakAt,bfH,bfTxt,bft,passage:()=>checkEdge(1),setJet:(a,b)=>{JET=a;JETH=b},set simT(t){simT=t}});
 }
 </script>
