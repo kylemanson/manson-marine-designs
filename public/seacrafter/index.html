@@ -60,7 +60,7 @@ body.touch #look{font-size:13px}body.touch.talk #guide{visibility:hidden}
 .skh{grid-column:1/-1;color:#ffd166;font-weight:700;margin:4px 0 0}.rec.sk{border-color:#ffd166}.rec button.all{margin-right:4px;opacity:.85}.rec img{width:28px;height:28px;image-rendering:pixelated}
 .rec span{flex:1;font-size:14px}
 .rec button{font-size:14px;padding:4px 10px;min-height:34px}
-#trade{width:640px;z-index:3}body.touch:has(#trade:not([hidden])) #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom));z-index:4;background:rgba(8,22,32,.94);padding:6px 12px;border-radius:8px;width:max-content;max-width:86vw}#trO{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 14px}#trS{margin:0 0 2px;font-size:15px}#trS img{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px}#inv{width:560px}#chest{width:560px}
+#trade{width:640px;z-index:3}.rec.cht{grid-column:1/-1;flex-wrap:wrap}.rec.cht span{flex:1 1 210px}.rec.cht div{display:flex;gap:6px}body:has(#menu:not([hidden])) #crk{display:none}body.touch:has(#trade:not([hidden])) #toast{top:auto;bottom:calc(6px + env(safe-area-inset-bottom));z-index:4;background:rgba(8,22,32,.94);padding:6px 12px;border-radius:8px;width:max-content;max-width:86vw}#trO{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 14px}#trS{margin:0 0 2px;font-size:15px}#trS img{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px}#inv{width:560px}#chest{width:560px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px}
 .it{background:rgba(0,0,0,.4);border:2px solid #4d5a60;padding:4px;text-align:center;font-size:11px;cursor:pointer;line-height:1.2}
 .it:hover{border-color:#ffd166}
@@ -188,8 +188,9 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="tAct"><button id="tSprint" data-k="Sprint" data-latch="1" aria-label="Sprint">&#x23E9;</button><button id="tSneak" data-k="ShiftLeft" data-latch="1">Sneak</button><button id="tJump" data-k="Space" data-hold="1" aria-label="Jump">&#x2B06;<small>Jump</small></button></div>
 </div>
 <div id="menu"><div class="card">
-<h1>Seacrafter <span class="beta">Beta 11.6</span></h1>
+<h1>Seacrafter <span class="beta">Beta 11.7</span></h1>
 <p id="pausedNote" class="good" hidden>Paused: the sea waits while this menu is open.</p>
+<p id="oldW" class="good" hidden></p>
 <p id="lead">Raising the island…</p>
 <div class="btns"><button id="bSurv" disabled>Play survival</button><button id="bCrea" class="alt" disabled>Play creative</button><button id="bRes" hidden>Resume</button><button id="bSave" hidden>Save world</button><button id="bNew" class="alt" hidden>New game</button><button id="bTutS" class="alt" hidden>Skip the tutorial: go to Home Island</button></div>
 <div id="worlds" class="worlds"></div>
@@ -3844,7 +3845,7 @@ function showHelm(){const e=$('helm'),v=P.ves;e.hidden=!P.helm;if(!P.helm||!v)re
  if(up){K_('T','tack or gybe');K_('V',v.hold?'vane off':'hold this course');if(v.trim===false)k.push('<kbd>Q</kbd>/<kbd>E</kbd> ease or haul · <kbd>U</kbd> let the crew trim');else K_('U','trim by hand')}
  if(!an){K_('Z',v.heave?'get under way':'heave to');K_('X','anchor')}K_('R','leave the helm');const h='At the helm: '+k.join(' · ');if(e._h!==h){e._h=h;e.innerHTML=h}}
 function openUI(id,on){$(id).hidden=!on;uiOpen=!$('craft').hidden||!$('nat').hidden||!$('inv').hidden||!$('chest').hidden||!$('signui').hidden||!$('saild').hidden||!$('nameui').hidden||!$('trade').hidden;if(uiOpen&&locked)document.exitPointerLock()}
-function showMenu(on){$('bTutS').hidden=!SK.on;$('menu').hidden=!on;$('pausedNote').hidden=!(on&&playing);if(on&&locked)document.exitPointerLock()}
+function showMenu(on){$('bTutS').hidden=!SK.on;$('menu').hidden=!on;$('pausedNote').hidden=!(on&&playing);$('oldW').hidden=!(on&&mode&&WV<4);$('oldW').textContent='This world is from before the new islands and keeps its old map. For the great islands and Crooked Keel, press New game'+(store?'. This world is saved first.':'.');if(on&&locked)document.exitPointerLock()}
 function start(m,load){const fresh=!mode&&!load;if(!mode){mode=m;worldId=newId();
   if(m==='creative')HOT.splice(0,9,PLANK,LOG,STONE,MAST,SAIL,OAR,RUDDER,KEEL,BALLAST);else if(fresh)give(CRACKER,4)}
  $('bSurv').hidden=$('bCrea').hidden=true;$('bRes').hidden=$('bNew').hidden=$('bSave').hidden=$('bDl').hidden=false;$('crBtns').hidden=mode!=='creative';$('vit').hidden=mode!=='survival';
@@ -5502,6 +5503,13 @@ const CRK=(()=>{
   row:['Row with <kbd>W</kbd>. Hold <kbd>Shift</kbd> for the hard stroke.','Oars for harbours. Sails for oceans.','A mast would save your back, you know.']};
  S.wisdom=()=>{const v=P.ves,L=v?(v.rigs.length?WISE.sail:WISE.row):WISE.shore;S.n+=1+(Math.random()*(L.length-1)|0);return L[S.n%L.length]};
  S.ask=()=>{const g=guideStep(),w=TUT<3?TUTS()[TUT][1]:g&&wordsFor(g);S.say(w||S.wisdom());S.saidT=0;S.wis=60};
+ // the port of Crooked Keel, until you have found it: told of at home after some quiet minutes, again as you sail, then the bearing from each new sea area
+ function keelTalk(dt,v,sp){if(mode!=='survival'||WV<4||[...FOUND].some(f=>f.startsWith('0,4:town')))return false;
+  if(isHome()){S.kT=(S.kT||0)+dt;if(S.kT>240&&!v&&once('keel1',1e9,'Four sea areas south lies <b>Crooked Keel</b>. A real port. Timber, charts, beer. I marked those waters on your ocean chart.')){FOUND.add('chart:0,4');chAll();return true}
+   return!!v&&!v.npc&&sp>2&&v.rigs.some(r=>r.hoist>.5)&&once('keel2',1e9,'Bound somewhere? <b>Crooked Keel</b> is four sea areas south. They trade for logs and fish. Fill the hold.')}
+  if(isKeelReg())return once('keel4',1e9,'Tar, beer and trouble. I know that smell. <b>Crooked Keel</b> is on this coast, and the harbour mouth opens north.');
+  const x=-REG.x,z=4-REG.z,n=Math.max(1,Math.round(Math.hypot(x,z))),k='new'+REG.x+','+REG.z,w=['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(Math.atan2(x,-z)/(Math.PI/4)+8)%8];
+  if(!once('keel'+k,1e9,`New waters. <b>Crooked Keel</b> lies ${w} of here, ${n} sea area${n>1?'s':''} off.`))return false;S.cd[k]=1e9;return true}
  // what he notices: danger first, then the next step, then an old bird's advice when it is quiet
  function notice(dt){if(SET.tips===false||uiOpen||WATCH||!$('menu').hidden||P.hp<=0)return;const v=P.ves,W_=P.wp,near=(ks,r)=>MOBS.some(m=>ks.includes(m.kind)&&Math.hypot(m.x-W_.x,m.z-W_.z)<r&&Math.abs((m.y||W_.y)-W_.y)<8),sp=v?Math.hypot(v.v.x,v.v.z):0;
   if(!S.on||S.talk<1){
@@ -5520,9 +5528,10 @@ const CRK=(()=>{
   if(key&&S.gT>.9&&(key!==S.said&&(S.cd['g'+key]||0)<time||S.saidT>110&&(S.rep[key]||0)<2)){const w=TUT<3?TUTS()[TUT][1]:key;if(key===S.said)S.rep[key]=(S.rep[key]||0)+1;S.said=key;S.saidT=0;S.cd['g'+key]=time+45;S.wis=Math.max(S.wis,40);S.say(w);return}
   if(TUT<3||SK.on)return;
   if(SK.done){SK.age+=.25;if(!v&&SK.age>45&&once('nx1',1e9,'Black rock up the hill: furnace. Coal beside it. Glass and iron come from that.'))return;if(!v&&SK.age>110&&once('nx2',1e9,'A big ship: same bones as the skiff. Keel, floor, sides, rudder, mast, sail. Five wide or more, ballast low.'))return;if(!v&&SK.age>200&&once('nx3',1e9,'With a hold under the deck, a deckhouse kit makes the way below. Bench, <kbd>C</kbd>.'))return}
+  if(keelTalk(dt,v,sp))return;
   if(mode==='survival'&&!v&&tod>.5&&tod<.85&&dayFactor()<.7&&once('dusk',DAYLEN*.8,'Sun is going. Light a torch, or find your bed.'))return;
   if(v&&sp>3.6&&v.rigs.some(r=>r.hoist>.5)&&once('fast',900,'Now that is sailing! Hold on to me. Or the other way round.'))return;
-  if(!isHome()&&once('new'+REG.x+','+REG.z,1e9,'New waters. Even I have no story about these.'))return;
+  if(!isHome()&&!(WV>3&&isKeelReg())&&once('new'+REG.x+','+REG.z,1e9,'New waters. Even I have no story about these.'))return;
   if(near(['eagle'],26)&&MOBS.some(m=>m.kind==='eagle'&&Math.hypot(m.x-W_.x,m.z-W_.z)<26)&&once('eagle',1500,'Eagle! If anyone asks, I am a hat.'))return;
   if(mode==='survival'&&S.age>45&&S.calm>2&&inv[CRACKER]>0&&once('snack',1e9,'Crackers in your pocket. I can smell them. Hold one out.'))return;
   if(S.st==='arm'||S.st==='perch'){S.wis-=dt;if(S.wis<=0){S.wis=75+Math.random()*60;S.say(S.wisdom())}}}
@@ -5913,7 +5922,7 @@ function loadWorld(d){if(!d||d.game!=='seacrafter')throw new Error('not a Seacra
  const q=d.P;P.p.fromArray(q.p);P.v.set(0,0,0);P.yaw=q.yaw;P.pitch=q.pitch;P.hp=q.hp;P.food=q.food;P.air=q.air;P.spawn.fromArray(q.spawn);P.spawnReg=q.spawnReg||{x:0,z:0};P.arm=q.arm||{};if(typeof drawArm==='function')drawArm();P.fly=!!q.fly&&mode==='creative';
  if(q.ves>=0&&vessels[q.ves]){P.ves=vessels[q.ves];P.lp.fromArray(q.lp);P.helm=!!q.helm}
  for(const k of[...dirty]){dirty.delete(k);const[a,b]=k.split(',').map(Number);buildChunk(a,b)}ampDirty=true;redrawSigns();
- drawHot();listWorlds();showMenu(false);lockMouse();toast(`Loaded: ${worldName()}.`);msg('')}
+ drawHot();listWorlds();showMenu(false);lockMouse();toast(`Loaded: ${worldName()}.`+(WV<4?'<br><small>This world keeps its old map. The new islands and Crooked Keel need a new game, from the menu.</small>':''));msg('')}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // autosave every three minutes of play and when the page is hidden
 function autosave(dt){if(!mode||!store||saving)return;saveT+=dt;if(saveT>180)saveWorld(true)}
@@ -6290,11 +6299,14 @@ const TRADE=(()=>{
  function chart(w){if(w==='near'){const L=hid();if(!L.length)return'';for(const p of L)FOUND.add('map:'+poiKey(p));chAll();return`Silas has marked ${L.length} place${L.length>1?'s':''} on your chart of these waters: ${L.slice(0,3).map(p=>p.n).join(', ')}${L.length>3?' and more':''}.`}
   const f=farIsle();if(!f)return'';FOUND.add('chart:'+f.k);chAll();return`<b>${f.n}</b> is on your ocean chart now. Steer ${PTS[Math.round(Math.atan2(f.x,-f.z)/(Math.PI/4)+8)%8]}, ${Math.max(1,Math.round(f.d))} sea area${f.d>=1.5?'s':''} from here.`}
  const canC=w=>w==='near'?hid().length>0:!!farIsle(),label=g=>g==='near'?'Chart of these waters':g==='far'?'Chart to the next island':`${g[1]} × ${g[0]===S?(g[1]>1?'silver pieces':'silver piece'):nm(g[0])}`;
+ const CHI=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),r=(f,...a)=>{x.fillStyle=f;x.fillRect(...a)};r('#8a6a3a',1,2,14,12);r('#f0dfb2',2,3,12,10);r('#8fb8cf',3,4,10,8);r('#d9b25c',4,5,4,3);r('#6f9a4c',5,5,2,2);r('#d9b25c',10,9,2,2);for(const[a,b]of[[8,8],[9,7],[11,7],[12,8]])r('#a8322a',a,b,1,1);return c.toDataURL()})();// a chart: two islands and a course between them
+ // one row for a chart, with a button for each way to pay
+ const chartRow=(L,w)=>{const ok=canC(w),pay=g=>g[0]===S?`${g[1]} silver`:`${g[1]} ${g[0]===LOG?'logs':'fish'}`;return`<div class="rec cht"><img alt="" src="${CHI}"><span>${label(w)}<br><small>${!ok?(w==='near'?'Nothing left to mark here':'You have them all'):(w==='near'?'Marks the hidden places near here':'A course to one not yet seen')+(free()?'':` <i>(have ${invN(LOG)} logs, ${invN(FISH)} fish)</i>`)}</small></span><div>${ok?L.map(([g,o],k)=>o!==w?'':`<button data-k="${k}"${once(g,o)?'':' disabled'}>${free()?'Take':pay(g)}</button>`).filter((b,i,a)=>b&&(!free()||a.findIndex(q=>q)===i)).join(''):''}</div></div>`};
  const once=(g,o)=>typeof o==='string'?(canC(o)&&(free()||invN(g[0])>=g[1])?1:0):free()?1:Math.floor(invN(g[0])/g[1]);
  const more=(n,o)=>who&&who.n==='Rosa'&&o[0]===FISH&&FOLK.landed?o[1]+1:o[1];// the catch is in: a fish more for your silver
  function draw(){if(!who)return;const L=O[who.n]||[];$('trT').textContent=`${who.n}, ${who.job}`;$('trS').innerHTML=free()?'Creative mode: everything is yours for the asking.':`<img alt="" src="${ICON[S]}"> You have <b>${inv[S]||0}</b> silver piece${inv[S]===1?'':'s'}`;$('trW').textContent='“'+(WHAT[who.n]||'')+'”';
   const row=([g,o],k)=>{const n=once(g,o),q=typeof o==='string'?null:[o[0],more(0,o)],sold=typeof o==='string'&&!canC(o),sell=q&&q[0]===S;return`<div class="rec"><img alt="" src="${sell?ICON[g[0]===LOG?LOG:g[0]]:q?ICON[q[0]]:ICON[CHARTT]}"><span>${sell?`${g[1]} × ${g[0]===LOG?'logs, any kind':nm(g[0])}`:label(q||o)}<br><small>${sell?`for ${q[1]} silver <i>(have ${invN(g[0])})</i>`:sold?(o==='near'?'Nothing left to mark here':'You have them all'):free()?'free':g[0]===S?`${g[1]} silver`:`${g[1]} ${g[0]===LOG?'logs, any kind':nm(g[0]).toLowerCase()} <i>(have ${invN(g[0])})</i>`}</small></span>${q&&n>=5?`<button class="all" data-k="${k}" data-m="5">×5</button>`:''}<button data-k="${k}"${n>0?'':' disabled'}>${g[0]===S||free()?(free()?'Take':'Buy'):o[0]===S?'Sell':'Swap'}</button></div>`};
-  const A=[],B=[];L.forEach((e,k)=>{if(free()&&(e[1][0]===S||L.findIndex(q=>q[1]===e[1]||q[1][0]===e[1][0])!==k))return;(e[1][0]===S&&typeof e[1]!=='string'?B:A).push(row(e,k))});$('trO').innerHTML=(A.length?`<div class="skh">${who.fem&&0?'':'For sale'}</div>`+A.join(''):'')+(B.length?'<div class="skh">Will buy from you</div>'+B.join(''):'')}
+  const A=[],B=[];L.forEach((e,k)=>{if(typeof e[1]==='string'){if(L.findIndex(q=>q[1]===e[1])===k)A.push(chartRow(L,e[1]));return}if(free()&&(e[1][0]===S||L.findIndex(q=>q[1]===e[1]||q[1][0]===e[1][0])!==k))return;(e[1][0]===S&&typeof e[1]!=='string'?B:A).push(row(e,k))});$('trO').innerHTML=(A.length?`<div class="skh">${who.fem&&0?'':'For sale'}</div>`+A.join(''):'')+(B.length?'<div class="skh">Will buy from you</div>'+B.join(''):'')}
  function open(v){if(v.lie){toast(`${v.n} is asleep. Come back in the morning.`);return}who=v;v.wave=2.5;v.said=time;openUI('trade',true);draw()}
  $('trO').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!who)return;const[g,o]=O[who.n][+b.dataset.k];let n=Math.min(+b.dataset.m||1,once(g,o));if(!n)return;if(typeof o==='string'){const t=chart(o);if(!t)return;if(!free())useN(g[0],g[1]);toast(t)}else{if(!free())useN(g[0],g[1]*n);give(o[0],more(0,o)*n)}SND.bell&&0;drawHot();draw()});
  // ---- animals. The ones in Bram's pens are his; the ones you set down are yours and are saved with the place
