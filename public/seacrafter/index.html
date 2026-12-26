@@ -200,7 +200,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="tAct"><button id="tHorse" data-k="KeyH" hidden>Call<br>horse</button><button id="tSprint" data-k="Sprint" data-latch="1" aria-label="Sprint">&#x23E9;</button><button id="tSneak" data-k="ShiftLeft" data-latch="1">Sneak</button><button id="tJump" data-k="Space" data-hold="1" aria-label="Jump">&#x2B06;<small>Jump</small></button></div>
 </div>
 <div id="menu"><div class="card">
-<h1>Seacrafter <span class="beta">Beta 11.27</span></h1>
+<h1>Seacrafter <span class="beta">Beta 11.29</span></h1>
 <p id="pausedNote" class="good" hidden>Paused: the sea waits while this menu is open.</p>
 <p id="oldW" class="good" hidden></p>
 <p id="lead">Raising the island…</p>
@@ -236,7 +236,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div>Sails: look at a mast and press <kbd>K</kbd> (or <kbd>RMB</kbd> it with sail cloth) for the sail editor</div>
 <div>By hand: hold <kbd>Shift</kbd> to lay cloth from a mast along the boom line, look at it, <kbd>K</kbd> raises it to the masthead (<kbd>G</kbd> cut: Bermuda/jib, gaff, lateen; laid across = square)</div>
 <div><kbd>K</kbd> loft a sail laid flat (stand at its foot); RMB a mast with it to bend it on</div>
-<div>Fairing plane: RMB planking to smooth the hull</div>
+<div>Fairing plane: RMB a hull to switch it between smooth and blocky</div>
 <div>Sail shape sets the rig: square, gaff (spar on the head), lateen (peak above the masthead), jib (forward of the mast)</div>
 <h4>At the helm (<kbd>R</kbd>)</h4>
 <div><kbd>W</kbd>/<kbd>S</kbd> row (<kbd>Shift</kbd> sprint), <kbd>A</kbd>/<kbd>D</kbd> steer</div>
@@ -1975,7 +1975,7 @@ const waterMat=new THREE.MeshBasicMaterial({map:waterTex,vertexColors:true,trans
 const inWaterMat=new THREE.MeshBasicMaterial({map:waterTex,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide});
 const vesU={uVI:{value:[0,1,2,3].map(()=>new THREE.Matrix4())},uVN:{value:[0,1,2,3].map(()=>new V3(1,1,1))},uVT0:{value:null},uVT1:{value:null},uVT2:{value:null},uVT3:{value:null},uVC:{value:0}};
 const MASK_GLSL=`varying vec3 vWP;uniform mat4 uVI[4];uniform vec3 uVN[4];uniform sampler2D uVT0,uVT1,uVT2,uVT3;uniform int uVC;
-bool hid(mat4 m,vec3 n,sampler2D t){vec3 l=(m*vec4(vWP,1.0)).xyz;if(l.x<0.0||l.z<0.0||l.x>n.x||l.z>n.z)return false;vec4 c=texture2D(t,vec2(l.x/n.x,l.z/n.z));return c.r>0.5&&l.y<c.g*255.0&&l.y>c.b*255.0+0.4-c.a;}`;
+bool hid(mat4 m,vec3 n,sampler2D t){vec3 l=(m*vec4(vWP,1.0)).xyz;if(l.x<0.0||l.z<0.0||l.x>n.x||l.z>n.z)return false;vec4 c=texture2D(t,vec2(l.x/n.x,l.z/n.z));if(c.r>0.5&&c.r<0.9)return l.y<c.g*15.9375&&l.y>c.b*15.9375;return c.r>0.5&&l.y<c.g*255.0&&l.y>c.b*255.0+0.4-c.a;}`;
 const MASK_TEST='if((uVC>0&&hid(uVI[0],uVN[0],uVT0))||(uVC>1&&hid(uVI[1],uVN[1],uVT1))||(uVC>2&&hid(uVI[2],uVN[2],uVT2))||(uVC>3&&hid(uVI[3],uVN[3],uVT3)))discard;';
 // cut a see-through layer out of the inside of every hull
 const hullCut=(sh,im)=>{Object.assign(sh.uniforms,vesU);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*'+im+'vec4(transformed,1.0)).xyz;');
@@ -2691,8 +2691,8 @@ function spritMesh(v,tip,r0,r1,zIn=1e9){const G=new THREE.Group(),b=v.bowG,cx=ti
  // the bitt: two posts through the deck, one crosspiece, the heel lashed between them
  const zb=zh+.35,t=Math.max(.26,r0*.95),yb=at(zb),h=yb+r0+.3-dk;for(const s of[-1,1]){add(t,h,t,cx+s*(r0+t/2),dk+h/2,zb);add(t*1.25,.09,t*1.25,cx+s*(r0+t/2),dk+h,zb)}add(r0*2+t*2+.6,t*.8,t*.8,cx,yb+r0+t*.3-.02,zb-t*.85);add(r0*2+t*2+.1,Math.max(.12,yb-r0-dk),t*.7,cx,dk+Math.max(.12,yb-r0-dk)/2,zb);wrap(zb+t*.7,3,r0*1.2);
  // standing rigging
- let cy=-1,cz=0;for(let y=0;y<b.y-1;y++){let z=v.nz-1;while(z>=0&&!hullCell(vGet(v,xi,y,z)))z--;if(z>=zf-4&&z>=0){cy=y;cz=z+1;break}}const end=new V3(cx,at(tip.z-out*.12)-r1*.7,tip.z-out*.12),rope=(a,c)=>{const m=lineMesh(.03,ropeMat);barBetween(m,a,c);G.add(m)};if(cy>=0)rope(new V3(cx,cy+.8,cz),end);
- const zr=Math.max(0,Math.floor(zf-2.5));for(const s of[-1,1]){let x=xi,y=Math.max(0,Math.floor(b.y)-1);while(hullCell(vGet(v,x+s,y,zr)))x+=s;if(hullCell(vGet(v,x,y,zr)))rope(new V3(x+.5+s*.52,y+.7,zr+.5),end)}
+ let cy=-1,cz=0;for(let y=0;y<b.y-1;y++){let z=v.nz-1;while(z>=0&&!hullCell(vGet(v,xi,y,z)))z--;if(z>=zf-4&&z>=0){cy=y;cz=z+1;break}}const end=new V3(cx,at(tip.z-out*.12)-r1*.7,tip.z-out*.12),rope=(a,c)=>{const m=lineMesh(.03,ropeMat);barBetween(m,a,c);G.add(m)};if(cy>=0)rope(new V3(cx,cy+.8,v.FL?v.FL.fore(cy+.8):cz),end);
+ const zr=Math.max(0,Math.floor(zf-2.5));for(const s of[-1,1]){let x=xi,y=Math.max(0,Math.floor(b.y)-1);while(hullCell(vGet(v,x+s,y,zr)))x+=s;if(hullCell(vGet(v,x,y,zr)))rope(new V3(v.FL?v.FL.cx+s*(v.FL.B(zr+.5,y+.7)+.02):x+.5+s*.52,y+.7,zr+.5),end)}
  v.inner.add(G);v.extras.push(G)}
 // a gaff is peaked up: its throat stays at the mast and the peak is hauled up about 35 degrees by the peak halyard, which needs mast above
 // it to pull from. With little mast to spare the throat hangs lower instead, and the sail keeps its area
@@ -2728,7 +2728,7 @@ function jibMesh(v,r){const J=r.jl,cx=r.px+.5,piv=new THREE.Group(),V={piv,jib:t
   if(i){const m=(hy-ty)/(tz-hz),zm=r.mz+.6;rope(new V3(cx,yOf(tz)-.1,tz+.1),new V3(cx,hy,hz));rope(new V3(cx,hy,hz),new V3(cx,Math.min(r.mtop,hy+m*(hz-zm)),zm))}
   // sheet leads at the rail on either side, a little abaft the clew
   const zl=clamp(Math.round(cz-1.5),0,v.nz-1),lead=[];let pl=null;for(const p of v.plan)if(!pl||Math.abs(p[0]-zl)<Math.abs(pl[0]-zl))pl=p;
-  if(pl)for(const x of[pl[1],pl[2]-1]){let y=0;for(let k=0;k<v.ny;k++)if(hullCell(vGet(v,x,k,pl[0])))y=k+1;lead.push(new V3(x+.5,y+.05,pl[0]+.5))}
+  if(pl)for(const x of[pl[1],pl[2]-1]){let y=0;for(let k=0;k<v.ny;k++)if(hullCell(vGet(v,x,k,pl[0])))y=k+1;{const F=v.FL,b=F&&F.B(pl[0]+.5,F.Sz(pl[0]+.5))-.12;lead.push(new V3(F?F.cx+clamp(x+.5-F.cx,-b,b):x+.5,y+.05,pl[0]+.5))}}
   const sheet=lead.length?lineMesh(.03,ropeMat):null;if(sheet)piv.add(sheet);
   // stowed along the spar or the deck behind its own tack
   const z1=tz-.35,long=clamp((tz-cz)*(cuts.length>1?.68:1),1.2,8),zi=!i&&cuts.length===1&&sp?sp.zh+1:r.mz+1.2,z0=Math.max(z1-long,zi);
@@ -2840,7 +2840,7 @@ function ropesMesh(L,mat){const P_=[],Ix=[],a=new V3(),b=new V3(),d=new V3(),u=n
 // lowest yard, crosstrees higher up and its lookout's platform or the hounds above those; other tall masts get one pair of spreaders
 function rigMesh(v){v.shr=[];v.tops=[];const L=[],big=[],W=newA();
  // where a stay can be made fast: the rail at station z on side s
- const rail=(z,s,x)=>{const zi=clamp(Math.floor(z),0,v.nz-1),p=v.plan.find(q=>q[0]===zi);if(!p)return null;const xe=s>0?p[2]-1:p[1],xi=p[2]-p[1]>=6?xe-s:xe;let y=0;for(let k=0;k<v.ny;k++)if(hullCell(vGet(v,xi,k,zi)))y=k+1;return y?[p[2]-p[1]>=6?(s>0?p[2]-1.13:p[1]+1.13):xe+.5,y]:null};
+ const rail=(z,s,x)=>{const zi=clamp(Math.floor(z),0,v.nz-1),p=v.plan.find(q=>q[0]===zi);if(!p)return null;const xe=s>0?p[2]-1:p[1],xi=p[2]-p[1]>=6?xe-s:xe;let y=0;for(let k=0;k<v.ny;k++)if(hullCell(vGet(v,xi,k,zi)))y=k+1;if(y&&v.FL&&zi>=v.FL.za&&zi<=v.FL.zb){const F=v.FL,b=F.B(zi+.5,F.Sz(zi+.5))-.13;return[F.cx+s*(p[2]-p[1]>=6?Math.min((p[2]-p[1])/2-1.13,b):b),y]}return y?[p[2]-p[1]>=6?(s>0?p[2]-1.13:p[1]+1.13):xe+.5,y]:null};
  for(const[x,y,z]of v.mastTops){if(vGet(v,x,y,z)!==MAST)continue;let yd=-1;for(let k=y;k>=0;k--){const id=vGet(v,x,k,z);if(hullCell(id)||id===CTOP){yd=k+1;break}}const pl=v.plan.find(p=>p[0]===z);if(yd<0||!pl)continue;
   const H_=y+1-yd,beam=pl[2]-pl[1];if(H_<7||beam<3)continue;const hi=H_>=14&&beam>=6,cx=x+.5,zc=z+.5;let ny=-1;for(let k=y;k>yd+3;k--)if(vGet(v,x+1,k,z)===NEST||vGet(v,x-1,k,z)===NEST){ny=k;break}
   if(!hi){for(const s of[-1,1]){const r=rail(z,s);if(!r)continue;const yt=ny>0?ny-.02:yd+H_*.78;[.3,-.9].forEach((o,k)=>{const zb=clamp(zc+o,.3,v.nz-.3);L.push([r[0],r[1],zb,cx+s*(ny>0?1.2:.42),yt,zc+[.1,-.1][k]-rakeZ(v,yt),.02])})}continue}
@@ -2897,25 +2897,121 @@ function nameBoards(v){v.brdK=v.name+brdV;for(const o of v.brd||[]){v.inner.remo
  g.fillStyle=fg;g.font=`${px*.62}px ${BRDF}`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(v.name,cw/2,px*.71,cw-px*(anc?1.25:.36));
  const t=new THREE.CanvasTexture(c);t.encoding=sailTex.encoding;t.anisotropy=4;t.minFilter=THREE.LinearMipmapLinearFilter;const face=new THREE.MeshBasicMaterial({map:t}),edge=new THREE.MeshBasicMaterial({color:bg});DIMS.push([face,0xffffff],[edge,edge.color.getHex()]);v.brdM.push(face,edge);
  for(const q of sp){if(!q)continue;const s=q.s,zm=q.z1-.08-L/2,yt=q.y+.95,yb=yt-h,flat=q.x+(s>0?1:0);
+  if(v.FL){// painted straight on a smooth hull, following its curve
+   const put=(z0,z1,y0,y1,m)=>{const o=new THREE.Mesh(fairPatch(v.FL,s,z0,z1,y0,y1,.025),m);v.inner.add(o);v.brd.push(o)};put(zm-L/2,zm+L/2,yb,yt,face);if(v.mark&&zm-L/2-q.z0>1.05){const w=Math.min(1.5,zm-L/2-q.z0-.06),c=(yt+yb)/2;put(zm-L/2-.03-w,zm-L/2-.03,c-w/4,c+w/4,markMat(v.mark,1)[0])}continue}
   // where a faired skin stands proud of the blocks or inside them, feel for it
   const at=z=>{let x=null;if(v.fm){for(const y of[yt-.02,(yt+yb)/2,yb+.02]){_ray.set(_a.set(flat+s*4,y,z),_b.set(-s,0,0));const k=[];v.fm.raycast(_ray,k);for(const e of k){const X=flat+s*4-s*e.distance;if(Math.abs(X-flat)<1.3&&(x===null||(X-x)*s>0))x=X}}}return x===null?flat:x};
   const za=zm-L/2,zc=zm+L/2,xa=at(za),xc=at(zc),bul=Math.max(0,...[.1,.2,.3,.4,.5,.6,.7,.8,.9].map(f=>(at(za+(zc-za)*f)-(xa+(xc-xa)*f))*s)),G=new THREE.Group();G.position.set((xa+xc)/2+s*(bul+.035),(yt+yb)/2,zm);G.rotation.y=Math.atan2(s*(zc-za),-(xc-xa)*s);
   const bx=new THREE.Mesh(new THREE.BoxGeometry(L,h,.06),edge),fc=new THREE.Mesh(new THREE.PlaneGeometry(L,h),face);fc.position.z=.033;G.add(bx,fc);v.inner.add(G);v.brd.push(G);
   // a pilot cutter's number is painted on the planking just abaft the board
   if(v.mark&&zm-L/2-q.z0>1.05){const w=Math.min(1.5,zm-L/2-q.z0-.06),n=new THREE.Mesh(new THREE.PlaneGeometry(w,w/2),markMat(v.mark,1)[0]);n.position.set(at(za-w/2-.03)+s*.03,(yt+yb)/2,za-w/2-.03);n.rotation.y=s*Math.PI/2;v.inner.add(n);v.brd.push(n)}}}
+// ---- smooth hulls. The outside blocks of a hull are read as rounded-off offsets of a fair one: the keel line, the sheer and the half breadths are fitted
+// together with the stiffest curves that stay near the blocks, and that one surface is drawn in their place. The blocks go on carrying the weight, the water
+// and your feet. v.smooth asks for it and v.blk for plain blocks; the fairing plane switches between them. A lopsided or two-hulled vessel can't be fitted
+const FAIR={lz:60,lt:.6,tol:.35,off:.25};
+// penalised least squares on a grid of N stations by J heights: stiff along the ship, softer up and down, free inside a band round each reading
+function fairFit(N,J,obs,u,lz,lt,rounds=7,cg=60){const n=N*J,r=new Float64Array(n),p=new Float64Array(n),q=new Float64Array(n),tg=new Float64Array(obs.length),wt=new Float64Array(obs.length),val=(a,o)=>{let s=0;for(let k=0;k<o.i.length;k++)s+=o.c[k]*a[o.i[k]];return s};
+ const mul=(a,out)=>{out.fill(0);for(let j=0;j<J;j++)for(let i=1;i<N-1;i++){const k=i*J+j,d=lz*(a[k-J]-2*a[k]+a[k+J]);out[k-J]+=d;out[k]-=2*d;out[k+J]+=d}
+  if(J>2)for(let i=0;i<N;i++)for(let j=1;j<J-1;j++){const k=i*J+j,d=lt*(a[k-1]-2*a[k]+a[k+1]);out[k-1]+=d;out[k]-=2*d;out[k+1]+=d}
+  obs.forEach((o,m)=>{const s=wt[m]*val(a,o);for(let k=0;k<o.i.length;k++)out[o.i[k]]+=s*o.c[k]})};
+ for(let R=0;R<rounds;R++){obs.forEach((o,m)=>{const e=val(u,o)-o.t;if(R&&Math.abs(e)<=o.tol){tg[m]=o.t+e;wt[m]=.03*o.w}else{tg[m]=o.t+(R?Math.sign(e)*o.tol*.9:0);wt[m]=o.w}});
+  mul(u,q);for(let k=0;k<n;k++)r[k]=-q[k];obs.forEach((o,m)=>{const s=wt[m]*tg[m];for(let k=0;k<o.i.length;k++)r[o.i[k]]+=s*o.c[k]});p.set(r);let rr=0;for(let k=0;k<n;k++)rr+=r[k]*r[k];
+  for(let it=0;it<cg&&rr>1e-7;it++){mul(p,q);let pq=0;for(let k=0;k<n;k++)pq+=p[k]*q[k];const al=rr/pq;let r2=0;for(let k=0;k<n;k++){u[k]+=al*p[k];r[k]-=al*q[k];r2+=r[k]*r[k]}const be=r2/rr;rr=r2;for(let k=0;k<n;k++)p[k]=r[k]+be*p[k]}}return u}
+// the lines only change with the hull itself, so they are kept until one of its blocks does
+function fairLines(v){let k=v.nx*31+v.nz;for(let i=0;i<v.cells.length;i++)if(hullCell(v.cells[i]))k=Math.imul(k^(i*512+v.cells[i]),16777619)+7|0;if(v.FLk!==k){v.FLk=k;v.FLc=fairFrom(v)}return v.FLc}
+function fairFrom(v){const{nx,ny,nz,cells,ext}=v,I=(x,y,z)=>(y*nz+z)*nx+x,hc=(x,y,z)=>hullCell(cells[I(x,y,z)]);let x0=1e9,x1=-1,za=1e9,zb=-1;const a=new Int16Array(ny*nz).fill(-1),b=new Int16Array(ny*nz).fill(-1),top=new Int16Array(nz).fill(-1),kb=new Int16Array(nz).fill(-1);
+ for(let z=0;z<nz;z++){let w=-1,on=false,gap=0;for(let y=0;y<ny;y++){let p=-1,q=-1;for(let x=0;x<nx;x++)if(hc(x,y,z)){if(p<0)p=x;q=x}const l=p<0?0:q-p+1;if(!l){if(on&&(w>1||++gap>2||y-kb[z]>3))break;continue}if(gap&&on){on=false;gap=0}if(on&&l<w)break;if(!on)kb[z]=y;on=true;w=l;top[z]=y;a[y*nz+z]=p;b[y*nz+z]=q+1;x0=Math.min(x0,p);x1=Math.max(x1,q+1);za=Math.min(za,z);zb=Math.max(zb,z)}}
+ if(zb-za<4)return null;const cx=(x0+x1)/2;for(let z=za;z<=zb;z++){if(top[z]<0)return null;for(let y=kb[z];y<=top[z];y++){if(a[y*nz+z]+b[y*nz+z]!==2*cx)return null;for(let x=a[y*nz+z];x<b[y*nz+z];x++){const id=cells[I(x,y,z)];if(!hullCell(id)&&ext[I(x,y,z)]&&y===kb[z])return null}}}
+ const H=.5,N=(zb+1-za)/H+1,J=9,Z=i=>za+i*H,at=z=>{const f=clamp((z-za)/H,0,N-1),i=Math.min(N-2,Math.floor(f));return[i,f-i]},hw=(y,z)=>(b[y*nz+z]-a[y*nz+z])/2;
+ const line=(t,tol,lz)=>{const o=[],u=new Float64Array(N);for(let z=za;z<=zb;z++){const[i]=at(z+.5);o.push({i:[i],c:[1],t:t(z),tol,w:1})}for(let i=0;i<N;i++)u[i]=t(clamp(Math.floor(Z(i)),za,zb));return fairFit(N,1,o,u,lz,0,9,120)};
+ 
+ const K=line(z=>kb[z]+(kb[z]>kb[za+zb>>1]?.3:0),.45,6),S=line(z=>top[z]+1,.03,1);let km=1e9;for(let z=za;z<=zb;z++)km=Math.min(km,kb[z]);for(let i=0;i<N;i++){K[i]=Math.max(km,K[i]);const z=Z(i);S[i]=Math.max(S[i],top[clamp(Math.floor(z),za,zb)]+1,top[clamp(Math.ceil(z)-1,za,zb)]+1);}
+ // where the deck steps up, the sheer sweeps up to it over the last few metres instead of jumping
+ {const R=S.slice();for(let i=0;i<N;i++)for(let j=Math.max(0,i-8);j<=Math.min(N-1,i+8);j++){const d=R[j]-R[i];if(d>.2){const t=Math.abs(i-j)/8;S[i]=Math.max(S[i],R[i]+d*(1-t)*(1-t)*(1+2*t))}}for(let i=0;i<N;i++)K[i]=Math.min(K[i],S[i]-.6)}
+ const L=(A,z)=>{const[i,f]=at(z);return A[i]*(1-f)+A[i+1]*f};
+ const obs=[],u=new Float64Array(N*J);for(let z=za;z<=zb;z++){const[i]=at(z+.5),k=K[i],s=S[i];for(let y=kb[z];y<=top[z];y++){const t=clamp((y+.5-k)/(s-k),0,1)*(J-1),j=Math.min(J-2,Math.floor(t)),f=t-j;obs.push({i:[i*J+j,i*J+j+1],c:[1-f,f],t:hw(y,z)-FAIR.off,tol:FAIR.tol,w:1})}
+  const w0=hw(kb[z],z);obs.push({i:[i*J],c:[1],t:w0<1?.12:w0-.8,tol:w0<1?.02:.3,w:1})}
+ // a one-block end is a stem or a sternpost: every line runs out to it. A wider one is a transom and stays open
+ const end=[za,zb].map(z=>hw(top[z],z)<1);end.forEach((e,k)=>{if(e)for(let j=0;j<J;j++)obs.push({i:[(k?N-1:0)*J+j],c:[1],t:.08,tol:.005,w:6})});
+ for(let i=0;i<N;i++)for(let j=0;j<J;j++){const z=clamp(Math.floor(Z(i)),za,zb),y=clamp(Math.floor(K[i]+(S[i]-K[i])*j/(J-1)),kb[z],top[z]);u[i*J+j]=hw(y,z)-.25}
+ fairFit(N,J,obs,u,FAIR.lz,FAIR.lt);for(let k=0;k<u.length;k++)u[k]=Math.max(.06,u[k]);
+ const col=(i,t)=>{const j=Math.min(J-2,Math.floor(t)),f=t-j,k=i*J+j,p0=u[k],p1=u[k+1],m0=j?(p1-u[k-1])/2:p1-p0,m1=j<J-2?(u[k+2]-p0)/2:p1-p0,f2=f*f,f3=f2*f;return Math.max(.05,(2*f3-3*f2+1)*p0+(f3-2*f2+f)*m0+(3*f2-2*f3)*p1+(f3-f2)*m1)};
+ const B=(z,y)=>{const[i,f]=at(z),g=q=>col(q,clamp((y-K[q])/(S[q]-K[q]),0,1)*(J-1));return f<1e-6?g(i):g(i)*(1-f)+g(i+1)*f};
+ let dev=0,dm=0,c=0;for(let z=za;z<=zb;z++)for(let y=kb[z];y<=top[z];y++){const d=B(z+.5,y+.5)-hw(y,z);dev+=Math.abs(d);dm=Math.max(dm,Math.abs(d));c++}
+ const post=y=>{for(let i=0;i<N;i++)if(K[i]<=y){if(!i)return za;const f=(K[i-1]-y)/(K[i-1]-K[i]);return Z(i-1)+f*H}return za};const fore=y=>{for(let i=N-1;i>=0;i--)if(K[i]<=y){if(i===N-1)return zb+1;const f=(K[i+1]-y)/(K[i+1]-K[i]);return Z(i+1)-f*H}return zb+1};
+ // paint: going up each frame the outside is a stack of colours. Along the ship the joins between them are fitted as lines too, so a band runs fair
+ // instead of jumping with the blocks. Odd single blocks (a window, a patch) are left out of the stack and laid on afterwards
+ const paint=s=>{const at=(y,z)=>{const e=y*nz+z,id=cells[I(s>0?b[e]-1:a[e],y,z)];return LIRON.has(id)||id===FKEEL?KEEL:id===FPLANK?PLANK:id},ok=(y,z)=>z>=za&&z<=zb&&y>=kb[z]&&y<=top[z],odd=[],col=[];
+  for(let z=za;z<=zb;z++){const c=[];for(let y=kb[z];y<=top[z];y++){let id=at(y,z);const p=ok(y,z-1)?at(y,z-1):0,q=ok(y,z+1)?at(y,z+1):0,up=y<top[z]?at(y+1,z):0,dn=y>kb[z]?at(y-1,z):0;if(PORTS.has(id)||MAT[id].trans||p!==id&&q!==id&&up!==id&&dn!==id&&p&&p===q){odd.push([y,z,id]);id=p&&!PORTS.has(p)&&p!==id?p:q&&!PORTS.has(q)&&q!==id?q:dn||up||id}if(!c.length||c[c.length-1][0]!==id)c.push([id,y])}col.push(c)}
+  const tail=(p,q)=>q.length<=p.length&&q.every((e,k)=>e[0]===p[p.length-q.length+k][0]),runs=[];for(let z=za;z<=zb;z++){const c=col[z-za],r=runs[runs.length-1];if(r&&(tail(r.m,c)||tail(c,r.m))){if(c.length>r.m.length)r.m=c;r.z1=z}else runs.push({z0:z,z1:z,m:c})}
+  const of=[];for(const r of runs){const n=r.m.length;r.id=r.m.map(e=>e[0]);r.h=[new Float64Array(N).fill(km)];for(let k=1;k<n;k++){const o=[],u=new Float64Array(N);let q=0,m=0;for(let z=r.z0;z<=r.z1;z++){const c=col[z-za],e=c[k-(n-c.length)];if(e&&k>n-c.length){o.push({i:[at0(z)],c:[1],t:e[1],tol:.45,w:1});q+=e[1];m++}}u.fill(m?q/m:km);r.h.push(o.every(e=>e.t===o[0].t)?u:fairFit(N,1,o,u,4,0,6,80))}r.h.push(S);for(let z=r.z0;z<=r.z1;z++)of[z]=r}
+  return{of,odd}},at0=z=>at(z+.5)[0];const pR=paint(1),pL=paint(-1);
+ return{paint:s=>s>0?pR:pL,fore,post,cx,za,zb,N,H,Z,K,S,B,end,top,kb,a,b,hw,Kz:z=>L(K,z),Sz:z=>L(S,z),dev:dev/c,dm}}
+// where a point beside the hull sits: how far out the smooth side is from the side of the blocks at this frame and height
+function fairOff(F,x,y,z){if(z<F.za||z>F.zb)return 0;const Y=clamp(y,F.kb[z],F.top[z]),w=F.hw(Y,z),c=x+.5-F.cx;return Math.abs(c)<w?0:Math.sign(c)*(F.B(z+.5,clamp(y+.5,F.Kz(z+.5),F.Sz(z+.5)))-w)}
+// a ladder or fitting hung on the after side: how far to move it to lie against the smooth stern
+function fairAft(F,x,y,z){const c=Math.abs(x+.5-F.cx);if(c>1.6||z>F.za+12)return 0;let q=F.za;while(q<z+4&&!(F.Kz(q)<=y+.5&&F.B(q,y+.5)>=c-.3))q+=.1;return clamp(q-(z+1),-1.6,2.6)}
+const fairSkin=(F,x,y,z,d)=>z>=F.za&&z<=F.zb&&y<=F.top[z]&&!(d[1]===1&&y===F.top[z]);
+// a strip laid on the side, for a painted name or number
+function fairPatch(F,s,z0,z1,y0,y1,off){const P_=[],U=[],Ix=[],n=Math.max(2,Math.ceil((z1-z0)*4)),m=3;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const z=z0+(z1-z0)*i/n,y=y0+(y1-y0)*j/m;P_.push(F.cx+s*(F.B(z,y)+off),y,z);U.push(s>0?1-i/n:i/n,j/m);if(i&&j){const b=i*(m+1)+j,a=b-m-1;s>0?Ix.push(a-1,a,b,a-1,b,b-1):Ix.push(a-1,b,a,a-1,b-1,b)}}
+ const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(Ix);return q}
+// rails: which stretch of the deck edge carried a fence, a low bulwark or a white one. own: vertices of fittings outside the hull, already moved with it
+function fairDraw(v,a,F,rails,own){const{nx,nz,cells}=v,{cx,Z,N,K,S,B}=F;
+ // what is inside is trimmed to the surface, so nothing pokes through it
+ for(let o=0,n=0,k=0;o<a.p.length;o+=3,n++){while(k<own.length&&n>=own[k][1])k++;if(k<own.length&&n>=own[k][0])continue;const z=a.p[o+2],y=a.p[o+1];if(z<F.za-.01||z>F.zb+1.01||y>F.Sz(z)+.02)continue;const l=B(z,y)-.05,x=a.p[o]-cx;if(Math.abs(x)>l)a.p[o]=cx+Math.sign(x)*l;const h=F.Kz(z)+.06;if(y<h)a.p[o+1]=h}
+ // one face, turned to look the way d points
+ const face=(p,uv,tile,sh,d)=>{const e=(i,j)=>[0,1,2].map(k=>p[j][k]-p[i][k]),u=e(0,2),w=e(1,3),q=(u[1]*w[2]-u[2]*w[1])*d[0]+(u[2]*w[0]-u[0]*w[2])*d[1]+(u[0]*w[1]-u[1]*w[0])*d[2]>=0?[0,1,2,3]:[0,3,2,1],b=a.p.length/3,tx=tile%8*16,ty=(tile>>3)*16;for(const k of q){a.p.push(...p[k]);a.c.push(sh[k],0,0);a.u.push((tx+.05+15.9*uv[k][0])/AW,1-(ty+15.95-15.9*uv[k][1])/AH)}a.i.push(b,b+1,b+2,b,b+2,b+3)};
+ const shade=(z,y,s)=>{const e=.3,z0=Math.max(Z(0),z-e),z1=Math.min(Z(N-1),z+e),y0=Math.max(F.Kz(z),y-e),y1=Math.min(F.Sz(z),y+e),bz=(B(z1,y)-B(z0,y))/(z1-z0),by=(B(z,y1)-B(z,y0))/Math.max(.01,y1-y0),l=Math.hypot(1,bz,by),m=-by/l;return .82+(m>0?.18:.3)*m+.03*s/l-.1*Math.abs(bz/l)},fr=z=>z-Math.floor(z+1e-6),DY=2,OAK=MAT[OAKP].tex[0],PLK=MAT[PLANK].tex[1];
+ for(const s of[-1,1]){const pt=F.paint(s),side=[s,0,0],inb=[-s,0,0];
+  for(let i=0;i<N-1;i++){const z=Math.floor(Z(i)+.01),r=pt.of[z],n=r.id.length;
+   for(let k=0;k<n;k++){const lo=[r.h[k][i],r.h[k][i+1]],hi=[r.h[k+1][i],r.h[k+1][i+1]],M=Math.max(1,Math.round((hi[0]-lo[0]+hi[1]-lo[1])/2)),R=M*DY,tl=MAT[r.id[k]].tex[1];
+    const at=(e,q)=>{const j=i+e,y=clamp(lo[e]+(hi[e]-lo[e])*q/R,K[j],S[j]);return[y,clamp((y-lo[e])/Math.max(.01,hi[e]-lo[e]),0,1)*M]};
+    for(let q=0;q<R;q++){const c=[at(0,q),at(1,q),at(1,q+1),at(0,q+1)];if(c[3][0]-c[0][0]<1e-4&&c[2][0]-c[1][0]<1e-4)continue;const m=Math.floor(q/DY),z_=[Z(i),Z(i+1),Z(i+1),Z(i)],u0=fr(Z(i)),p=c.map((e,j)=>[cx+s*B(z_[j],e[0]),e[0],z_[j]]),uv=c.map((e,j)=>[u0+(j===1||j===2?.5:0),clamp(e[1]-m,0,1)]);face(p,uv,tl,c.map((e,j)=>shade(z_[j],e[0],s)),side);
+     if(c[3][0]>F.top[z]+.99||c[2][0]>F.top[z]+.99)face(p.map(e=>[e[0]-s*.02,e[1],e[2]]),uv,tl,[.62,.62,.7,.7],inb)}}}
+  for(const[y,z,id]of pt.odd)for(let q=0;q<2;q++)for(let k=0;k<2;k++){const f=[[0,0],[1,0],[1,1],[0,1]].map(e=>[(q+e[0])/2,(k+e[1])/2]);face(f.map(e=>[cx+s*(B(z+e[0],y+e[1])+.02),y+e[1],z+e[0]]),f.map(e=>[s>0?1-e[0]:e[0],e[1]]),MAT[id].tex[1],f.map(e=>shade(z+e[0],y+e[1],s)),side)}
+  // the edge of the deck: a covering board, the gap to the deck blocks filled in, and over it the rail that the blocks carried
+  for(let i=0;i<N-1;i++){const z=Math.floor(Z(i)+.01),e=(k,dx,dy)=>[cx+s*Math.max(.02,B(Z(k),S[k])+dx),S[k]+dy,Z(k)],u=fr(Z(i)),
+    bd=(x0,x1,y0,y1,tl)=>{const q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],sh=[.6,.85,1,.75],D=[[0,-1,0],[s,0,0],[0,1,0],[-s,0,0]];for(let k=0;k<4;k++){const m=q[k],n=q[(k+1)%4];face([e(i,...m),e(i+1,...m),e(i+1,...n),e(i,...n)],[[u,.1],[u+.5,.1],[u+.5,.3],[u,.3]],tl,[sh[k],sh[k],sh[k],sh[k]],D[k])}};
+   {const y=F.top[z]+1-.012,w=F.hw(F.top[z],z)-.06,b0=B(Z(i),y),b1=B(Z(i+1),y);if(b0>w||b1>w)face([[cx+s*Math.min(w,b0),y,Z(i)],[cx+s*b0,y,Z(i)],[cx+s*b1,y,Z(i+1)],[cx+s*Math.min(w,b1),y,Z(i+1)]],[[0,u],[1,u],[1,u+.5],[0,u+.5]],OAK,[.95,.95,.95,.95],[0,1,0])}
+   bd(-.34,.05,-.05,.035,OAK);const k=rails.get(z+':'+s);
+   if(k===FENCE){bd(-.2,-.06,.86,.96,PLK);bd(-.17,-.09,.45,.52,PLK);if(i%2===0){const c=Math.max(.08,B(Z(i),S[i])-.13),zz=Z(i),q=[[-.06,-.06],[.06,-.06],[.06,.06],[-.06,.06]],D=[[0,0,-1],[s,0,0],[0,0,1],[-s,0,0]];for(let m=0;m<4;m++){const A=q[m],C=q[(m+1)%4],g=(t,h)=>[cx+s*(c+t[0]),S[i]+h,zz+t[1]];face([g(A,0),g(C,0),g(C,.9),g(A,.9)],[[.2,0],[.4,0],[.4,1],[.2,1]],PLK,[.75,.75,.9,.9],D[m])}}}
+   else if(k){bd(-.16,0,0,.42,MAT[k].tex[1]);bd(-.22,.05,.42,.5,OAK)}}}
+ // underside, and the ends that are wide
+ for(let i=0;i<N-1;i++){const p=[[-1,i],[1,i],[1,i+1],[-1,i+1]].map(([s,k])=>[cx+s*B(Z(k),K[k]),K[k],Z(k)]),z=Math.floor(Z(i)+.01),y=F.kb[z],id=cells[(y*nz+z)*nx+Math.floor(cx)];face(p,[[0,0],[1,0],[1,.5],[0,.5]],MAT[id&&hullCell(id)?id:PLANK].tex[2],[.55,.55,.55,.55],[0,-1,0])}
+ F.end.forEach((e,k)=>{const i=k?N-1:0,z=Z(i),zc=k?F.zb:F.za,d=[0,0,k?1:-1],ym=Math.floor(K[i]);for(let y=ym;y<S[i];y+=.5){const y0=Math.max(K[i],y),y1=Math.min(S[i],y+.5);if(y1-y0<1e-3)continue;const Y=clamp(Math.floor(y),F.kb[zc],F.top[zc]),b0=B(z,y0),b1=B(z,y1),w=Math.max(b0,b1);for(let x=Math.floor(cx-w);x<cx+w;x++){const c=(q,b)=>clamp(q,cx-b,cx+b),p=[[c(x,b0),y0,z],[c(x+1,b0),y0,z],[c(x+1,b1),y1,z],[c(x,b1),y1,z]],e=Y*nz+zc,id=cells[e*nx+clamp(x,F.a[e],F.b[e]-1)],uv=p.map(q=>[clamp(q[0]-x,0,1),clamp(q[1]-Math.floor(y),0,1)]),tl=MAT[id&&hullCell(id)?id:PLANK].tex[1];face(p,uv,tl,[.74,.74,.78,.78],d);if(y1>F.top[zc]+1.01)face(p.map(q=>[q[0],q[1],q[2]-d[2]*.02]),uv,tl,[.6,.6,.65,.65],[0,0,-d[2]])}}
+  // the covering board carried across
+  const b=B(z,S[i]);if(b>.4)face([[cx-b-.05,S[i]+.035,z-.03*d[2]*-1],[cx+b+.05,S[i]+.035,z+.03*d[2]],[cx+b+.05,S[i]+.035,z-.3*d[2]],[cx-b-.05,S[i]+.035,z-.3*d[2]]],[[0,.1],[1,.1],[1,.3],[0,.3]],OAK,[1,1,1,1],[0,1,0])})}
+// where the sea is kept out: for every eighth of a metre the height at which the hull begins and ends there, in sixteenths, so the edge of the water
+// meets the planking at any draught, trim or heel. 200 in red tells the shader to read it that way
+function fairFoot(v,F){const K=8,W_=v.nx*K,H_=v.nz*K,d=new Uint8Array(W_*H_*4),M=40,b=new Float64Array(M+1);
+ for(let j=0;j<H_;j++){const z=(j+.5)/K;if(z<F.za+.06||z>F.zb+.94)continue;const k=F.Kz(z),s=F.Sz(z);for(let m=0;m<=M;m++)b[m]=F.B(z,k+(s-k)*m/M)-.07;
+  for(let i=0;i<W_;i++){const x=Math.abs((i+.5)/K-F.cx);let lo=0;while(lo<=M&&b[lo]<x)lo++;if(lo>M)continue;let hi=M;while(b[hi]<x)hi--;const q=(j*W_+i)*4;d[q]=200;d[q+1]=Math.min(255,Math.round((k+(s-k)*hi/M)*16));d[q+2]=Math.min(255,Math.ceil((k+(s-k)*lo/M+.05)*16));d[q+3]=255}}return new THREE.DataTexture(d,W_,H_,THREE.RGBAFormat)}
+// the rudder of a smooth hull: a slim shaped blade hung along the sternpost, whatever its rake, turning about that line.
+// The line starts at the head and stays outside the hull, to a quarter of a metre, all the way down; where the stern is cut away further the blade reaches forward to it, up to 0.7 m.
+// It runs from the foot of the lowest rudder block to the head of the highest one and keeps their area. Returns the leaning frame and the part that turns
+function fairRudder(F,list,gx){const y0=Math.min(...list.map(r=>r.gy)),y1=Math.max(...list.map(r=>r.gy))+1,z1=F.post(y1),yb=Math.max(y0,F.Kz(F.za+F.zb>>1)+.05),sl=(()=>{let m=1e9;for(let y=yb;y<y1-.35;y+=.1)m=Math.min(m,(F.post(y)+.25-z1)/(y1-y));return m<1e9?Math.max(0,m):0})(),z0=z1+sl*(y1-y0),L=Math.hypot(y1-y0,z1-z0),th=Math.atan2(z1-z0,y1-y0),c=list.length/(y1-y0),a=newA(),n=8,w=.09,
+  lead=t=>{const y=y0+(y1-y0)*t,z=F.post(Math.max(y,y0+.05))+.06,q=z-(z0+(z1-z0)*t);return clamp(q,0,.7)*Math.cos(th)},trail=t=>-c*(t<.12?.8+.2*Math.sqrt(t/.12):1.02-.38*(t-.12)/.88),tx=MAT[RUDDER].tex[1],TX=tx%8*16,TY=(tx>>3)*16;
+ const q4=(p,uv,sh)=>{const b=a.p.length/3;p.forEach((e,k)=>{a.p.push(...e);a.c.push(sh,0,0);a.u.push((TX+.05+15.9*uv[k][0])/AW,1-(TY+15.95-15.9*uv[k][1])/AH)});a.i.push(b,b+1,b+2,b,b+2,b+3)};
+ for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,A=[t*L,lead(t),trail(t)],B=[u*L,lead(u),trail(u)],v0=t*(y1-y0)%1,v1=Math.min(1,v0+(y1-y0)/n);
+  q4([[w,A[0],A[1]],[w,A[0],A[2]],[w,B[0],B[2]],[w,B[0],B[1]]],[[0,v0],[1,v0],[1,v1],[0,v1]],.84);q4([[-w,A[0],A[2]],[-w,A[0],A[1]],[-w,B[0],B[1]],[-w,B[0],B[2]]],[[1,v0],[0,v0],[0,v1],[1,v1]],.78);q4([[w,A[0],A[2]],[-w,A[0],A[2]],[-w,B[0],B[2]],[w,B[0],B[2]]],[[0,0],[.2,0],[.2,1],[0,1]],.66)}
+ q4([[-w,L,lead(1)],[w,L,lead(1)],[w,L,trail(1)],[-w,L,trail(1)]].reverse(),[[0,0],[.2,0],[.2,1],[0,1]],1);q4([[-w,0,lead(0)],[w,0,lead(0)],[w,0,trail(0)],[-w,0,trail(0)]],[[0,0],[.2,0],[.2,1],[0,1]],.55);
+ const tilt=new THREE.Group(),gr=new THREE.Group();tilt.position.set(gx+.5,y0,z0);tilt.rotation.x=th;gr.add(new THREE.Mesh(toGeo(a),worldMat));const post=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,.13),boomMat);post.position.set(0,L+.2,-.08);gr.add(post);tilt.add(gr);return{tilt,gr,y0}}
 function meshVessel(v){v.brdK=null;
  if(v.mesh){v.inner.remove(v.mesh);v.mesh.geometry.dispose()}
  for(const o of v.extras||[])v.inner.remove(o);v.extras=[];
  const{nx,ny,nz}=v,g=(x,y,z)=>{if(x<0||y<0||z<0||x>=nx||y>=ny||z>=nz)return 0;const i=(y*nz+z)*nx+x;return(v.sailMask[i]||v.cells[i]===RUDDER||v.cells[i]===OAR&&MAT[vGet(v,x,y+1,z)]?.shape==='shield')?0:v.cells[i]};
  const a=newA();
- const lo=v.lo=loftAt(v);v.ext=extMask(v);v.skin=skinMask(v);const ex=(x,y,z)=>x<0||y<0||z<0||x>=nx||y>=ny||z>=nz||v.ext[(y*nz+z)*nx+x];
- for(let y=0;y<ny;y++)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const id=g(x,y,z);if(!id)continue;if(v.rake&&id===MAST||lo&&(id===RAILW||id===CABT||id===OAR))continue;if(MAT[id].post){postQuads(a,x,y,z,MAT[id],MAT[id].post);continue}if(MAT[id].shape){shapeQuads(a,x,y,z,MAT[id],MAT[id].light?1:0,(X,Y,Z)=>vGet(v,X,Y,Z));continue}for(const f of FACES){const X=x+f.d[0],Y=y+f.d[1],Z=z+f.d[2],nb=g(X,Y,Z);if(nb&&(!MAT[nb].trans||nb===id))continue;if(v.skin[(y*nz+z)*nx+x]&&ex(X,Y,Z)&&!(nb&&hullCell(nb)))continue;if(lo&&ex(X,Y,Z)&&nb!==CDOOR&&(id===RPAINT||id===CABW||id===OPORT||LIRON.has(id)||id===OAKP&&(y<lo[1]+2||!f.d[1])))continue;quad(a,x,y,z,f,lo&&id===RPAINT?T.oakp:MAT[id].tex[f.t],1,MAT[id].light?1:0,false,aoOf(g,x,y,z,f))}}
+ const lo=v.lo=loftAt(v);v.ext=extMask(v);const FL=v.FL=v.smooth&&!v.blk&&!lo?fairLines(v):null,RL=new Map(),own=[];v.skin=FL||v.blk?new Uint8Array(v.cells.length):skinMask(v);if(v.stowG){if(v.stowG.x0===undefined)v.stowG.x0=v.stowG.x;v.stowG.x=FL?FL.cx+FL.B(v.stowG.z,Math.min(FL.Sz(v.stowG.z),v.stowG.y-.4))+.16:v.stowG.x0}const ex=(x,y,z)=>x<0||y<0||z<0||x>=nx||y>=ny||z>=nz||v.ext[(y*nz+z)*nx+x];
+ for(let y=0;y<ny;y++)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const id=g(x,y,z);if(!id)continue;if(v.rake&&id===MAST||lo&&(id===RAILW||id===CABT||id===OAR))continue;if(FL&&z>=FL.za&&z<=FL.zb){const t=FL.top[z],w=FL.hw(t,z),c=x+.5-FL.cx;if(id===OAR&&Math.abs(c)>w-.6)continue;// the oars show as they are, without their blocks
+   if(y===t+1&&(id===FENCE||id===SLAB_P||id===RAILW)){if(Math.abs(Math.abs(c)-w+.5)<.01){for(const s of Math.abs(c)>.1?[Math.sign(c)]:[-1,1])RL.set(z+':'+s,id);continue}if([-1,1].some(q=>z+q>=FL.za&&z+q<=FL.zb&&FL.hw(t,z+q)<Math.abs(c)))continue}}
+  const n0=a.p.length,fit=()=>{if(!FL)return;const dx=y<=FL.top[clamp(z,FL.za,FL.zb)]+1?fairOff(FL,x,y,z):0,dz=!dx&&MAT[id].dir&&MAT[id].dir[1]===-1&&(z<FL.za||y<FL.kb[z])?(()=>{let d=fairAft(FL,x,y,z);if(MAT[id].ladder)for(let Y=y+1;MAT[g(x,Y,z)]?.ladder;Y++)d=Math.min(d,fairAft(FL,x,Y,z));return d})():0;if(!dx&&!dz)return;for(let o=n0;o<a.p.length;o+=3){a.p[o]+=dx;a.p[o+2]+=dz}own.push([n0/3,a.p.length/3])};
+  if(MAT[id].post){postQuads(a,x,y,z,MAT[id],MAT[id].post);fit();continue}if(MAT[id].shape){shapeQuads(a,x,y,z,MAT[id],MAT[id].light?1:0,(X,Y,Z)=>vGet(v,X,Y,Z));fit();continue}const hcl=FL&&hullCell(id);for(const f of FACES){const X=x+f.d[0],Y=y+f.d[1],Z=z+f.d[2],nb=g(X,Y,Z);if(nb&&(!MAT[nb].trans||nb===id))continue;if(hcl&&ex(X,Y,Z)&&!hullCell(nb)&&fairSkin(FL,x,y,z,f.d))continue;if(v.skin[(y*nz+z)*nx+x]&&ex(X,Y,Z)&&!(nb&&hullCell(nb)))continue;if(lo&&ex(X,Y,Z)&&nb!==CDOOR&&(id===RPAINT||id===CABW||id===OPORT||LIRON.has(id)||id===OAKP&&(y<lo[1]+2||!f.d[1])))continue;quad(a,x,y,z,f,lo&&id===RPAINT||hcl&&f.d[1]===1&&z>=FL.za&&z<=FL.zb&&y===FL.top[z]&&[SLAB_P,FENCE].includes(vGet(v,x,y+1,z))?T.oakp:MAT[id].tex[f.t],1,MAT[id].light?1:0,false,aoOf(g,x,y,z,f))}}
  const fm=v.fm=fairMesh(v);if(fm){v.inner.add(fm);v.extras.push(fm)}
  if(lo){const m=loftMesh(v,lo);v.inner.add(m);v.extras.push(m);v.fair=1}
  if(v.rake)for(const[x,y,z]of v.mastTops)if(vGet(v,x,y,z)===MAST){let b=y;while(vGet(v,x,b-1,z)===MAST)b--;rakeMast(v,x,b,y+1,z)}
  const fd=new Uint8Array(nx*nz*4);
  for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){let top=-1,bot=-1,ins=false;for(let y=0;y<ny;y++){const i=(y*nz+z)*nx+x;if(!airL(v.cells[i])||v.env[i]){if(bot<0)bot=y;top=y+1;if(v.env[i])ins=true}}const k=(z*nx+x)*4;if(top>0&&(ins||bot<2)){fd[k]=255;fd[k+1]=top;fd[k+2]=bot}fd[k+3]=bot>=1?0:255}
- if(v.ftex)v.ftex.dispose();v.ftex=lo?loftFoot(v,lo,fd):new THREE.DataTexture(fd,nx,nz,THREE.RGBAFormat);v.ftex.magFilter=v.ftex.minFilter=THREE.NearestFilter;v.ftex.needsUpdate=true;
+ if(FL){fairDraw(v,a,FL,RL,own);v.fair=1}if(v.ftex)v.ftex.dispose();v.ftex=lo?loftFoot(v,lo,fd):FL?fairFoot(v,FL):new THREE.DataTexture(fd,nx,nz,THREE.RGBAFormat);v.ftex.magFilter=v.ftex.minFilter=THREE.NearestFilter;v.ftex.needsUpdate=true;
  v.mesh=new THREE.Mesh(toGeo(a),worldMat);v.inner.add(v.mesh);v.inner.position.set(-v.com.x,-v.com.y,-v.com.z);
  // bowsprit blocks are drawn as one spar, stepped inboard
  v.spr=null;{const bs=[],{nx:BX,nz:BZ,cells:BC}=v;for(let i=0;i<BC.length;i++)if(BC[i]===BSPRIT)bs.push([i%BX,i/(BX*BZ)|0,(i/BX|0)%BZ]);
@@ -2953,16 +3049,17 @@ function meshVessel(v){v.brdK=null;
  // rudder blades hang on a hinge at their forward edge and swing with the helm
  const rc=new Map();for(const r of v.rudders){if(!rc.has(r.gx))rc.set(r.gx,[]);rc.get(r.gx).push(r)}v.rgrp=[];
  for(const[gx,list]of rc){const hz=Math.max(...list.map(r=>r.gz))+1,a2=newA();
-  for(const r of list)for(const f of FACES){if(vGet(v,r.gx+f.d[0],r.gy+f.d[1],r.gz+f.d[2])===RUDDER)continue;quad(a2,r.gx-gx-.5,r.gy,r.gz-hz,f,MAT[RUDDER].tex[f.t],1,0)}
-  const m=v.lo?loftRudder(0):new THREE.Mesh(toGeo(a2),worldMat);if(v.lo)m.position.y=v.lo[1];else m.scale.x=.4;const gr=new THREE.Group();gr.position.set(gx+.5,0,hz);gr.add(m);
-  const post=new THREE.Mesh(new THREE.BoxGeometry(.14,list.length+.6,.14),boomMat);post.position.set(0,Math.min(...list.map(r=>r.gy))+list.length/2+.3,0);if(!v.lo)gr.add(post);
+  const RD=FL&&Math.abs(gx+.5-FL.cx)<.6?fairRudder(FL,list,gx):null;
+  if(!RD)for(const r of list)for(const f of FACES){if(vGet(v,r.gx+f.d[0],r.gy+f.d[1],r.gz+f.d[2])===RUDDER)continue;quad(a2,r.gx-gx-.5,r.gy,r.gz-hz,f,MAT[RUDDER].tex[f.t],1,0)}
+  const m=v.lo?loftRudder(0):new THREE.Mesh(toGeo(a2),worldMat);if(v.lo)m.position.y=v.lo[1];else m.scale.x=.4;const gr=RD?RD.gr:new THREE.Group();if(!RD){gr.position.set(gx+.5,0,hz);if(FL){const r=list[0],d=fairOff(FL,gx,Math.max(...list.map(r=>r.gy)),r.gz);gr.position.x+=d-Math.sign(d)*Math.min(Math.abs(d),.28)}gr.add(m)}
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.14,list.length+.6,.14),boomMat);post.position.set(0,Math.min(...list.map(r=>r.gy))+list.length/2+.3,0);if(!v.lo&&!RD)gr.add(post);
   // the tiller comes in over the transom to the helmsman
   if(v.lo){const y=v.lo[1]+3.82,t=lineMesh(.045,boomMat),k=lineMesh(.09,boomMat);barBetween(t,new V3(0,y,-.12),new V3(0,y+.22,1.75));barBetween(k,new V3(0,v.lo[1]+3.2,-.1),new V3(0,y+.1,-.1));gr.add(t,k)}
   const dp=v.rFoil.find(r=>r.drop&&r.gx===gx);if(dp){const a3=newA();for(const f of FACES)quad(a3,-.5,-1,-1,f,MAT[RUDDER].tex[f.t],1,0);const bl=new THREE.Mesh(toGeo(a3),worldMat);bl.scale.set(.18,1,.8);
-   const pv=new THREE.Group();pv.position.set(0,dp.gy+1.05,-.1);pv.add(bl);gr.add(pv);gr.drop=pv}
-  v.inner.add(gr);v.extras.push(gr);v.rgrp.push(gr)}
+   const pv=new THREE.Group();pv.position.set(0,dp.gy+1.05-(RD?RD.y0:0),-.1);pv.add(bl);gr.add(pv);gr.drop=pv}
+  const hg=RD?RD.tilt:gr;v.inner.add(hg);v.extras.push(hg);v.rgrp.push(gr)}
  // big ships pull long sweeps from high bulwarks: longer looms, steeper angle, so the blades still reach the water
- const big=v.M>2e5;for(const o of v.oars){o.ang=big?.62:.32;if(big){o.reach=5.5;o.crew=2}const Lo=big?6.4:3.2;const gr=new THREE.Group();gr.position.set(o.gx+.5,o.gy+(MAT[vGet(v,o.gx,o.gy+1,o.gz)]?.shape==='shield'?.2:.6),o.gz+.5);
+ const big=v.M>2e5;for(const o of v.oars){o.ang=big?.62:.32;if(big){o.reach=5.5;o.crew=2}const Lo=big?6.4:3.2;const gr=new THREE.Group();gr.position.set(o.gx+.5,o.gy+(MAT[vGet(v,o.gx,o.gy+1,o.gz)]?.shape==='shield'?.2:.6),o.gz+.5);if(FL)gr.position.x+=fairOff(FL,o.gx,o.gy,o.gz);
   const pole=new THREE.Mesh(new THREE.BoxGeometry(Lo,big?.16:.1,big?.16:.1),boomMat);pole.position.x=o.side*(Lo/2+.1);
   const blade=new THREE.Mesh(new THREE.BoxGeometry(big?1.2:.8,.06,big?.5:.36),boomMat);blade.position.x=o.side*(Lo-.1);gr.add(pole,blade);
   o.vis=gr;v.inner.add(gr);v.extras.push(gr)}}
@@ -3301,7 +3398,7 @@ function launch(hx,hy,hz,name){if(isFixed({x:hx,y:hy,z:hz})){askName({x:hx,y:hy,
   g=best.g;ang=best.a}
  else{if(g.nx>g.nz){g=rot90(g);ang+=Math.PI/2}if(sternHigh(g)){g=rot180(g);ang+=Math.PI}}
  for(const e of list)setBlock(e[0],e[1],e[2],0);
- const v=makeVessel(g.nx,g.ny,g.nz,g.cells);if(name)v.name=name;v.q.setFromAxisAngle(new V3(0,1,0),-ang);rebuild(v);v.pos.copy(c);{let q=0;for(const r of v.rigs)if(r.type==='bermuda'||r.type==='gaff'){const w=toWorld(v,new V3(r.mx+.5,0,r.mz+.5)),k=Math.floor(w.x)+','+Math.floor(w.z)+',e',n=landNJ.get(k);r.topw=n?n[0]:0;r.spn=n?n[1]:0;if(n){q=1;landNJ.delete(k)}}else if(r.type==='jib'){const w=toWorld(v,new V3(r.mx+.5,0,r.mz+.5)),k=Math.floor(w.x)+','+Math.floor(w.z),n=landNJ.get(k);if(n){r.njw=n;q=1;landNJ.delete(k)}}if(q)rebuild(v)}
+ const v=makeVessel(g.nx,g.ny,g.nz,g.cells);if(name)v.name=name;v.q.setFromAxisAngle(new V3(0,1,0),-ang);{let p=0,f=0;for(const id of g.cells)if(FAIRED(id))f++;else if(id===PLANK||id===KEEL)p++;if(f>p)v.smooth=1}rebuild(v);v.pos.copy(c);{let q=0;for(const r of v.rigs)if(r.type==='bermuda'||r.type==='gaff'){const w=toWorld(v,new V3(r.mx+.5,0,r.mz+.5)),k=Math.floor(w.x)+','+Math.floor(w.z)+',e',n=landNJ.get(k);r.topw=n?n[0]:0;r.spn=n?n[1]:0;if(n){q=1;landNJ.delete(k)}}else if(r.type==='jib'){const w=toWorld(v,new V3(r.mx+.5,0,r.mz+.5)),k=Math.floor(w.x)+','+Math.floor(w.z),n=landNJ.get(k);if(n){r.njw=n;q=1;landNJ.delete(k)}}if(q)rebuild(v)}
  const seabed=list.some(e=>e[1]<SEA&&MAT[e[3]].tight);// built down in a dock: she floats where she is once the dock is flooded
  if(!seabed){const w=waysDir(v);logAch('launch');v.ways={x:w.x,z:w.z,u:0,vy:0,t0:simT,end:w.end,go:0,n:0};
   toast(`${v.name} is on the rollers! She runs ${w.end?'stern':w.end===0?'broadside':'bow'} first to the sea, about ${Math.round(w.d)} m. Stand clear!`);if(!w.fl)toast('She is too heavy for her size: she will sink when she gets there.',1);return}
@@ -3385,7 +3482,7 @@ const loftMats=[[[190,20,36],.07,71],[[242,238,224],.04,72],[[204,120,48],.3,73,
 const LRED=0,LWHT=1,LVAR=2,LDEK=3,LGLS=4;
 // where the sloop's hull and cabin blocks sit in this vessel, found from the after end of the keel, or null if any of them is missing. Blocks added elsewhere make no difference
 let LOFTK=null;const LIRON=new Set([KEEL,BALLAST,FBAL]),LCELL=new Set([RPAINT,KEEL,BALLAST,FBAL,RAILW,OAKP,CABW,OPORT,CABT,CDOOR]);
-function loftAt(v){if(!v.rake)return null;if(!LOFTK){const g=template('sloop');LOFTK=[];let k0=null;for(let i=0;i<g.cells.length;i++){const id=g.cells[i];if(!LCELL.has(id))continue;const p=[i%g.nx,i/(g.nx*g.nz)|0,(i/g.nx|0)%g.nz,id];if(!k0&&LIRON.has(id))k0=p;LOFTK.push(p)}LOFTK.k=[k0[0]-2,k0[1],k0[2]-1];LOFTK.d=[k0[0],k0[1],k0[2]]}
+function loftAt(v){if(!v.rake||v.blk)return null;if(!LOFTK){const g=template('sloop');LOFTK=[];let k0=null;for(let i=0;i<g.cells.length;i++){const id=g.cells[i];if(!LCELL.has(id))continue;const p=[i%g.nx,i/(g.nx*g.nz)|0,(i/g.nx|0)%g.nz,id];if(!k0&&LIRON.has(id))k0=p;LOFTK.push(p)}LOFTK.k=[k0[0]-2,k0[1],k0[2]-1];LOFTK.d=[k0[0],k0[1],k0[2]]}
  const{nx,ny,nz,cells}=v,same=(a,b)=>a===b||LIRON.has(a)&&LIRON.has(b);for(let i=0;i<cells.length;i++){if(!LIRON.has(cells[i]))continue;const o=[i%nx-LOFTK.d[0],(i/(nx*nz)|0)-LOFTK.d[1],(i/nx|0)%nz-LOFTK.d[2]];if(LOFTK.every(p=>same(vGet(v,p[0]+o[0],p[1]+o[1],p[2]+o[2]),p[3])))return[0,1,2].map(k=>o[k]+LOFTK.k[k]);if((i/(nx*nz)|0)>o[1]+LOFTK.d[1])break}return null}
 // interpolate a table of [z, value] smoothly (Catmull-Rom on uneven stations)
 const spl=(T_,z)=>{let i=0;while(i<T_.length-2&&z>T_[i+1][0])i++;const a=T_[i],b=T_[i+1],p=T_[i-1]||a,n=T_[i+2]||b,h=b[0]-a[0],t=clamp((z-a[0])/h,0,1),m0=p===a?(b[1]-a[1])/h:(b[1]-p[1])/(b[0]-p[0]),m1=n===b?(b[1]-a[1])/h:(n[1]-a[1])/(n[0]-a[0]),t2=t*t,t3=t2*t;
@@ -3659,7 +3756,7 @@ function spawnTemplate(kind,at,yaw){
  let p=at,ang=yaw;
  if(!p){const f=new V3();camera.getWorldDirection(f);f.y=0;f.normalize();p=P.wp.clone().addScaledVector(f,kind==='skiff'?9:kind==='fisher'?13:kind==='clipper'||kind==='schooner'?34:kind==='pilot'?22:kind==='ketch'?24:kind==='longship'?24:16);ang=Math.atan2(f.x,f.z)+Math.PI/2;
   const X=Math.floor(p.x),Z=Math.floor(p.z);if(X>=0&&Z>=0&&X<W&&Z<W&&hmap[Z*W+X]>(fwAt(X,Z)||SEA)-(kind==='clipper'?6:kind==='ketch'?5:kind==='schooner'?7:kind==='pilot'?5:4)){toast(`Face open water at least ${kind==='clipper'?5:kind==='schooner'?6:kind==='pilot'||kind==='ketch'?4:3} m deep to spawn ${kind==='clipper'?'the clipper':kind==='schooner'?'the schooner':kind==='pilot'?'the pilot cutter':kind==='ketch'?'the merchant ketch':'a boat'}.`);return null}}
- const g=template(kind),v=makeVessel(g.nx,g.ny,g.nz,g.cells);if(kind==='sloop')v.rake=SLP.rake;if(kind==='pilot')v.mark=['Sc','245'];if(kind==='fisher')v.tan=1;rebuild(v);if(kind==='ketch'){for(const r of v.rigs)if(r.type==='jib'&&r.mz===Math.max(...v.rigs.map(q=>q.mz)))r.njw=2;rebuild(v)}if(kind==='pilot'){for(const r of v.rigs){if(r.type==='gaff'){r.topw=r.topM;r.spn=1}else if(r.type==='jib')r.njw=2}rebuild(v)}presetKites(v);v.name=(kind==='skiff'?'Dinghy ':kind==='fisher'?'Fishing boat ':kind==='clipper'?'Clipper ':kind==='schooner'?'Schooner ':kind==='hokulea'?'Hōkūleʻa ':kind==='longship'?'Longship ':kind==='pilot'?'Pilot cutter ':kind==='ketch'?'Merchant ketch ':'Sloop ')+vesselCount;if(kind==='sloop'&&!vessels.some(o=>o!==v&&o.name==='Interceptor'))v.name='Interceptor';
+ const g=template(kind),v=makeVessel(g.nx,g.ny,g.nz,g.cells);if(kind==='sloop')v.rake=SLP.rake;else v.smooth=1;if(kind==='pilot')v.mark=['Sc','245'];if(kind==='fisher')v.tan=1;rebuild(v);if(kind==='ketch'){for(const r of v.rigs)if(r.type==='jib'&&r.mz===Math.max(...v.rigs.map(q=>q.mz)))r.njw=2;rebuild(v)}if(kind==='pilot'){for(const r of v.rigs){if(r.type==='gaff'){r.topw=r.topM;r.spn=1}else if(r.type==='jib')r.njw=2}rebuild(v)}presetKites(v);v.name=(kind==='skiff'?'Dinghy ':kind==='fisher'?'Fishing boat ':kind==='clipper'?'Clipper ':kind==='schooner'?'Schooner ':kind==='hokulea'?'Hōkūleʻa ':kind==='longship'?'Longship ':kind==='pilot'?'Pilot cutter ':kind==='ketch'?'Merchant ketch ':'Sloop ')+vesselCount;if(kind==='sloop'&&!vessels.some(o=>o!==v&&o.name==='Interceptor'))v.name='Interceptor';
  v.q.setFromAxisAngle(new V3(0,1,0),ang||0);
  // a square rigger is launched lying beam-on to the wind, never in irons
  if((kind==='clipper'||kind==='schooner'||kind==='pilot'||kind==='longship'||kind==='ketch')&&!at){const h=vHead(v),c1=(wind.from+90)%360,c2=(wind.from+270)%360,hd=Math.abs(angD(c1,h))<Math.abs(angD(c2,h))?c1:c2,b=hd*Math.PI/180;v.q.setFromAxisAngle(new V3(0,1,0),Math.atan2(Math.sin(b),-Math.cos(b)))}
@@ -3732,7 +3829,8 @@ function playerUpdate(dt){
  P.swimming=inWt&&!P.onG&&!v&&!P.ride;P.headW=headW;const fly=P.fly&&mode==='creative'&&!v&&!P.ride,spd=P.ride?HORSE.spd(sprint,inWt,f)*mag:(fly?11:inWt?2.6:4.4)*(sprint?1.3:1)*mag;
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
  let tx=fx*f+rx*s,tz=fz*f+rz*s;const tl=Math.hypot(tx,tz);if(tl>0){tx=tx/tl*spd;tz=tz/tl*spd}
- const acc=P.ride?HORSE.acc(tl):(P.onG||fly||inWt)?12:3;P.v.x+=(tx-P.v.x)*Math.min(1,dt*acc);P.v.z+=(tz-P.v.z)*Math.min(1,dt*acc);
+ const wv=P.ride&&f>0&&!inWt&&!uiOpen?HORSE.weave(tx,tz,spd,dt):null;if(wv){tx=wv[0];tz=wv[1]}
+ const acc=P.ride?(wv&&P.onG?4.5:HORSE.acc(tl)):(P.onG||fly||inWt)?12:3;P.v.x+=(tx-P.v.x)*Math.min(1,dt*acc);P.v.z+=(tz-P.v.z)*Math.min(1,dt*acc);
  let jump=K.Space&&!P.helm&&!uiOpen;
  // auto-jump (touch screens): walking into a single block with room above steps up onto it
  if(TOUCH.on&&SET.autoJ!==false&&!jump&&P.onG&&!fly&&!inWt&&tl>0&&!P.helm&&!uiOpen){const ux=tx/Math.hypot(tx,tz),uz=tz/Math.hypot(tx,tz),Y=Math.floor(gp.y+.05),sol=(x,y,z)=>{const a=get(x,y,z);return a&&MAT[a].solid&&!MAT[a].ladder};
@@ -4495,7 +4593,7 @@ function act(btn,force){if(playing&&!uiOpen&&TOWN.UI.on&&TOWN.UI.act(btn))return
   if(TOOLS[hid]&&TOOLS[hid].k==='hoe'){if(t&&!t.crab&&!t.ves&&[TURF,SOIL,DRY_TURF].includes(t.id)&&!solidW(t.x,t.y+1,t.z)){const up=getB(t.x,t.y+1,t.z);if(up&&MAT[up].plant)setBlock(t.x,t.y+1,t.z,0,0);setBlock(t.x,t.y,t.z,FARMLAND,1);SND.block(SOIL,true);if(mode==='survival'){wear[hid]=(wear[hid]||0)+1;if(wear[hid]>=WEAR[TOOLS[hid].t]*2){wear[hid]=0;inv[hid]=Math.max(0,(inv[hid]||0)-1);drawHot();toast('Your hoe broke.')}}}else toast('Till turf or soil with the hoe (right-click), then plant grain seeds on it.');return}
   if(hid===SEEDS){if(t&&!t.crab&&!t.ves&&t.id===FARMLAND&&!getB(t.x,t.y+1,t.z)){if(!take(SEEDS))return;setBlock(t.x,t.y+1,t.z,CROP1,0);crops.add(idx(t.x,t.y+1,t.z));SND.block(TALLGRASS,false)}else toast('Plant seeds on tilled soil (till turf with a hoe). Water within 4 blocks makes it grow faster.');return}
   if(hid===SAILKIT){if(t&&!t.crab&&(t.id===MAST||t.id===MAST_S))bendOn(t);else toast('Right-click a mast block with the lofted sail selected.');return}
-  if(hid===PLANE){if(t&&!t.crab&&(t.id===PLANK||t.id===FPLANK||t.id===KEEL||t.id===FKEEL))fairHull(t);else toast('Right-click hull planking with the fairing plane.');return}
+  if(hid===PLANE){if(t&&!t.crab&&(t.ves?!t.ves.npc:t.id===PLANK||t.id===FPLANK||t.id===KEEL||t.id===FKEEL))fairHull(t);else toast('Use the fairing plane on the hull of a vessel, or on the planks of one you are building.');return}
   if(hid===DKH){stampHouse(t);return}if(hid===NEST&&t&&!t.crab&&isMastId(t.id)){stampNest(t);return}
   if(!t||t.crab||!isBlock(hid))return;const id=hid;if(id===NEST){toast("Use the crow's nest on a square-rigged mast.");return}
   if(!have(id)){toast('Out of '+nm(id)+(mode==='survival'?'. Craft more at the workbench (C).':''));return}
@@ -4791,20 +4889,20 @@ $('saild').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&(e.code
  cv.addEventListener('pointerdown',e=>{e.preventDefault();pa=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(SE.edit){cv._p=1;dab(e);return}hd=near(e);if(hd){seSnap();SE.hot=hd[0];seDraw()}});
  cv.addEventListener('pointermove',e=>{if(SE.edit){if(cv._p)dab(e);return}if(hd){const[s,h]=pt(e);seDrag(hd[0],s+hd[1],h+hd[2]);return}const n=near(e),q=n?n[0]:null;cv.style.cursor=n?'grab':'default';if(q!==SE.hot){SE.hot=q;seDraw()}});
  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>{pa=0;cv._p=0;if(hd){hd=null;SE.hot=null;seDraw()}})}
-// fairing plane: the hull is faired one quarter at a time (port/starboard, forward/aft of amidships)
+// fairing plane: turns the whole hull smooth, and back to blocks again
 function hullFrame(v,get,list){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,,z]of list){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return{mx:(x0+x1)/2,mz:(z0+z1)/2}}
 const qOf=(f,x,z)=>[x<f.mx-.01?-1:x>f.mx+.01?1:0,z<f.mz-.01?-1:z>f.mz+.01?1:0];
-const qName=(sx,sz,v)=>v?`${sx>0?'port':'starboard'} ${sz>0?'bow':'quarter (aft)'}`:'quarter';
 function hullPlanks(v,get,t){const st=[[t.x,t.y,t.z]],sn=new Set([t.x+','+t.y+','+t.z]),L=[];
  while(st.length&&L.length<6000){const[x,y,z]=st.pop();L.push([x,y,z]);for(const d of NB){const X=x+d[0],Y=y+d[1],Z=z+d[2],k=X+','+Y+','+Z;if(sn.has(k))continue;const id=get(X,Y,Z);if(id&&hullCell(id)){sn.add(k);st.push([X,Y,Z])}}}return L}
-function fairHull(t){const v=t.ves,get=v?(x,y,z)=>vGet(v,x,y,z):getB,L=hullPlanks(v,get,t),f=hullFrame(v,get,L),[qx,qz]=qOf(f,t.x,t.z);
- const sx=qx||1,sz=qz||1;let n=0;
- for(const[x,y,z]of L){const[a,b]=qOf(f,x,z);if((a===sx||a===0)&&(b===sz||b===0)){const id0=get(x,y,z),to=id0===PLANK?FPLANK:id0===KEEL?FKEEL:0;if(!to)continue;if(v)v.cells[vI(v,x,y,z)]=to;else if(wpl[idx(x,y,z)])setBlock(x,y,z,to,wpl[idx(x,y,z)]);n++}}
- if(v)rebuild(v);
- const left=[[-1,-1],[-1,1],[1,-1],[1,1]].filter(([a,b])=>L.some(([x,y,z])=>{const q=qOf(f,x,z);const id0=get(x,y,z);return q[0]===a&&q[1]===b&&(id0===PLANK||id0===KEEL)})).length;
- toast(n?`Faired the ${qName(sx,sz,v)}: ${n} planks.${left?` ${left} quarter${left>1?'s':''} still blocky.`:' The whole hull is fair.'}${v?'':' The smooth skin shows once launched.'}`:'This quarter is already faired.')}
+function fairHull(t){const v=t.ves;
+ // on the ground a planked hull is only marked for it; the shape shows once she is launched
+ if(!v){const own=(x,y,z)=>wpl[idx(x,y,z)]?getB(x,y,z):0,L=hullPlanks(null,own,t),on=L.some(([x,y,z])=>{const id=getB(x,y,z);return id===PLANK||id===KEEL});let n=0;for(const[x,y,z]of L){const id=getB(x,y,z),to=on?id===PLANK?FPLANK:id===KEEL?FKEEL:0:id===FPLANK?PLANK:id===FKEEL?KEEL:0;if(to&&wpl[idx(x,y,z)]){setBlock(x,y,z,to,wpl[idx(x,y,z)]);n++}}
+  toast(!n?'Launch her first, then use the fairing plane on the hull.':on?'Planed. The smooth hull shows once she is launched.':'Back to plain planks: she will launch with a blocky hull.');return}
+ if(v.lo||v.FL){v.smooth=0;v.blk=1;meshVessel(v);toast(`The <b>${v.name}</b> is back to blocks. Plane her again for the smooth hull.`);return}
+ v.blk=0;v.smooth=1;meshVessel(v);if(v.lo||v.FL){toast(`The <b>${v.name}</b> has a smooth hull now, and a rudder shaped to fit it. Plane her again to go back to blocks.`);return}
+ v.smooth=0;v.blk=0;meshVessel(v);toast('This hull can’t be smoothed: it needs a single hull, at least 5 m long, with both sides the same.')}
 // changing the hull next to faired planking breaks the fairing of that quarter; plane it again to restore it
-function unfairNear(v,x,y,z,quiet){let near=false;for(let c=-1;c<=1&&!near;c++)for(let b=-1;b<=1&&!near;b++)for(let a=-1;a<=1;a++)if(FAIRED(vGet(v,x+a,y+b,z+c))){near=true;break}if(!near)return;
+function unfairNear(v,x,y,z,quiet){if(v.smooth||v.blk)return;let near=false;for(let c=-1;c<=1&&!near;c++)for(let b=-1;b<=1&&!near;b++)for(let a=-1;a<=1;a++)if(FAIRED(vGet(v,x+a,y+b,z+c))){near=true;break}if(!near)return;
  const all=[];for(let i=0;i<v.cells.length;i++)if(hullCell(v.cells[i]))all.push([i%v.nx,i/(v.nx*v.nz)|0,(i/v.nx|0)%v.nz]);const f=hullFrame(v,null,all),[qx,qz]=qOf(f,x,z);let n=0;
  for(let i=0;i<v.cells.length;i++){if(!FAIRED(v.cells[i]))continue;const X=i%v.nx,Z=(i/v.nx|0)%v.nz,[a,b]=qOf(f,X,Z);if((!qx||a===qx||a===0)&&(!qz||b===qz||b===0)){v.cells[i]=v.cells[i]===FKEEL?KEEL:PLANK;n++}}
  if(n){if(!quiet)rebuild(v);toast(`Hull altered: the fairing on that part is gone. Plane it again to fair it.`)}}
@@ -5030,7 +5128,8 @@ const SKT={chest:['Something washed up with you: open the <b>sea chest</b> on th
  sides:['Raise the <b>sides</b>, all the way round','Sides all round, and no gaps. The sea loves a gap.'],rudder:['Hang the <b>rudder</b> on the stern','Rudder at the back. Without it we go where the wind likes.'],
  ladder:['Fix the <b>ladder</b> to the stern','Ladder on the stern. You will be wet when you need it.'],mast:['Step the <b>mast</b>, a little forward of the middle','Now the mast, straight up. Tall mast, big sail.'],
  raise:['Look at the mast and press <kbd>K</kbd> for the sail editor','Now the sail. Look at the mast, press <kbd>K</kbd>.'],cut:['Press <b>Set sail</b>: the suggested sail suits her','Drag the yellow dots if you like. Or trust me: <b>Set sail</b>.'],
- oars:['Ship the <b>oars</b>, one a side','Oars, one a side. For when the wind sleeps.'],launch:['She is ready. Look at her and press <kbd>L</kbd> to launch','Keel, floor, sides, rudder, mast, sail. That is a ship! Face her, press <kbd>L</kbd>.'],
+ oars:['Ship the <b>oars</b>, one a side','Oars, one a side. For when the wind sleeps.'],plane:['Smooth the hull with the <b>fairing plane</b>. <kbd>RMB</kbd> on her planks, just once','One more thing. Blocky boat, slow boat! Take the <b>plane</b>. One go on her planks and the whole hull is smooth.'],
+ launch:['She is ready. Look at her and press <kbd>L</kbd> to launch','Keel, floor, sides, rudder, mast, sail. That is a ship! Face her, press <kbd>L</kbd>.'],
  board:['Swim to her ladder and climb aboard','She floats! In you go. The ladder is on her stern.'],roll:['Stand clear while she rolls to the sea','Stand clear! Let her roll.'],helm:['Press <kbd>R</kbd> to take the helm','Sailing lesson one. Press <kbd>R</kbd>, take the helm.'],
  weigh:['Press <kbd>X</kbd> to weigh the anchor','The anchor holds her. Press <kbd>X</kbd> to bring it up.'],hoist:['Press <kbd>H</kbd> to hoist the sail','Good breeze going to waste. Press <kbd>H</kbd>, sail up!'],
  trimA:['Sail trim: press <kbd>U</kbd> to take the sheet from the crew','Now feel the sail. Press <kbd>U</kbd>, and the sheet is yours.'],trimB:['Hold <kbd>E</kbd> to haul the sail in, <kbd>Q</kbd> to ease it out. Watch the speed','<kbd>E</kbd> hauls in, <kbd>Q</kbd> lets out. Out until she flutters, then in a touch. That is all of it.'],
@@ -5046,10 +5145,10 @@ const skH=()=>skCut((x,z)=>{hmap[z*W+x]=Math.min(hmap[z*W+x],SEA-5)});
 function skPrep(){skCut((x,z)=>{for(let y=SEA-4;y<SEA+2;y++)if(getB(x,y,z)){setBlock(x,y,z,0,0);if(y<SEA)wet[idx(x,y,z)]=1}});skH();
  for(const s of[-1,1]){const x=Math.round(HOME.x+U_[0]*(GAPR+3)-U_[1]*11.5*s),z=Math.round(HOME.z+U_[1]*(GAPR+3)+U_[0]*11.5*s);for(let y=SEA-6;y<SEA+3;y++)if(!getB(x,y,z)||y>=SEA-2)setBlock(x,y,z,PALM,1);setBlock(x,SEA+3,z,LANTERN,1)}
  for(let z=SKZ-2;z<=SKZ+3;z++)for(let x=SKX-8;x<=SKX+3;x++){for(let y=SKY;y<SKY+15;y++)if(getB(x,y,z))setBlock(x,y,z,0,0);for(let y=SEA-3;y<=SEA;y++)if(!solidW(x,y,z)||y===SEA)setBlock(x,y,z,SAND,0);hmap[z*W+x]=SEA}
- let cx=297,cz=119;const top=(x,z)=>{let y=SEA+8;while(y>SEA-3&&(!solidW(x,y,z)||TREEB.has(getB(x,y,z))))y--;return y};if(getB(cx,top(cx,cz)+1,cz))setBlock(cx,top(cx,cz)+1,cz,0,0);const cy=top(cx,cz)+1;setBlock(cx,cy,cz,CHEST,1);SK.ch=[cx,cy,cz];chests.set(idx(cx,cy,cz),{[AX_]:1,[CRACKER]:4,[COCO]:2});
+ let cx=297,cz=119;const top=(x,z)=>{let y=SEA+8;while(y>SEA-3&&(!solidW(x,y,z)||TREEB.has(getB(x,y,z))))y--;return y};if(getB(cx,top(cx,cz)+1,cz))setBlock(cx,top(cx,cz)+1,cz,0,0);const cy=top(cx,cz)+1;setBlock(cx,cy,cz,CHEST,1);SK.ch=[cx,cy,cz];chests.set(idx(cx,cy,cz),{[AX_]:1,[PLANE]:1,[CRACKER]:4,[COCO]:2});
  let r=KEY.r+2;for(;r>3;r--){const x=Math.round(KEY.x+U_[0]*r),z=Math.round(KEY.z+U_[1]*r),y=top(x,z);if(y>=SEA&&!getB(x,y+1,z)&&!getB(x,y+2,z)){P.spawn.set(x+.5,y+1,z+.5);break}}P.spawnReg={x:0,z:0}}
 function skStart(){Object.assign(SK,{on:true,v:null,les:0,lt:0,m:{},anc:0,ch:null,done:false});skPrep()}
-const skHere=c=>getB(c.x,c.y,c.z)===c.id;
+const skHere=c=>{const id=getB(c.x,c.y,c.z);return id===c.id||id===FPLANK&&c.id===PLANK||id===FKEEL&&c.id===KEEL};
 // what is still to be made for the marks that are not filled, and what that takes from the palms
 const skSail=()=>{for(let y=3;y<11;y++)for(const z of[1,2,3,4,6])if(getB(SKX-z,SKY+y,SKZ)===SAIL)return true;return false};function skNeed(){const R_={},n=id=>inv[id]||0;for(const c of SKP)if(!skHere(c))R_[c.id]=(R_[c.id]||0)+1;const sail=skSail()?0:SKSAIL;
  const mk=(id,q)=>Math.max(0,q-n(id)),keel=mk(KEEL,R_[KEEL]||0),rud=mk(RUDDER,R_[RUDDER]||0),oar=mk(OAR,R_[OAR]||0),lad=mk(LADDER_XP,R_[LADDER_XP]||0),mast=mk(MAST_S,R_[MAST_S]||0),cloth=mk(SAIL,sail);
@@ -5099,10 +5198,12 @@ function skNext(){const T_=k=>({k,g:SKT[k][0],w:SKT[k][1],gh:null}),v=SK.v&&vess
  if(N_.fib>(inv[FIBRE]||0))return{k:'fib',g:`Break palm leaves for sail fibre. <b>${inv[FIBRE]||0} of ${N_.fib}</b>`,w:'Now the leaves. Leaves give fibre, fibre makes sail cloth.'};
  if(N_.make.length)return{k:'craft',g:'Press <kbd>C</kbd>: the skiff’s parts are at the top of the bench. Make them from the top down',w:'To the workbench. Press <kbd>C</kbd>. Our parts are at the top. Start with the keel.'}}
  for(const k of['keel','floor','sides','rudder','ladder','mast']){const all=SKP.filter(c=>c.k===k),L=all.filter(c=>!skHere(c));if(L.length){const t=T_(k);t.gh=L;t.g+=`. <kbd>RMB</kbd> on the marks: <b>${all.length-L.length} of ${all.length}</b>`;return t}}
- if(!skSail())return T_(uiOpen&&!$('saild').hidden?'cut':'raise');const O=SKP.filter(c=>c.k==='oars'&&!skHere(c));if(O.length){const t=T_('oars');t.gh=O;t.g+='. <kbd>RMB</kbd> on the marks';return t}return T_('launch')}
+ if(!skSail())return T_(uiOpen&&!$('saild').hidden?'cut':'raise');const O=SKP.filter(c=>c.k==='oars'&&!skHere(c));if(O.length){const t=T_('oars');t.gh=O;t.g+='. <kbd>RMB</kbd> on the marks';return t}
+ // planed once is enough, also if it is undone again. Older worlds have no plane in the chest: she finds one
+ if(!SK.m.plane){if(SKP.some(c=>FAIRED(getB(c.x,c.y,c.z))))SK.m.plane=1;else{if(mode!=='creative'&&!(inv[PLANE]>0)){const c=SK.ch&&chests.get(idx(...SK.ch));if(c&&c[PLANE])delete c[PLANE];inv[PLANE]=1}const t=T_('plane');t.hold=PLANE;return t}}return T_('launch')}
 let SKG=null;const skMat=new THREE.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.3,depthWrite:false}),skEdge=new THREE.LineBasicMaterial({color:0xe8fbff,transparent:true,opacity:.85}),skBox=new THREE.BoxGeometry(.94,.94,.94),skEG=new THREE.EdgesGeometry(skBox),SKM=[];
 function skMarks(L){for(let i=0;i<Math.max(L.length,SKM.length);i++){let m=SKM[i];if(!m){m=new THREE.Mesh(skBox,skMat);m.add(new THREE.LineSegments(skEG,skEdge));scene.add(m);SKM.push(m)}m.visible=i<L.length;if(m.visible)m.position.set(L[i].x+.5,L[i].y+.5,L[i].z+.5)}}
-function skRefresh(){SKG=SK.on?skNext():null;const gh=SKG&&SKG.gh||[];skMarks(gh);if(gh.length&&SK.hand!==SKG.k){SK.hand=SKG.k;const id=gh[0].id===LADDER_XP?LADDER_XP:gh[0].id;let k=HOT.indexOf(id);if(k<0){k=mode==='creative'?-1:HOT.findIndex(h=>!h||!(inv[h]>0));if(k<0)k=8;HOT[k]=id}sel=k;drawHot()}if(!gh.length)SK.hand=''}
+function skRefresh(){SKG=SK.on?skNext():null;const gh=SKG&&SKG.gh||[];skMarks(gh);if(gh.length&&SK.hand!==SKG.k){SK.hand=SKG.k;const id=gh[0].id===LADDER_XP?LADDER_XP:gh[0].id;let k=HOT.indexOf(id);if(k<0){k=mode==='creative'?-1:HOT.findIndex(h=>!h||!(inv[h]>0));if(k<0)k=8;HOT[k]=id}sel=k;drawHot()}if(!gh.length&&SKG&&SKG.hold){if(SK.hand!==SKG.k){SK.hand=SKG.k;let k=HOT.indexOf(SKG.hold);if(k<0){k=mode==='creative'?-1:HOT.findIndex(h=>!h||!(inv[h]>0));if(k<0)k=8;HOT[k]=SKG.hold}sel=k;drawHot()}}else if(!gh.length)SK.hand=''}
 // put the right block on the mark you are looking at; true if there was one
 function skPlace(){if(!SK.on||!SKG||!SKG.gh||P.ves||uiOpen)return false;const o=eyePos(new V3()),A=TOUCH.on&&TOUCH.aim&&SET.aimX!==false&&P.view===0?TOUCH.aim:null,th=Math.tan(camera.fov*Math.PI/360),d=(A?new V3(A.x*th*camera.aspect,A.y*th,-1).normalize():new V3(0,0,-1)).applyQuaternion(lookQ);let b=null,bt=12;
  for(const c of SKG.gh){let t0=0,t1=12;for(const a of['x','y','z']){const i=1/(d[a]||1e-9);let u=(c[a]-.04-o[a])*i,w=(c[a]+1.04-o[a])*i;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(t0<=t1&&t0<bt){bt=t0;b=c}}
@@ -6130,7 +6231,7 @@ const pirateFlag=(()=>{const c=document.createElement('canvas');c.width=30;c.hei
 const pirateSail=new THREE.MeshBasicMaterial({map:sailTex,side:THREE.DoubleSide});MM.push([pirateSail,0x8a7f72]);const pirateJib=new THREE.MeshBasicMaterial({map:sailTex,side:THREE.DoubleSide,vertexColors:true});MM.push([pirateJib,0x8a7f72]);
 function introBegin(){const E=$('intro'),vc=vesselCount,g=template('clipper',1);for(let i=0;i<g.cells.length;i++)if(g.cells[i]===OAR)g.cells[i]=0;else if(g.cells[i]===WPAINT)g.cells[i]=RPAINT;
  const cx=6-g.min[0],cz=-g.min[2],cy=-g.min[1];for(const z of[27,28,29]){const i=((7+cy)*g.nz+z+cz)*g.nx+cx-5;if(g.cells[i]===FENCE)g.cells[i]=0}
- const v=makeVessel(g.nx,g.ny,g.nz,g.cells);rebuild(v);vesselCount=vc;v.puppet=true;v.name='Pirate ship';const h0=hydroAt(v,0),ux=SK.on?U_[0]:Math.cos(PASS),uz=SK.on?U_[1]:Math.sin(PASS),fx=-uz,fz=ux,yaw=Math.atan2(fx,fz);
+ const v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.smooth=1;rebuild(v);vesselCount=vc;v.puppet=true;v.name='Pirate ship';const h0=hydroAt(v,0),ux=SK.on?U_[0]:Math.cos(PASS),uz=SK.on?U_[1]:Math.sin(PASS),fx=-uz,fz=ux,yaw=Math.atan2(fx,fz);
  for(const r of v.rigs){r.hoist=r.hoistT=1;r.aoa=.5;r.aw=6;if(r.type!=='square')r.boom=r.base+.35;}
  v.inner.traverse(o=>{if(o.material===sailMat)o.material=pirateSail;else if(o.material===jibMat)o.material=pirateJib});
  for(const f of v.flags||[]){const m=f.children[1];m.material=pirateFlag;m.scale.set(1,4.4,2.8);m.position.set(0,.2,-2.05)}
@@ -6320,8 +6421,8 @@ const SKEY='seacrafter.world.',b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)
  idLo=a=>b64(Uint8Array.from(a)),idHi=a=>a.some(v=>v>255)?b64(Uint8Array.from(a,v=>v>>8)):undefined,
  ids=(lo,hi)=>{const a=Uint16Array.from(unb64(lo));if(hi){const h=unb64(hi);for(let i=0;i<a.length;i++)a[i]|=h[i]<<8}return a};
 const vesselData=v=>({name:v.name,nx:v.nx,ny:v.ny,nz:v.nz,cells:idLo(v.cells),cellsH:idHi(v.cells),pos:v.pos.toArray(),q:v.q.toArray(),v:v.v.toArray(),w:v.w.toArray(),rud:v.rud,
-  water:v.water?b64(bytesOf(v.water)):null,anchor:v.anchor,heave:v.heave||null,tie:v.tie||null,slip:v.slip,ways:v.ways,mark:v.mark||undefined,tan:v.tan||undefined,rake:v.rake||undefined,spr:v.spr||undefined,cat:BEAST.vSave(v),chest:v.chest?[...v.chest]:[],rigs:v.rigs.map(r=>({mx:r.mx,mz:r.mz,type:r.type,hoist:r.hoist,hoistT:r.hoistT,sheet:r.sheet,boom:r.boom,njw:r.njw||0,topw:r.topw,spn:r.spn})),rigp:v.rigp||'work'});
-function restoreVessel(s){const v=makeVessel(s.nx,s.ny,s.nz,ids(s.cells,s.cellsH));if(Array.isArray(s.mark))v.mark=s.mark.slice(0,2).map(q=>cleanName(q).slice(0,4));if(s.tan)v.tan=1;if(s.rake>0)v.rake=Math.min(.5,+s.rake);if(s.spr)v.spr=1;if(s.cat)BEAST.vLoad(v,s.cat);if(s.chest&&s.chest.length)v.chest=new Map(s.chest);if(!rebuild(v))return null;slimNests(v);
+  water:v.water?b64(bytesOf(v.water)):null,anchor:v.anchor,heave:v.heave||null,tie:v.tie||null,slip:v.slip,ways:v.ways,mark:v.mark||undefined,tan:v.tan||undefined,rake:v.rake||undefined,sm:v.smooth?1:undefined,bk:v.blk?1:undefined,spr:v.spr||undefined,cat:BEAST.vSave(v),chest:v.chest?[...v.chest]:[],rigs:v.rigs.map(r=>({mx:r.mx,mz:r.mz,type:r.type,hoist:r.hoist,hoistT:r.hoistT,sheet:r.sheet,boom:r.boom,njw:r.njw||0,topw:r.topw,spn:r.spn})),rigp:v.rigp||'work'});
+function restoreVessel(s){const v=makeVessel(s.nx,s.ny,s.nz,ids(s.cells,s.cellsH));if(Array.isArray(s.mark))v.mark=s.mark.slice(0,2).map(q=>cleanName(q).slice(0,4));if(s.tan)v.tan=1;if(s.sm)v.smooth=1;if(s.bk)v.blk=1;if(s.rake>0)v.rake=Math.min(.5,+s.rake);if(s.spr)v.spr=1;if(s.cat)BEAST.vLoad(v,s.cat);if(s.chest&&s.chest.length)v.chest=new Map(s.chest);if(!rebuild(v))return null;slimNests(v);
  v.name=cleanName(s.name)||v.name;v.pos.fromArray(s.pos);v.q.fromArray(s.q);v.v.fromArray(s.v);v.w.fromArray(s.w);v.rud=s.rud||0;v.anchor=s.anchor||null;v.heave=s.heave||null;v.tie=s.tie||null;v.slip=s.slip||null;v.ways=s.ways||null;
  if(s.water&&v.water){const f=new Float32Array(unb64(s.water).buffer);if(f.length===v.water.length)v.water.set(f)}
  for(const r of s.rigs||[]){const g=v.rigs.find(q=>q.mx===r.mx&&q.mz===r.mz&&q.type===r.type);if(g)Object.assign(g,{hoist:r.hoist,hoistT:r.hoistT,sheet:r.sheet,boom:r.boom,njw:r.njw||0,topw:r.topw,spn:r.spn})}v.rigp=PLANN[s.rigp]?s.rigp:'work';for(const r of v.rigs)r.lv=null;if(v.rigs.some(r=>r.njw||r.topw>0||r.spn>0))rebuild(v);presetKites(v);return v}
@@ -6819,7 +6920,7 @@ const FOLK=(()=>{const V=VILL.V,B=[],HR=()=>tod*24;let on=false,sayT=0;
  let crT=null;function crates(n){if(!crT){const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');for(const[k,t]of[[0,T.fishc],[1,T.crate]])g.drawImage(atlas,t%8*16,(t>>3)*16,16,16,k*16,0,16,16);const x=new THREE.CanvasTexture(c);x.magFilter=THREE.NearestFilter;x.minFilter=THREE.NearestFilter;crT=new THREE.MeshBasicMaterial({map:x});MM.push([crT,0xffffff])}
   const g=new THREE.BoxGeometry(.8,.62,.8),u=g.attributes.uv;for(let i=0;i<24;i++)u.setX(i,(u.getX(i)*.98+.01+(i>=8&&i<12?0:1))/4);const o=new THREE.Group();for(let k=0;k<n;k++)o.add(new THREE.Mesh(g,crT));return o}
  let QC=null;function catches(){if(!QC){QC=crates(6);scene.add(QC);[[225.6,26,216.7],[226.5,26,216.8],[227.4,26,216.7],[226,26.62,216.75],[226.95,26.62,216.75],[228.4,26,216.8]].forEach((p,k)=>{QC.children[k].position.set(p[0],p[1]+.31,p[2]);QC.children[k].rotation.y=(k*7%5-2)*.08})}const h=HR();let n=0;for(const b of B){if(b.cr)b.cr.visible=b.p>b.w.G-30&&b.p<=b.w.K+.4&&h<b.T+.6&&h>b.o;if(h>b.T+.6&&h<20&&b.sold)n+=2;if(b.n==='Mei')BFISH.aboard(b,!!(b.cr&&b.cr.visible));if(h>b.T&&b.p>b.w.K-.4)b.sold=1;if(h<b.o)b.sold=0}QC.visible=on&&n>0;BFISH.counter(on);QC.children.forEach((c,k)=>c.visible=k<n);S_.landed=n}
- function launchBoat(i){const s=CKEEL.berths[i],vc=vesselCount,g=template('fisher'),v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.tan=1;if(!rebuild(v)){removeVessel(v);vesselCount=vc;return}vesselCount=vc;v.npc=s.n;v.name=s.b;v.pos.set(s.x,SEA+.5,s.z);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;
+ function launchBoat(i){const s=CKEEL.berths[i],vc=vesselCount,g=template('fisher'),v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.tan=1;v.smooth=1;if(!rebuild(v)){removeVessel(v);vesselCount=vc;return}vesselCount=vc;v.npc=s.n;v.name=s.b;v.pos.set(s.x,SEA+.5,s.z);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;
   const w=seaWay(s.x,s.z,210+i*30,i)||{P:[[s.x,s.z],[s.x+6,s.z]],S:[0,6],L:0,G:0,K:99,J:0},h0=hydroAt(v,0),b={v,w,n:s.n,s:s.s,i,p:0,out:false,crew:false,h:h0?h0.h:1,a:Math.PI/2,sp:0,seat:new V3(2.5-g.min[0],0,1.5-g.min[2])};
   {const x=Math.floor(b.seat.x),z=Math.floor(b.seat.z);let y=0;for(let q=0;q<4;q++){const c=vGet(v,x,q,z);if(c&&MAT[c].solid)y=q+1}b.seat.y=y}
   b.cr=crates(2);b.cr.children[0].position.set(b.seat.x+1.1,b.seat.y+.31,b.seat.z+.6);b.cr.children[1].position.set(b.seat.x+1.05,b.seat.y+.93,b.seat.z+.65);b.cr.children[1].rotation.y=.12;v.inner.add(b.cr);b.cr.visible=false;hours(b);b.sold=HR()>b.T+.5?1:0;v.boatOf=b;B.push(b);setAt(b)}
@@ -7270,7 +7371,7 @@ const TOWN=(()=>{
   if(P1.length>1&&P1.length*c<40)P1=[];const R=[],Q=[a,b,...P1];for(let t=0;t<Q.length-1;t++){const l=Math.max(1,Math.round(Math.hypot(Q[t+1][0]-Q[t][0],Q[t+1][1]-Q[t][1])/2));for(let e=0;e<l;e++)R.push([Q[t][0]+(Q[t+1][0]-Q[t][0])*e/l,Q[t][1]+(Q[t+1][1]-Q[t][1])*e/l])}R.push(Q[Q.length-1]);
   for(let t=0;t<20;t++)for(let e=8;e<R.length-1;e++)R[e]=[(R[e-1][0]+2*R[e][0]+R[e+1][0])/4,(R[e-1][1]+2*R[e][1]+R[e+1][1])/4];const S=[0];for(let e=1;e<R.length;e++)S.push(S[e-1]+Math.hypot(R[e][0]-R[e-1][0],R[e][1]-R[e-1][1]));return{P:R,S,L:S[S.length-1],G:P1.length?S[S.length-1]:0}}
  const BN=['Petrel','Kittiwake','Sandpiper','Curlew','Plover','Dunlin'];
- function float(p){const i=[0,1,2].find(k=>!B.some(b=>b.i===k)),a=p.Pf(6.9,7),vc=vesselCount,g=template('fisher'),v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.tan=1;if(!rebuild(v)){removeVessel(v);vesselCount=vc;return}vesselCount=vc;v.npc=p.staff;v.name=BN[p.id%BN.length];v.pos.set(a[0],SEA+.5,a[1]);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;
+ function float(p){const i=[0,1,2].find(k=>!B.some(b=>b.i===k)),a=p.Pf(6.9,7),vc=vesselCount,g=template('fisher'),v=makeVessel(g.nx,g.ny,g.nz,g.cells);v.tan=1;v.smooth=1;if(!rebuild(v)){removeVessel(v);vesselCount=vc;return}vesselCount=vc;v.npc=p.staff;v.name=BN[p.id%BN.length];v.pos.set(a[0],SEA+.5,a[1]);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;
   const h0=hydroAt(v,0),b={v,dk:p,i,w:way(p,i),p:0,h:h0?h0.h:1,crew:null,sp:0,seat:new V3(2.5-g.min[0],0,1.5-g.min[2])};{const x=Math.floor(b.seat.x),z=Math.floor(b.seat.z);let y=0;for(let q=0;q<4;q++){const c=vGet(v,x,q,z);if(c&&MAT[c].solid)y=q+1}b.seat.y=y}
   const F=TKIT.FD[p.f];b.in=Math.atan2(-F[0],-F[1]);b.a=b.in;b.o=6+i*.8;b.r=14+i*1.2;b.cr=FOLK.crates(2);b.cr.children[0].position.set(b.seat.x+1.1,b.seat.y+.31,b.seat.z+.6);b.cr.children[1].position.set(b.seat.x+1.05,b.seat.y+.93,b.seat.z+.65);b.cr.visible=false;v.inner.add(b.cr);B.push(b);jumpB(b)}
  function jumpB(b){const h=HR();b.p=b.w.G<40||h<b.o||blow()?0:h<b.r?Math.min(b.w.G,(h-b.o)/hrs(1)):Math.max(0,b.w.G-(h-b.r)/hrs(1));b.a=b.p<14?b.in:FOLK.on_(b.w,b.p)[2]+(h<b.r?0:Math.PI);b.sp=0;sail(b,.001,1)}
@@ -7359,7 +7460,7 @@ const KETCH=(()=>{let DEP=9,RET=2.6;const NAME='Good Intent',ISLE='Vasa',PORT=[0
  function make(){const vc=vesselCount,g=template('ketch'),C=Uint16Array.from(g.cells),I=(x,y,z)=>((y-g.min[1])*g.nz+(z-g.min[2]))*g.nx+x-g.min[0];LO=g.min;for(let i=0;i<C.length;i++)if(C[i]===OAR)C[i]=0;
   for(let z=8;z<=10;z++)for(let x=3;x<=5;x++){C[I(x,6,z)]=0;C[I(x,5,z)]=0}// her hatch is off
   for(const y of[2,3]){C[I(-1,y,12)]=LADDER_XN;C[I(9,y,12)]=LADDER_XP}// and her side ladders reach down past the pier
-  v=makeVessel(g.nx,g.ny,g.nz,C);if(!rebuild(v)){vesselCount=vc;v=null;return}for(const r of v.rigs)if(r.type==='jib'&&r.jl.zT>20)r.njw=2;rebuild(v);vesselCount=vc;v.npc='Cornelius';v.name=NAME;v.sked=1;v.pos.set(0,SEA+.5,0);v.q.set(0,0,0,1);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;const q=hydroAt(v,0);h0=q?q.h:1;yaw=null}
+  v=makeVessel(g.nx,g.ny,g.nz,C);v.smooth=1;if(!rebuild(v)){vesselCount=vc;v=null;return}for(const r of v.rigs)if(r.type==='jib'&&r.jl.zT>20)r.njw=2;rebuild(v);vesselCount=vc;v.npc='Cornelius';v.name=NAME;v.sked=1;v.pos.set(0,SEA+.5,0);v.q.set(0,0,0,1);stepVessel(v,DT,null);v.st.grounded=false;v.puppet=true;v.v.set(0,0,0);v.w.set(0,0,0);v.maskOK=true;const q=hydroAt(v,0);h0=q?q.h:1;yaw=null}
  function drop(){if(v&&vessels.includes(v))removeVessel(v);v=null;for(const c of crew)c.mesh.visible=false;if(goods)goods.visible=false;if(sling)sling.visible=false}
  // ---- cargo: crates, casks, bales and fruit, drawn with the ship's own light
  function item(id){const a=newA(),m=MAT[id];if(m.shape)shapeQuads(a,-.5,0,-.5,m,0,()=>0);else for(const f of FACES)quad(a,-.5,0,-.5,f,m.tex[f.t],1,0);return new THREE.Mesh(toGeo(a),worldMat)}
@@ -7499,12 +7600,30 @@ const HORSE=(()=>{
  // ---- in the saddle: the player's own movement, on longer legs
  let px=0,pz=0;
  function mount(){const m=HR&&HR.m;if(!m||P.ves||P.helm||P.ride||WATCH||P.hp<=0)return;if(Math.hypot(m.x-P.p.x,m.z-P.p.z)>5)return;K.ShiftLeft=false;P.ride=1;P.fly=false;P.sprintOn=false;HW_=HW1;HH=HH1;STEP=ST1;EYEW=9;px=m.x;pz=m.z;P.p.set(m.x,m.y+.001,m.z);P.v.set(0,0,0);P.eo=P.ev=0;P.rh=0;HR.st='wait';m.rid=1;SND.play('cloth',.5,.8);SND.play('snuff',.3,.7);
-  if(!mount.t){mount.t=1;toast(`Up you get. ${TOUCH.on?'Push the stick to the top':'Double-tap <kbd>W</kbd>'} to gallop. Your horse takes steps and low walls without being told. ${kH('Get off')} to dismount.`)}}
+  if(!mount.t){mount.t=1;toast(`Up you get. ${TOUCH.on?'Push the stick to the top':'Double-tap <kbd>W</kbd>'} to gallop. Your horse takes steps and low walls, and goes round trees, without being told. ${kH('Get off')} to dismount.`)}}
  function off(q){if(!P.ride)return;P.ride=0;HW_=.3;HH=1.8;STEP=.55;EYEW=17;P.rh=0;P.sprintOn=false;K.Sprint=false;const m=HR&&HR.m,d=m?m.dir:0;if(HR){put(P.p.x,P.p.y,P.p.z);HR.st=m&&m.sw?'ashore':'wait'}if(m)m.rid=0;if(q)return;
   const y=P.p.y;for(const a of[-1.57,1.57,3.14,0])for(const u of[0,.55,1.05]){T_.set(P.p.x+Math.cos(d+a)*1.05,y+u,P.p.z+Math.sin(d+a)*1.05);if(!overlap(T_,getB)){P.p.copy(T_);P.v.set(0,0,0);SND.play('soft',.5,.9);return}}P.v.set(0,0,0)}
  const spd=(sprint,sw,f)=>{px=P.p.x;pz=P.p.z;gy=Math.floor(P.p.y+.01);STEP=sw?1.6:ST1;if(HR&&HR.m)HR.m.sw=sw;const wade=!sw&&wetP(P.p.x,P.p.y+.45,P.p.z)?.6:1;return sw?SWIM:f<0?1.7:(sprint?GALLOP:CANTER)*wade};
  const acc=(tl,s)=>!(P.onG||HR&&HR.m&&HR.m.sw)?.5:tl>0?2:3.2;
  const hop=(tx,tz)=>{const l=Math.hypot(tx,tz);return l>1&&P.onG&&hopAt(P.p,tx/l,tz/l,Math.hypot(P.v.x,P.v.z))};
+ // ---- through the trees: when a trunk stands in the way she picks a line past it herself, and swings back to the way you point her once she is by.
+ // A few lines to each side are ridden ahead in thought, with the way she really turns; the one that stays clear with the least bending wins.
+ // Only trees and cacti are gone round like this: at walls, fences and cliffs she does what you tell her
+ const LINES=[0,8,-8,16,-16,25,-25,35,-35,47,-47,60,-60,75,-75,92,-92,115,-115,140,-140].map(a=>a*Math.PI/180),TRN=4.5;let wa=0,wt=0,wk=1;
+ // a trunk is narrow; a wall built of logs is not
+ const trunk=(x,y,z)=>{const id=get(x,y,z);if(!id)return false;if(id===CACTUS)return true;if(!isLog(id))return false;const run=(dx,dz)=>{let n=1;for(const s of[1,-1])for(let k=1;k<6&&isLog(get(x+dx*k*s,y,z+dz*k*s));k++)n++;return n};return run(1,0)<5&&run(0,1)<5};
+ // rides one line for a stretch: how far it stays clear, and whether a tree is what ends it
+ function ahead(a,vx,vz,sp,L,w){const ux=Math.cos(a)*sp,uz=Math.sin(a)*sp,h=Math.min(.09,.45/sp),k=1-Math.exp(-h*TRN);let x=P.p.x,z=P.p.z,y=P.p.y,d=0,first=1;const a_=HW_;
+  try{while(d<L){vx+=(ux-vx)*k;vz+=(uz-vz)*k;x+=vx*h;z+=vz*h;d+=Math.max(.05,Math.hypot(vx,vz)*h);HW_=Math.min(w,HW1-.05+d*.35);T_.set(x,y,z);let t=hitTop(T_,get);if(t>-1e8){const r=t-y;let ok=false;if(r<=2.15){T_.y=t+.02;ok=!overlap(T_,get);if(ok)y=t+.001}
+     if(!ok){for(let q=0;q<5;q++)for(let i=Math.floor(x-w);i<=Math.floor(x+w);i++)for(let j=Math.floor(z-w);j<=Math.floor(z+w);j++)if(trunk(i,Math.floor(y+.05)+q,j))return[d,1];return[d,0]}}
+    else{let n=0;for(;n<4;n++){T_.y=y-.5;t=hitTop(T_,get);if(t>-1e8){y=t+.001;break}y-=.5}if(n===4)return[d,0]}
+    if(a!==ahead.a0&&deep(x,y,z))return[d,0]}}finally{HW_=a_}return[L,0]}
+ function weave(tx,tz,sp,dt){if(!(sp>1)||!HR){wa=0;return null}const a0=Math.atan2(tz,tx);ahead.a0=a0;
+  wt-=dt;if(wt<=0){wt=.06;const v=Math.hypot(P.v.x,P.v.z),L=clamp(sp*1.35,5,17);const w=HW1+.2,s0=ahead(a0,P.v.x,P.v.z,sp,L,w);
+   if(!s0[1]){wa=Math.abs(wa)<.02?0:wa*.6;wk=1}else{let best=1e9,b=0,bc=0;const n=v<2.5?LINES.length:LINES.length-6;for(let i=0;i<n;i++){const o=LINES[i],r=i?ahead(a0+o,P.v.x,P.v.z,sp,L,w):s0,c=Math.abs(o)*.8+Math.abs(o-wa)*.3+4*(1-r[0]/L);if(c<best){best=c;b=o;bc=r[0]}}
+    // so close that every line ends soon: she shortens her stride
+    wa=b;wk=clamp(bc/L*1.5,.35,1)}}
+  if(!wa&&wk===1)return null;return[Math.cos(a0+wa)*sp*wk,Math.sin(a0+wa)*sp*wk]}
  const float=dt=>{P.v.y+=(clamp((surfAt(P.p.x,P.p.z)-FLOAT-P.p.y)*4,-3,3)-P.v.y)*Math.min(1,dt*6)};
  // a hull is a wall to her: she goes aboard on the tackle, not over the rail
  function hits(p){for(const o of vessels){if(Math.hypot(p.x-o.pos.x,p.z-o.pos.z)>o.nx+o.nz)continue;for(const dy of[-.25,.6,1.6])for(let k=0;k<8;k++){const a=k*Math.PI/4,l=toLocal(o,A.set(p.x+Math.cos(a)*.6,p.y+dy,p.z+Math.sin(a)*.6),B),id=vGet(o,Math.floor(l.x),Math.floor(l.y),Math.floor(l.z));if(id&&MAT[id].solid)return o}}return null}
@@ -7547,13 +7666,13 @@ const HORSE=(()=>{
  function drop(){if(job&&job.r)delete job.r.hb;job=null;if(gear)gear.visible=false;if(HR){HR.ab=null;HR.away=1;HR.st='wait'}}
  // ---- the call
  function whistle(){SND.tone(1500,2500,.16,.09);SND.tone(2500,1700,.34,.09,'sine',.2)}
- function spot(){const f=P.yaw,y0=P.wp.y;for(const r of[24,20,16,12,8,5,3])for(const a of[3.1,2.5,-2.5,1.9,-1.9,1.2,-1.2,0]){const d=f+a,x=P.wp.x-Math.sin(d)*r,z=P.wp.z-Math.cos(d)*r,y=stand(x,z,y0,5,6);if(y)return{x:Math.floor(x)+.5,y,z:Math.floor(z)+.5}}return shore(P.wp.x,P.wp.z,40)}
+ function spot(rm=24){const f=P.yaw,y0=P.wp.y;for(const r of[24,20,16,12,8,5,3])if(r<=rm)for(const a of[3.1,2.5,-2.5,1.9,-1.9,1.2,-1.2,0]){const d=f+a,x=P.wp.x-Math.sin(d)*r,z=P.wp.z-Math.cos(d)*r,y=stand(x,z,y0,5,6);if(y)return{x:Math.floor(x)+.5,y,z:Math.floor(z)+.5}}return shore(P.wp.x,P.wp.z,40)}
  function call(){if(job)return;const v=P.ves;
   if(v){if(!v.nz)return;const b=berth(v);if(!b){whistle();toast(`The <b>${v.name}</b> ${v.nz<18||v.M<20000?'is too small to hoist a horse aboard':'has no clear high deck for a horse'}. ${nameB()} waits ashore: call again when you land.`);return}
    if(way(v)){toast('Take the way off her first: lower the sails or drop the anchor, then call.');return}const g=land(v);if(!g){toast(`No land near enough for ${nameB()} to swim from. Bring her within about 140 m of a shore.`);return}whistle();HR.b=b;HR.t=0;
    const m=HR.m,far=!inReg()||HR.away||!m||Math.hypot(m.x-v.pos.x,m.z-v.pos.z)>75;if(far){const dx=g.x-v.pos.x,dz=g.z-v.pos.z,l=Math.hypot(dx,dz)||1,mx=v.nz*.5+22;if(l<=mx)put(g.x,g.y,g.z,Math.atan2(-dz,-dx));else{const x=v.pos.x+dx/l*mx,z=v.pos.z+dz/l*mx;put(x,surfAt(x,z)-FLOAT,z,Math.atan2(-dz,-dx))}}HR.st='come';HR.ab=v;toast(`${nameB()} is swimming out to you.`);return}
   whistle();if(HR.st==='aboard'){const o=HR.ab;if(vessels.includes(o)&&Math.hypot(o.pos.x-P.wp.x,o.pos.z-P.wp.z)<90&&!way(o)&&start(o,false)){HR.next='come';return}HR.ab=null;HR.away=1}
-  const m=HR.m;if(!inReg()||HR.away||!m||Math.hypot(m.x-P.wp.x,m.z-P.wp.z)>60){const s=spot();if(!s){toast(`${nameB()} hears you, but there is no footing here. Call again on open ground.`);return}put(s.x,s.y,s.z,Math.atan2(P.wp.z-s.z,P.wp.x-s.x))}HR.st='come';HR.ab=null;HR.t=0;if(HR.m)voice(HR.m,.8);else setTimeout(()=>HR&&HR.m&&voice(HR.m,.8),300)}
+  const m=HR.m;if(!inReg()||HR.away||!m||Math.hypot(m.x-P.wp.x,m.z-P.wp.z)>60){const s=spot();if(!s){toast(`${nameB()} hears you, but there is no footing here. Call again on open ground.`);return}put(s.x,s.y,s.z,Math.atan2(P.wp.z-s.z,P.wp.x-s.x))}HR.st='come';HR.ab=null;HR.t=0;HR.n=0;if(HR.m)voice(HR.m,.8);else setTimeout(()=>HR&&HR.m&&voice(HR.m,.8),300)}
  function key(){if(P.helm||uiOpen||P.hp<=0)return;if(P.ride){off();return}if(!HR){toast('You have no horse yet. Wild herds graze the meadows of the great islands: walk up slowly and hold out berries, grain or bread.');return}if(job)return;
   if(P.ves&&HR.st==='aboard'&&HR.ab===P.ves){if(way(P.ves)){toast('Take the way off her first: lower the sails or drop the anchor.');return}if(!land(P.ves)){toast(`No land near enough for ${nameB()} to swim to.`);return}start(P.ves,false);return}
   const m=HR.m;if(!P.ves&&m&&inReg()&&!HR.away&&HR.st!=='aboard'&&Math.hypot(m.x-P.p.x,m.z-P.p.z)<3.6&&Math.abs(m.y-P.p.y)<2.5){mount();return}call()}
@@ -7571,7 +7690,7 @@ const HORSE=(()=>{
    if(HR.st==='come'){let dx=tx-m.x,dz=tz-m.z;const d=Math.hypot(dx,dz)||1;if(!v&&(d<stop||HR.t>4&&d<6&&HR.stk>1)){HR.st='wait';HR.stk=0;if(dP<8)SND.play('snuff',.35,.7)}else{let a=Math.atan2(dz,dx);
      // blocked: try round it, one side and then the other
      HR.stk=(HR.stk||0)+((HR.sp||0)<.5?dt:-dt*.7);HR.stk=clamp(HR.stk,0,3);if(HR.stk>.5&&!(HR.av>0)){HR.av=1.1+Math.random();HR.as=HR.as>0?-1:1}if(HR.av>0){HR.av-=dt;a+=HR.as*1.25}ux=Math.cos(a);uz=Math.sin(a);s=d>14?GALLOP*.92:d>6?CANTER:2.6;if(v)s=Math.min(s,Math.max(.8,d*1.2));
-     if(!v&&HR.t>16){const q=spot();HR.t=0;if(q&&Math.hypot(q.x-P.wp.x,q.z-P.wp.z)<d)put(q.x,q.y,q.z)}}}}
+     if(!v&&HR.t>9){const q=spot(HR.n?5:8);HR.t=0;HR.n=1;if(q&&Math.hypot(q.x-P.wp.x,q.z-P.wp.z)<d)put(q.x,q.y,q.z)}}}}
   else if(HR.st==='ashore'){if(!m.sw&&m.onG&&!wetP(m.x,m.y+.2,m.z)){HR.st='wait';HR.go=null}else{HR.gt=(HR.gt||0)-dt;if(!HR.go||HR.gt<=0){HR.go=shore(m.x,m.z,200);HR.gt=6}if(HR.go){const dx=HR.go.x-m.x,dz=HR.go.z-m.z,d=Math.hypot(dx,dz)||1;ux=dx/d;uz=dz/d;s=3}else if(HR.t++>200){HR.away=1;HR.t=0}}}
   else{if(m.sw&&!P.swimming)HR.st='ashore';gz=dP>5&&Math.sin(time*.13+HR.c)>-.2;if(dP<6)look=clamp(-wrap(Math.atan2(P.wp.z-m.z,P.wp.x-m.x)-m.dir),-.9,.9)}
   HR.sp=go(m,dt,ux,uz,s);pose(m,dt,HR.sp,{graze:gz&&HR.sp<.3,look});HR.x=m.x;HR.y=m.y;HR.z=m.z}
@@ -7587,7 +7706,7 @@ const HORSE=(()=>{
   const v=d.ab>=0?vessels.filter(v=>!v.npc)[d.ab]:null;if(v&&d.l){HR.st='aboard';HR.ab=v;HR.l=d.l;HR.away=0}else if(d.ab>=0)HR.away=1;
   if(d.ride&&!P.ves){step(0);if(HR.m){HR.m.x=P.p.x;HR.m.y=P.p.y;HR.m.z=P.p.z;mount()}}}
  SP.horse={hp:20,spd:1.4,hab:[TURF,DRY_TURF,SOIL],pack:[3,5],horse:1,protect:1,r:.75,cy:1.15,drop:[],msg:'',build};
- return{get,spd,acc,hop,float,hull,seat,sit,unsit,use,tip,mob,step,key,off,mount,call,gift,save,load,berth,near,tame,stand,shore,FEED,kit:{build,animate,geo,HM},get mine(){return HR},get job(){return job}}})();
+ return{get,spd,acc,hop,weave,float,hull,seat,sit,unsit,use,tip,mob,step,key,off,mount,call,gift,save,load,berth,near,tame,stand,shore,FEED,kit:{build,animate,geo,HM},get mine(){return HR},get job(){return job}}})();
 // ---------- the townsfolk's horses, and the carriage that goes round Crooked Keel. A horse has an owner, who rides it when the way is long enough and leaves it
 // standing close to where they are going. None of this is saved: like the people, it follows from the time of day
 const STABLE=(()=>{
@@ -8146,7 +8265,7 @@ const DOG=(()=>{
  for(const[k,n]of[['deer',1],['elk',2],['caribou',1],['boar',1],['goat',1],['bear',2],['muskox',2]])if(SP[k])(SP[k].drop=SP[k].drop||[]).push([BONE,n]);
  return{step,wild,offer,use,tip,look,foe,bit,bring,save,load,clear,wants:()=>mode==='creative'&&!D||hand()===MEATB,tame,get mine(){return D},get foeNow(){return foe_}}})();
 requestAnimationFrame(frame);setTimeout(()=>{init();listWorlds()},30);
-Object.assign(SC,{DOG,MEATB,BEAST,CANAL,STABLE,BURRO,TOWN,TKIT,get wet(){return wet},get FWS(){return FW},regionDiff,applyRegion,saveData,loadWorld,HORSE,TRS,TCHEST,DOUB,BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},SLP,loftAt,setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,skSkip,skNeed,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
+Object.assign(SC,{fairHull,meshVessel,makeVessel,rebuild,vesselFromCells,DOG,MEATB,BEAST,CANAL,STABLE,BURRO,TOWN,TKIT,get wet(){return wet},get FWS(){return FW},regionDiff,applyRegion,saveData,loadWorld,HORSE,TRS,TCHEST,DOUB,BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},SLP,loftAt,setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,skSkip,skNeed,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
  update,render,ready:()=>ready,setDay:t=>{tod=t},HOME,BIG,SEA,MOBS,give,inv,HOT,wsurf,etaRaw,ampAt,camera,setSel:k=>{sel=k;drawHot()},drawNat,act,get target(){return target},get simT(){return simT},setWaveK:k=>{setSea(k*1.74,0);SEAS.lock=1},seaState,getWaveK:swh,SEAS,STM,STC,stormNear,rainD,rainHit,rainHulls,rainO:()=>rnS,storm,setSea,breakAt,bfH,bfTxt,bft,passage:()=>checkEdge(1),setJet:(a,b)=>{JET=a;JETH=b},set simT(t){simT=t}});
 }
 </script>
