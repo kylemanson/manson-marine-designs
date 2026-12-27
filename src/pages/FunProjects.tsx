@@ -26,7 +26,7 @@ const projects: FunProject[] = [
       "A blocky survival sandbox about building your own ships. Shape a hull block by block, launch her and sail between islands; how she floats, heels and sails comes from what you built. Marooned with Captain Crackers, an old parrot, you start with a small skiff and work up to tall ships, treasure charts and the port town of Crooked Keel.",
     photos: [
       { src: "/seacrafter/photos/red-sloop-interceptor.jpg", alt: "The red gaff sloop Interceptor under sail" },
-      { src: "/seacrafter/photos/crooked-keel-harbour-2.jpg", alt: "The harbour town of Crooked Keel with a merchant ketch in port" },
+      { src: "/seacrafter/photos/crooked-keel-harbour-3.jpg", alt: "The harbour town of Crooked Keel with a merchant ketch in port" },
       { src: "/seacrafter/photos/lofting-table.jpg", alt: "The lofting table: a schooner's lines plan with sliders for her shape" },
       { src: "/seacrafter/photos/guided-build.jpg", alt: "A sloop being built on the beach, with marks showing where the next blocks go" },
       { src: "/seacrafter/photos/viking-longship-2.jpg", alt: "A Viking longship with painted shields and a striped sail" },
