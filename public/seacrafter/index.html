@@ -209,7 +209,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="tAct"><button id="tHorse" data-k="KeyH" hidden>Call<br>horse</button><button id="tSprint" data-k="Sprint" data-latch="1" aria-label="Sprint">&#x23E9;</button><button id="tSneak" data-k="ShiftLeft" data-latch="1">Sneak</button><button id="tJump" data-k="Space" data-hold="1" aria-label="Jump">&#x2B06;<small>Jump</small></button></div>
 </div>
 <div id="menu"><div class="card">
-<h1>Seacrafter <span class="beta">Beta 11.50</span></h1>
+<h1>Seacrafter <span class="beta">Beta 11.51</span></h1>
 <p id="pausedNote" class="good" hidden>Paused: the sea waits while this menu is open.</p>
 <p id="oldW" class="good" hidden></p>
 <p id="lead">Raising the island…</p>
@@ -2421,7 +2421,7 @@ function shapeQuads(a,x,y,z,m,g,get=getB){if(m.shape==='frond'){frondQuads(a,x,y
  if(m.shape==='chest'){boxQ(a,p=>[cx+p[0],y+.44+p[1],cz+p[2]],.44,.44,.44,{tex:[T.cht,T.chf,T.cht]},g,[0,16,0,16]);return}
  if(m.shape==='ladder'){const ox=cx-d[0]*.45,oz=cz-d[1]*.45;boxQ(a,p=>[ox+(d[0]?p[0]*.06/.5:p[0]),y+.5+p[1],oz+(d[1]?p[2]*.06/.5:p[2])],.5,.5,.5,m,g);return}}
 function toGeo(a){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));g.setIndex(a.i);g.computeBoundingSphere();return g}
-const chunks=new Map(),dirty=new Set();
+const chunks=new Map(),dirty=new Set(),dirtyNow=new Set();
 // sky light, Minecraft style: 15 in any cell open to the sky, one less per step sideways or down through open cells, so tunnels,
 // caves and roofed rooms go dark in daytime a few blocks in. Leaves, glass, plants and other see-through blocks let it through.
 const skyBlk=id=>id>0&&MAT[id].solid&&!MAT[id].trans&&!isLeaf(id)&&!MAT[id].shape&&!MAT[id].post;
@@ -2469,8 +2469,9 @@ function buildChunk(cx,cz){if(!OPQn){OPQn=1;for(let i=1;i<1024;i++){const m=MAT[
  {const sk=skyBox(cx*CS-8,cz*CS-8,CS+16);applySky(a,sk);if(ga.p.length)applySky(ga,sk)}
  const k=cx+','+cz,old=chunks.get(k);if((landSig.get(k)||0)!==sg){landSig.set(k,sg);landDirty=true}
  if(old){for(const c of old.m.children)c.geometry.dispose();scene.remove(old.m,old.w);old.m.geometry.dispose();old.w.geometry.dispose();if(old.l){scene.remove(old.l);old.l.geometry.dispose()}if(old.g){scene.remove(old.g);old.g.geometry.dispose()}}
- const m=new THREE.Mesh(toGeo(a),worldMat),w=new THREE.Mesh(toGeo(wa),waterMat);w.renderOrder=2;scene.add(m,w);const fw_=fwMesh(cx,cz);if(fw_)m.add(fw_);let l=null;if(la.p.length){l=new THREE.Mesh(toGeo(la),lavaMat);scene.add(l)}let gm=null;if(ga.p.length){gm=new THREE.Mesh(toGeo(ga),iceMat);gm.renderOrder=3;scene.add(gm)}chunks.set(k,{m,w,l,g:gm})}
-function markDirty(x,z,r=1){chMark(x,z);for(const[a,b]of[[x-r,z-r],[x+r,z-r],[x-r,z+r],[x+r,z+r],[x,z]]){if(a<0||b<0||a>=W||b>=W)continue;dirty.add((a/CS|0)+','+(b/CS|0))}}
+ const m=new THREE.Mesh(toGeo(a),worldMat),w=new THREE.Mesh(toGeo(wa),waterMat);w.renderOrder=2;scene.add(m,w);const fw_=fwMesh(cx,cz);if(fw_)m.add(fw_);let l=null;if(la.p.length){l=new THREE.Mesh(toGeo(la),lavaMat);scene.add(l)}let gm=null;if(ga.p.length){gm=new THREE.Mesh(toGeo(ga),iceMat);gm.renderOrder=3;scene.add(gm)}w.visible=wa.p.length>0;chunks.set(k,{m,w,l,g:gm,wet:w.visible})}
+function markDirty(x,z,r=1){chMark(x,z);for(const[a,b]of[[x-r,z-r],[x+r,z-r],[x-r,z+r],[x+r,z+r],[x,z]]){if(a<0||b<0||a>=W||b>=W)continue;dirty.add((a/CS|0)+','+(b/CS|0))}
+ for(const[a,b]of[[x,z],[x-1,z],[x+1,z],[x,z-1],[x,z+1]])if(a>=0&&b>=0&&a<W&&b<W)dirtyNow.add((a/CS|0)+','+(b/CS|0))}
 
 // ---------- block edits and progressive flooding
 let floodNext=[];
@@ -6955,7 +6956,9 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
  if(playing&&$('menu').hidden){playerUpdate(dt);COL.player(dt)}else if(!playing&&!INTRO&&!PRO)P.yaw+=dt*.05;
  COACH.step(dt);HORSE.step(dt);DOG.step(dt);updateMobs(dt);mobFX(dt);updateFishing(dt);
  ASH.step(dt);if(landDirty)landSails();
- let rb=0;for(const k of dirty){if(rb++>3)break;dirty.delete(k);const[a,b]=k.split(',').map(Number);buildChunk(a,b)}
+ {let rb=0;const t0=performance.now(),bulk=dirty.size>24,go=k=>{rb++;dirty.delete(k);const[a,b]=k.split(',').map(Number);buildChunk(a,b)};
+  for(const k of dirtyNow){if(rb>3)break;dirtyNow.delete(k);if(dirty.has(k))go(k)}
+  for(const k of dirty){if(rb>3||rb&&!bulk&&performance.now()-t0>4)break;go(k)}}
  // vessel visuals
  for(const v of [...vessels,...ASH.vis()]){v.group.position.copy(v.pos);v.group.quaternion.copy(v.q);
   for(const r of v.rigs){if(!r.vis)continue;if(r.vis.jib){jibShape(r,dt);continue}if(r.hb)r.vis.piv.rotation.set(r.hb[0],r.hb[1],0,'YXZ');else r.vis.piv.rotation.set(0,-(r.boom-r.base),0);hoistVis(r);clothShape(r,dt);if(r.kite)spnShape(v,r)}
@@ -6993,7 +6996,7 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
  syncSea();const day=dayFactor()*(1-.3*WX.r)*(1-.52*STM.dark);dv=.14+.86*day;DAYU.value=dv;TIMEU.value=simT;FX.update(Math.min(dt,.05),day);updateDynLights();
  const cpp=camera.position,swc=wsurf(cpp.x,cpp.y,cpp.z)-.1;underS=swc>-1e8&&(underS?cpp.y<swc+.12:cpp.y<swc-.12);if(underS&&P.ves&&dryIn(P.ves,cpp))underS=false;const under=underS;
  const wr=Math.max(WX.r,.8*STM.dark),skyC=SKYN.clone().lerp(SKYD,day).lerp(SKYR.clone().multiplyScalar(.15+.85*day),.75*wr);$('water').hidden=!under;scene.fog.near=under?1:90-65*wr;scene.fog.far=under?24:330-220*wr+70*STM.s;rainStep(dt,under);STC.step(dt,skyC);
- {const cx=camera.position.x,cz=camera.position.z;for(const[k,c]of chunks){const i=k.indexOf(','),X=+k.slice(0,i)*CS+8-cx,Z=+k.slice(i+1)*CS+8-cz,vis=X*X+Z*Z<355*355;c.m.visible=c.w.visible=vis}}scene.fog.color.copy(under?SKYW.clone().multiplyScalar(.3+.7*day):skyC);scene.background.copy(skyC);
+ {const cx=camera.position.x,cz=camera.position.z;for(const[k,c]of chunks){const i=k.indexOf(','),X=+k.slice(0,i)*CS+8-cx,Z=+k.slice(i+1)*CS+8-cz,vis=X*X+Z*Z<355*355;c.m.visible=vis;c.w.visible=vis&&c.wet}}scene.fog.color.copy(under?SKYW.clone().multiplyScalar(.3+.7*day):skyC);scene.background.copy(skyC);
  skyMat.color.setRGB((.08+.92*day)*1,(.1+.9*day)*(1-.17*STM.dark),(.2+.8*day)*(1-.25*STM.dark));cloudMat.color.setScalar(.2+.8*day);cloudMat.opacity=(.85+.15*wr)*(1-smooth(STM.dark,0,.6));stars.material.opacity=clamp(1-dayFactor()*1.6,0,1)*(1-.8*wr);
  for(const[m,c]of[...DIMS,...MM])m.color.setHex(c).multiplyScalar(dv);
  {PSKYt-=dt;if(PSKYt<=0){PSKYt=.4;let L=15;if(!P.ves){const fx=Math.floor(P.p.x),fy=Math.floor(P.p.y+1.5),fz=Math.floor(P.p.z);L=skyBox(fx-8,fz-8,17)(fx,fy,fz)}PSKYg=SKYK[L]}
@@ -7013,7 +7016,11 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
  mapT+=dt;chVel(dt);if(mapT>.5){mapT=0;if(playing){markSeen();chTrack()}}if(!$('map').hidden){CH.t+=dt;if(CH.t>((P.ves?CHD.size||CH.k===0:1)?.1:.3)){CH.t=0;drawMap()}}
  natT+=dt;if(natT>1&&!$('nat').hidden){const nv=P.ves||nearestVessel(40);if(nv)drawNat(nv);natT=0}
  if(toastT>0){toastT-=dt;if(toastT<=0){if(toastQ.length)toast(toastQ.shift());else $('toast').style.opacity=0}}}
-function render(){rodLine();renderer.render(scene,camera)}
+const FAROFF=[],farB=new THREE.Box3(),farS=new V3();
+function farMobs(){const c=camera.position;for(const m of MOBS){const q=m.mesh;if(!q||!q.visible)continue;let r=q.userData.farR;
+  if(!r){farB.setFromObject(q).getSize(farS);r=q.userData.farR=clamp(Math.max(farS.x,farS.y,farS.z)*90,45,330)}
+  const x=q.position.x-c.x,z=q.position.z-c.z;if(x*x+z*z>r*r){q.visible=false;FAROFF.push(q)}}}
+function render(){rodLine();farMobs();try{renderer.render(scene,camera)}finally{for(const q of FAROFF)q.visible=true;FAROFF.length=0}}
 function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(SC.pause||!ready||LOADING)return;try{if(!(playing&&!$('menu').hidden)){update(dt);for(let k=0;WATCH&&k<5;k++){update(.05);watchStep(.05)}if(WATCH)watchStep(dt)}touchHud();render()}catch(e){if(!errShown){errShown=true;console.error(e);toast('Something went wrong: '+e.message)}}}
 
 // ---------- saving worlds: the terrain is regenerated from its seed and only the changes are stored, with vessels, chests and the player
@@ -9546,6 +9553,7 @@ const PAGE="<style>\nselect{font:inherit;color:#fff;background:#17455e;border:2p
 return{holds:(x,y,z,id)=>{if(!ST||!G||!here())return false;const e=G.at.get(idx(x,y,z));return!!e&&e.id===id},plain,drop,swap,light,group:e=>group(e),aimed,get solo(){return solo},open,shut,plan,move,strike:n=>{const w=todo[n||0];return w?strike(w.x,w.z):0},get todo(){return todo},spot:k=>siteFor(Object.assign(planOf({kind:k}),{kind:k})),begin,put,step,guide,needs,bill,gather,rawRows,title,wantOf:want,words:g=>g&&SAY&&g===guide()?SAY:'',leads:()=>!!ST&&here()&&!P.ves&&!!guide(),keep:()=>{const b=ST&&bill();return b?new Set(b.raw.filter(e=>e[0]!==LOG&&isLog(e[0])).map(e=>e[0])):null},join,short,gone,claim,dress,rigs,save,load,site,stop,planOf,siteFor,refresh,isOpen,get st(){return ST},get g(){return G},get design(){return D0},crewOn(){crew=1},ui:()=>ui}})();
 SC.loftGuide=k=>(k==='sloop'||!!LFT.LINES[k])&&LOFT.plan(k);SC.loftSite=()=>LOFT.site();
 
+for(const m of[oceanMat,waterMat,fwMat])m.forceSinglePass=true;
 requestAnimationFrame(frame);setTimeout(()=>{init();listWorlds()},30);
 COL.LISTS.push(()=>TOWN.on?TOWN.V:[]);Object.assign(SC,{FELL,drops,wpl_:wpl,isLog,isLeaf,growShape,palmShape,TREES,ASH,HID,fairHull,shipAt,COACH,CARRG,COL,POTS,FTRAP,TGT:()=>target,qPv,qTroll,TRL,qLarder,qHold,openChest,BFISH_:BFISH,ROD_:ROD,drawCraft,qOut,kedge,die,deckSpot,OUTW,LFT,LOFT,launch,LINES,RELINED,linesFor,fairLines,template,fairHull,meshVessel,makeVessel,rebuild,vesselFromCells,DOG,MEATB,openWorld,loading:()=>LOADING,BEAST,CANAL,STABLE,BURRO,TOWN,TKIT,get wet(){return wet},get FWS(){return FW},regionDiff,applyRegion,saveData,loadWorld,HORSE,TRS,TCHEST,DOUB,BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},SLP,loftAt,setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,QS,FD:BERRY,qGoal,qNext,qRoom,qGo,qSkip,qRoam,qShip,qWay,qStart,pro:()=>PRO,filmSkip,homeBegin,skSkip,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
  update,render,ready:()=>ready,setDay:t=>{tod=t},HOME,BIG,SEA,MOBS,give,inv,HOT,wsurf,etaRaw,ampAt,camera,setSel:k=>{sel=k;drawHot()},drawNat,act,get target(){return target},get simT(){return simT},setWaveK:k=>{setSea(k*1.74,0);SEAS.lock=1},seaState,getWaveK:swh,SEAS,STM,STC,stormNear,rainD,rainHit,rainHulls,rainO:()=>rnS,storm,setSea,breakAt,bfH,bfTxt,bft,passage:()=>checkEdge(1),setJet:(a,b)=>{JET=a;JETH=b},set simT(t){simT=t}});
