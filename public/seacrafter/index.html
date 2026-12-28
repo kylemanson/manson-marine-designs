@@ -60,6 +60,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3c;color:#fff;fon
 .rec{display:flex;align-items:center;gap:8px;margin:4px 0}
 .skh{grid-column:1/-1;color:#ffd166;font-weight:700;margin:4px 0 0}.rec.sk{border-color:#ffd166}body:has(#craft:not([hidden])) #toast{visibility:hidden}.rec.raw b{white-space:nowrap}.rec.raw.ok{opacity:.65}.rec button.all{margin-right:4px;opacity:.85}.rec img{width:28px;height:28px;image-rendering:pixelated}
 .rec span{flex:1;font-size:14px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.chips button{font-size:13px;padding:3px 9px;min-height:32px;background:#17455e;border:2px solid #3f6d84;color:#fff}.chips button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#10222c;text-shadow:none}body.touch .kbo{display:none}
+#fastB{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(8,22,32,.74);border:2px solid #ffd166;color:#ffd166;padding:3px 10px;border-radius:3px;pointer-events:none;white-space:nowrap}body.talk #fastB{top:92px}body.touch #fastB{display:none}
 .rec button{font-size:14px;padding:4px 10px;min-height:34px}
 #bf{left:50%;bottom:112px;transform:translateX(-50%);width:330px;display:flex;gap:12px;align-items:center;z-index:3}#bf[hidden]{display:none}#bf .bfa{flex:1;min-width:0}#bf .bft{display:flex;justify-content:space-between;font-size:15px}#bf .bfb{height:14px;background:#000a;border:1px solid #fff5;margin:5px 0 0;position:relative}#bf .bfb i{display:block;height:100%;width:0}#bf .bfb:not(.sm)::after{content:"";position:absolute;right:7.6%;top:-3px;bottom:-3px;border-left:2px solid #e04848}#bf .sm{height:6px}#bf .sm i{background:#7fd8ff}#bfH{font-weight:bold;font-size:17px;margin-top:4px}#bf.go #bfH{color:#9ef0c8}#bf.stop #bfH{color:#ff8a65}#bf.wait #bfH{color:#ffd166}#bfR{width:84px;height:70px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}#bfR.on{background:#ffd166;color:#10202a}body.bf #vit,body.bf #iname{visibility:hidden}
 body.touch #bf{bottom:calc(56px + env(safe-area-inset-bottom));left:auto;right:calc(10px + env(safe-area-inset-right));transform:none;width:min(320px,calc(100vw - 32px))}body.touch #bfR{width:96px;height:84px}body.touch.bf #tAct,body.touch.bf #tHelm{display:none}
@@ -189,9 +191,10 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="helm" class="panel" hidden></div>
 <div id="look" hidden></div><div id="lay" hidden></div><div id="guide" hidden></div>
 <div id="toast"></div>
+<div id="fastB" hidden aria-hidden="true">&#x25B6;&#x25B6; Fast passage</div>
 <div id="crk" role="status" hidden><canvas id="crkP" width="16" height="16"></canvas><div><b class="nm">Captain Crackers</b><span id="crkT"></span></div></div>
 <div id="intro" hidden><div id="iTop"></div><div id="iBot"></div><div id="iCap" aria-live="polite"></div><button id="iSkip">Skip intro (Space)</button><button id="iSkipT" hidden>Skip the tutorial</button></div>
-<div id="craft" class="panel modal" hidden><h3 id="craftT">Workbench</h3><div id="recipes"></div><p class="small">Press <kbd>C</kbd> to close.</p></div>
+<div id="craft" class="panel modal" hidden><h3 id="craftT">Workbench</h3><div id="recipes"></div><p class="small kbo">Press <kbd>C</kbd> to close.</p></div>
 <div id="questui" class="panel modal" hidden><h3>The red sloop</h3><p>Captain Crackers remembers the drawing on the shipyard wall: the <b>Interceptor</b>, a gaff sloop, 40 ft, red as a sunset. Look at her plans first. Then we clear a place by the water, and glowing blocks show where every piece goes.</p><div class="set_"><button id="qsY">Look at her plans</button><button id="qsN" class="alt">Not yet</button></div></div>
 <div id="nameui" class="panel modal" hidden><h3 id="nmT">Name your ship</h3><div id="nmR"><input id="nmI" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Ship name"><button id="nmD" class="alt">Another</button></div><div class="set_"><button id="nmOK">Launch her</button><button id="nmF" class="alt">Fixed structure</button><button id="nmX" class="alt">Not yet</button></div><p class="small" id="nmFp">Building a house, dock or pier instead? A fixed structure stays where it stands and is never launched.</p></div>
 <div id="signui" class="panel modal" hidden><h3>Sign</h3><input id="signtx" maxlength="40" aria-label="Sign text" style="font:inherit;font-size:18px;width:320px;padding:6px"><p class="small">Up to 40 characters. Enter to set, Esc to leave it as it is.</p></div>
@@ -200,8 +203,8 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="seW"><div><canvas id="seC" width="640" height="640" aria-label="The mast and its sail, seen from the side"></canvas><div class="set_"><button id="seUn" class="alt">Undo</button><button id="seRe" class="alt">Suggested size</button><button id="seEd" class="alt">Edit single blocks</button><button id="seFlip" class="alt" hidden>Bow is the other end</button></div></div>
 <div><div id="seS"></div><div id="seV"></div><div class="set_" id="seGo"><button id="seOK">Set sail</button><button id="seNx">Set, then add a jib</button><button id="seMo" class="alt">Change mast only</button><button id="seRm" class="alt">Take down</button><button id="seX" class="alt">Cancel</button></div></div></div></div>
 <div id="trade" class="panel modal" hidden><h3 id="trT">Trade</h3><p class="small" id="trW" style="margin:0 0 4px;font-style:italic"></p><p id="trS"></p><div id="trO"></div></div>
-<div id="chest" class="panel modal" hidden><h3>Chest</h3><p id="chq" class="small" hidden></p><div id="chg" class="grid"></div><h3 style="margin-top:8px">Your inventory <span class="small">(click to store; click above to take)</span></h3><div id="chi" class="grid"></div><p class="small">Press <kbd>Esc</kbd> to close.</p></div>
-<div id="inv" class="panel modal" hidden><h3>Inventory</h3><p class="small" style="margin:0 0 6px">Click an item to put it in the selected hotbar slot.</p><div id="invg" class="grid"></div><p class="small">Press <kbd>I</kbd> to close.</p></div>
+<div id="chest" class="panel modal" hidden><h3>Chest</h3><p id="chq" class="small" hidden></p><div id="chg" class="grid"></div><h3 style="margin-top:8px">Your inventory <span class="small">(choose one to store it, or one above to take it)</span></h3><div id="chi" class="grid"></div><p class="small">Press <kbd>Esc</kbd> to close.</p></div>
+<div id="inv" class="panel modal" hidden><h3>Inventory</h3><p class="small" style="margin:0 0 6px">Choose an item to put it in the selected slot of your bar.</p><div id="invg" class="grid"></div><p class="small kbo">Press <kbd>I</kbd> to close.</p></div>
 <div id="townui" class="panel modal" hidden><h3>Lay out a town</h3><div id="twNR" hidden><label for="twN">Name of the town</label><input id="twN" maxlength="24" autocomplete="off" spellcheck="false"><button id="twR" class="alt">Another</button></div><p class="small" id="twS" style="margin:0 40px 6px 0"></p><div id="twY" role="group" aria-label="Style"><button data-s="0">Tortuga style<small>timber, plaster and tile</small></button><button data-s="1">Singapore style<small>stilts, shophouses and lanterns</small></button></div><div id="twG"></div></div>
 <div id="tpb" class="panel" hidden><div id="tpH"><button id="tpA" class="alt" aria-label="Previous piece"><kbd>Q</kbd> &#x2039;</button><b id="tpN"></b><button id="tpB" class="alt" aria-label="Next piece">&#x203A; <kbd>E</kbd></button></div><div id="tpI" aria-live="polite"></div><div class="tpr"><button id="tpP"><kbd>Click</kbd><span>Place</span></button><button id="tpT" class="alt"><kbd>T</kbd><span>Turn</span></button><button id="tpS" class="alt"><kbd>F</kbd><span>Style</span></button><button id="tpZ" class="alt"><kbd>Wheel</kbd><span>Size</span></button><button id="tpD" class="alt"><kbd>G</kbd><span>Depth</span></button><button id="tpU" class="alt"><kbd>Z</kbd><span>Undo</span></button><button id="tpL" class="alt"><kbd>U</kbd><span>Pieces</span></button><button id="tpM" class="alt"><kbd>Tab</kbd><span>Free the mouse</span></button><button id="tpX" class="alt"><kbd>X</kbd><span>Done</span></button></div></div>
 <div id="map" class="panel" hidden><div id="chH"><h3 id="mapT">Chart</h3><div id="chB"></div></div><canvas id="mapc" width="600" height="600" aria-label="Marine chart"></canvas><div id="trv" hidden><div id="trL"></div><p class="small" id="trI" aria-live="polite"></p><button id="trG" disabled>Go there</button></div><p class="small" id="mapK"></p></div>
@@ -210,11 +213,11 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div id="tTop"><button data-k="Escape" aria-label="Menu">&#x2630;</button><button data-k="KeyC">Craft</button><button data-k="KeyM" id="tMap">Map</button><button data-k="KeyO" id="tPlan" hidden>Plans</button><button data-k="KeyP">View</button><button id="tFull" aria-label="Full screen">&#x26F6;</button><button id="tMoreB" aria-label="More">&#x22EF;</button></div>
 <div id="tMore" hidden><button data-k="KeyL">Launch</button><button id="tLock">Lock</button><button data-k="KeyK">Sail editor</button><button data-k="KeyG">Sail cut</button><button data-k="KeyO">Loft</button><button data-k="KeyN">Table</button><button data-k="KeyF" data-hold="1">Push</button><button data-k="KeyB" data-hold="1" id="tBail">Bail</button><button data-k="KeyB" id="tFix">Fixed</button><button data-k="KeyY">Stern line</button><button data-k="KeyJ">Crackers</button><button data-k="KeyU" id="tTown">Town</button><button data-k="KeyV" id="tFly">Fly</button></div>
 <div id="tRig" hidden><button data-k="Digit1" class="hb" id="tP1">Storm rig</button><button data-k="Digit3" class="hb" id="tP3">Light rig</button><button data-k="KeyZ" id="tHeave">Heave to</button><button data-k="KeyQ" data-hold="1" class="hb">Ease</button><button data-k="KeyE" data-hold="1" class="hb">Haul</button><button data-k="KeyU" class="hb" id="tCrew">Crew trim</button><button data-k="ShiftLeft" data-latch="1" id="tHard">Row hard</button></div>
-<div id="tHelm" hidden><button data-k="KeyR" id="tR">Helm</button><button data-k="KeyH" class="hb">Sails</button><button data-k="KeyT" class="hb">Tack</button><button data-k="KeyV" class="hb" id="tVane">Vane</button><button id="tRigB" aria-label="More sail controls">Rig &#x22EF;</button><button data-k="KeyY" id="tTie" hidden>Tie up</button><button data-k="KeyX" id="tAnc">Anchor</button></div>
+<div id="tHelm" hidden><button data-k="KeyR" id="tR">Helm</button><button data-k="KeyH" class="hb">Sails</button><button data-k="KeyT" class="hb">Tack</button><button data-k="KeyV" class="hb" id="tVane">Vane</button><button data-k="KeyF" id="tFast" hidden>Fast</button><button id="tRigB" aria-label="More sail controls">Rig &#x22EF;</button><button data-k="KeyY" id="tTie" hidden>Tie up</button><button data-k="KeyX" id="tAnc">Anchor</button></div>
 <div id="tAct"><button id="tHorse" data-k="KeyH" hidden>Call<br>horse</button><button id="tDog" data-k="KeyQ" hidden>Call<br>dog</button><button id="tSprint" data-k="Sprint" data-latch="1" aria-label="Sprint">&#x23E9;</button><button id="tSneak" data-k="ShiftLeft" data-latch="1">Sneak</button><button id="tJump" data-k="Space" data-hold="1" aria-label="Jump">&#x2B06;<small>Jump</small></button></div>
 </div>
 <div id="menu"><div class="card">
-<h1>Seacrafter <span class="beta">Beta 11.62</span></h1>
+<h1>Seacrafter <span class="beta">Beta 11.63</span></h1>
 <p id="pausedNote" class="good" hidden>Paused: the sea waits while this menu is open.</p>
 <p id="oldW" class="good" hidden></p>
 <p id="lead">Raising the island…</p>
@@ -259,6 +262,7 @@ body.intro>.panel,body.intro #cross,body.intro #mine,body.intro #iname,body.intr
 <div><kbd>Z</kbd> heave to: storm sail, helm lashed, sea anchor out, to ride out a storm</div>
 <div><kbd>U</kbd> crew trim on or off; trimming yourself, <kbd>Q</kbd> eases and <kbd>E</kbd> hauls all sails together</div>
 <div><kbd>V</kbd> wind vane on or off, <kbd>T</kbd> tack or gybe</div>
+<div><kbd>F</kbd> fast passage in open water: time runs four times as fast until land or weather comes up. Steer, and it waits for you</div>
 <div><kbd>X</kbd> anchor, <kbd>R</kbd> leave helm (the vane takes over)</div>
 <div>Sleep in a bunk or hammock on passage, by day or night: two hours at a time, and the ship's bell wakes you if land is close</div>
 <div><kbd>Y</kbd> near a wharf or dock: tie up alongside, and <kbd>Y</kbd> again casts off. Away from a dock, <kbd>Y</kbd> runs a stern line to the rock, tree or post you look at (<kbd>Shift</kbd>+<kbd>Y</kbd> does so beside a dock)</div>
@@ -3479,6 +3483,8 @@ function stepVessel(v,dt,ctrl){
   Ty+=I[4]*(.09*e-.55*wy);const rl=-I[8]*1.1*wf,pi=-I[0]*.5*wp;Tx+=R[2]*rl+R[0]*pi;Ty+=R[5]*rl+R[3]*pi;Tz+=R[8]*rl+R[6]*pi;
   const uf=vx*R[2]+vz*R[8],q=-v.M*.25*(uf-clamp(uf,-.4,.5));Fx+=q*R[2];Fz+=q*R[8]}
  v.rud+=clamp((v.heave?0:steer)*R_MAX-v.rud,-dt*1.2,dt*1.2);v.rowing=(row||(steer&&!v.rigs.some(r=>r.hoist>.3)))&&v.stations.length?1:0;// under sail the oars stay shipped unless she is rowed: the helm alone steers
+ if(steer&&!v.heave&&!v.auto&&disp>.05&&!v.st.grounded&&!(v.anchor&&v.anchor.st!=='up')&&!v.tie&&!v.moor&&v.rigs.some(r=>r.hoist>.3)){const hd=(Math.atan2(R[2],-R[8])*180/Math.PI+360)%360,k=(1-smooth(Math.abs(angD(wind.from,hd)),38,52))*(1-smooth(Math.hypot(vx,vz),.7,1.4));
+  if(k>0)Ty+=v.Ib.elements[4]*k*.5*(Math.sign(angD(hd,(hd-steer*60+360)%360))*.16*Math.min(1,Math.abs(steer))-wy)}
  let fhx=R[2],fhz=R[8];const fl=Math.hypot(fhx,fhz)||1;fhx/=fl;fhz/=fl;const uf=(vx-cuX)*fhx+(vz-cuZ)*fhz;
  let rowers=0,thrust=0;
  if(v.rowing)for(const o of v.stations){const rx=R[0]*o.x+R[1]*o.y+R[2]*o.z,ry=R[3]*o.x+R[4]*o.y+R[5]*o.z,rz=R[6]*o.x+R[7]*o.y+R[8]*o.z,Y=py+ry;
@@ -3558,13 +3564,13 @@ function floodVessel(v,dt,bail){
  E.forEach((e,k)=>{if(e.open){minOpen=Math.min(minOpen,P3[k][1]+e.oh-(SF[k]>-1e8?SF[k]:SEA));if(below[k]&&P3[k][1]+e.oh<SF[k]){reach[k]=1;st.push(k)}}});
  const{nx,ny,nz}=v;
  while(st.length){const k=st.pop(),e=E[k];for(const d of NB){const X=e.x+d[0],Y=e.y+d[1],Z=e.z+d[2];if(X<0||Y<0||Z<0||X>=nx||Y>=ny||Z>=nz)continue;const j=v.envIx[(Y*nz+Z)*nx+X];if(j>=0&&!reach[j]&&below[j]){reach[j]=1;st.push(j)}}}
- let q=0;const used=new Set();E.forEach((e,k)=>{if(e.open&&reach[k]&&P3[k][1]+e.oh<SF[k]&&!used.has(e.oj)){used.add(e.oj);q+=.6*Math.sqrt(2*G*Math.max(.05,SF[k]-(P3[k][1]+e.oh)))*dt}});
+ let q=0;const used=new Set();E.forEach((e,k)=>{if(e.open&&reach[k]&&P3[k][1]+e.oh<SF[k]&&!used.has(e.oj)){used.add(e.oj);q+=(v.heave?.12:.6)*Math.sqrt(2*G*Math.max(.05,SF[k]-(P3[k][1]+e.oh)))*dt}});
  const need=[];E.forEach((e,k)=>{if(reach[k]){const tg=clamp((SF[k]-(P3[k][1]-.5-e.ext))/(1+e.ext),0,1);if(water[e.i]<tg)need.push([P3[k][1],e.i,tg])}});
  need.sort((a,b)=>a[0]-b[0]);for(const n of need){if(q<=0)break;const m=Math.min(q,n[2]-water[n[1]]);water[n[1]]+=m;q-=m}v.st.inflow=need.length?1:0;
  for(let k=0;k<E.length;k++){const e=E[k];let w=water[e.i];if(w<=0)continue;
   let bj=-1,bd=0;for(const d of NB){const X=e.x+d[0],Y=e.y+d[1],Z=e.z+d[2];if(X<0||Y<0||Z<0||X>=nx||Y>=ny||Z>=nz)continue;const j=v.envIx[(Y*nz+Z)*nx+X];if(j<0||water[E[j].i]>=1)continue;const dy=P3[k][1]-P3[j][1];if(dy>bd){bd=dy;bj=j}}
   if(bj>=0){const ei=E[bj].i,m=Math.min(w,1-water[ei],bd*dt*5);water[e.i]-=m;water[ei]+=m}}
- if(bail){let rem=dt*.5;for(const e of E){if(rem<=0)break;const m=Math.min(water[e.i],rem);water[e.i]-=m;rem-=m}}
+ if(bail||v.heave){let rem=dt*(bail?.5:.15);for(const e of E){if(rem<=0)break;const m=Math.min(water[e.i],rem);water[e.i]-=m;rem-=m}}
  for(const e of E)tot+=water[e.i];v.st.waterVol=tot;v.st.minOpen=minOpen;
  if(tot>.02||v.wmesh){const a=newA(),top=FACES[2];for(const e of E){const w=water[e.i];if(w<.02)continue;const j=e.y+1<ny?v.envIx[((e.y+1)*nz+e.z)*nx+e.x]:-1;if(j>=0&&water[E[j].i]>.02)continue;
    const b=a.p.length/3;for(const c of top.c)a.p.push(e.x+c[0],e.y-e.ext+w*(1+e.ext)*.98,e.z+c[2]);a.u.push(0,0,1,0,1,1,0,1);a.i.push(b,b+1,b+2,b,b+2,b+3)}
@@ -4329,6 +4335,15 @@ function swimClear(v){const s=new V3(1,0,0).applyQuaternion(v.q),z=new V3(0,0,1)
  for(const[p,q]of[[b,-a],[-b,a],[a,b],[-a,-b]]){const r=p===a||p===-a?v.nz/2+3:D,X=v.pos.x+p*r,Z=v.pos.z+q*r,h=surfAt(X,Z);if(h<-1e8||solidW(Math.floor(X),Math.floor(h),Math.floor(Z))||solidW(Math.floor(X),Math.floor(h-1.5),Math.floor(Z)))continue;
   detach();P.p.set(X,h-1.35,Z);P.wp.copy(P.p);P.v.set(0,0,0);P.eo=P.ev=0;P.pitch=0;P.yaw=Math.atan2(p,q);P.air=Math.max(P.air,6);P.shS=null;toast(`The water has filled her. You swim clear of the ${v.name.replace(/[&<>]/g,'')} and come up beside her.`);return true}return false}
 const ONCE_={},once_=k=>!ONCE_[k]&&(ONCE_[k]=1);
+// out of the water: swim at a dock, a wall or a steep bank and hold Jump, and you pull yourself up if the top is within reach of your arms. On a touch
+// screen the stick alone does it, with auto-jump on
+const HAUL=(()=>{let h=null;const solid=(x,y,z)=>{const b=getB(x,y,z);return!!b&&MAT[b].solid&&!MAT[b].ladder};
+ function look(ux,uz){const y0=Math.floor(P.p.y+.4),s=wsurf(P.p.x,P.p.y,P.p.z),top=Math.min(y0+4,Math.floor((s>-1e8?s:P.p.y)+3.3));
+  for(const d of[.45,.8]){const x=Math.floor(P.p.x+ux*d),z=Math.floor(P.p.z+uz*d);for(let y=y0+1;y<=top;y++){if(!solid(x,y-1,z)||getB(x,y,z)&&solid(x,y,z)||solid(x,y+1,z))continue;
+   const b=MAT[getB(x,y-1,z)];if(b.fence)continue;let free=true;const Y=P.p.y;for(let k=Math.floor(Y);k<=y+1&&free;k++){P.p.y=Math.max(Y,k);if(overlap(P.p,getB))free=false}P.p.y=Y;if(free)return{y,x:x+.5,z:z+.5}}}return null}
+ return{get h(){return h},step(dt,tx,tz,jump,inWt){const l=Math.hypot(tx,tz);if(h){h.t-=dt;if(h.t<0||l<.1||P.onG&&P.p.y>=h.y-.02){h=null;return}
+   if(P.p.y<h.y+.06){P.v.set(0,3.6,0)}else{const dx=h.x-P.p.x,dz=h.z-P.p.z,d=Math.hypot(dx,dz)||1;P.v.set(dx/d*3,Math.min(P.v.y,.4),dz/d*3)}return}
+  if(!inWt||l<.1||P.onG||!(jump||TOUCH.on&&SET.autoJ!==false&&P.hit))return;const q=look(tx/l,tz/l);if(q){h={...q,t:2.2};P.v.set(0,3.6,0)}}}})();
 function playerUpdate(dt){
  const v=P.ves;
  if(K.ArrowLeft)P.yaw+=dt*2;if(K.ArrowRight)P.yaw-=dt*2;if(K.ArrowUp)P.pitch=Math.min(1.55,P.pitch+dt*1.5);if(K.ArrowDown)P.pitch=Math.max(-1.55,P.pitch-dt*1.5);
@@ -4362,6 +4377,7 @@ function playerUpdate(dt){
   if(v){const U=new V3(0,1,0).applyQuaternion(v.q.clone().invert());if(U.y<.75){const s=jump?3:K.ShiftLeft?-2:headW?1.6:-.3,q=Math.min(1,dt*acc);P.v.x+=s*U.x*q;P.v.z+=s*U.z*q;P.v.y=s*U.y}}}
  else if(P.inLava){P.v.y=jump?2.6:Math.max(P.v.y-6*dt,-1);P.v.x*=.6;P.v.z*=.6}
  else{P.v.y-=24*dt;if(jump&&P.onG)P.v.y=P.ride?10.6:8.2;if(lure&&lure[2])P.v.y=lure[2]}
+ if(!v&&!fly&&!P.ride&&!P.inLava)HAUL.step(dt,tx,tz,jump,inWt);
  // ladders: climb with W or Space, slide down slowly otherwise
  let onLad=false;if(!fly&&!P.ride){let lad=false;for(let y=Math.floor(gp.y);y<=Math.floor(gp.y+HH-.2)&&!lad;y++)for(let z=Math.floor(gp.z-HW_-.05);z<=Math.floor(gp.z+HW_+.05)&&!lad;z++)for(let x=Math.floor(gp.x-HW_-.05);x<=Math.floor(gp.x+HW_+.05);x++){const id=get(x,y,z);if(id&&MAT[id].ladder){lad={x,z};break}}
   // down a ladder: S, Sneak, or W while looking down. Standing at a hatch with a ladder below, the same keys centre you over the
@@ -4690,7 +4706,7 @@ function updateMobs(dt){spawnWights(dt);cullMobs();for(const m of MOBS){const s=
   // dangerous animals: wolves, jaguars (and more boldly at night) stalk you on land; bears only if you crowd or hurt them.
   // None of them swim or come aboard: water and a boat are safety. Hurt badly, they run.
   if(m.kind==='wolf'&&DOG.wild(m,dt))continue;if(s.pred){m.angry=Math.max(0,(m.angry||0)-dt);const dg=DOG.foe(m),q_=dg||P.wp,dx=q_.x-m.x,dz=q_.z-m.z,d=Math.hypot(dx,dz),dy=Math.abs(q_.y-m.y),pr=s.pred,
-    nt=dayFactor()<.3,R=dg||m.angry>0?24:nt?(pr.night||pr.r):pr.r,safe=!dg&&(mode!=='survival'||P.ves||P.swimming||P.hp<=0);
+    nt=dayFactor()<.3,R=dg||m.angry>0?24:nt?(pr.night||pr.r):pr.r,safe=!dg&&(mode!=='survival'||P.ves||P.swimming||P.hp<=0||!(m.angry>0)&&QS.on&&!QS.free&&!!qSea());
    if(m.hp<=s.hp*.3){m.chase=0}else if(!safe&&d<R)m.chase=1;else if(safe||d>R*1.8)m.chase=0;
    if(m.chase){m.dir=Math.atan2(dz,dx);m.move=d>s.r+.6;m.t=.5;m.flee=0;
     if(d<s.r+1.3&&dy<1.8){m.cd=(m.cd||0)-dt;if(m.cd<=0){m.cd=pr.cd*(nt&&pr.noct?.85:1);m.atk=.35;if(dg?DOG.bit(pr.dmg,m):hurtP(pr.dmg*(nt&&pr.noct?1.3:1),m,5,pr.msg))SND.growl&&SND.growl(m.kind)}}}
@@ -4953,14 +4969,29 @@ const invN=id=>{if(id!==LOG)return inv[id]||0;let n=0;for(const l of LOGS)n+=inv
 function useN(id,n){if(id!==LOG){inv[id]-=n;return}const kp=LOFT.keep(),L=[LOG,PALM,...[...LOGS].filter(l=>l!==LOG&&l!==PALM).sort((a,b)=>(inv[b]||0)-(inv[a]||0))];if(kp)L.sort((a,b)=>kp.has(a)-kp.has(b));for(const l of L){const k=Math.min(n,inv[l]||0);if(k>0){inv[l]-=k;n-=k}if(!n)return}}
 function nearFurnace(){const p=P.wp;for(let y=-2;y<=3;y++)for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++)if(getB(Math.floor(p.x)+x,Math.floor(p.y)+y,Math.floor(p.z)+z)===FURNACE)return true;
  if(P.ves)for(const id of P.ves.cells)if(id===FURNACE)return true;return false}
+// the bench's list: what you need first comes first, and the buttons on top show one kind at a time
+const BENCH=(()=>{const B=[PLANK,STICK,BED,DOOR,CHEST,TORCH,FURNACE,LADDER_XP,ROD,PICK_W,AXE_W,SHOV_W,PICK_S,AXE_S,SHOV_S,GLASS,LANTERN,IRON,SAIL,TABLE,FENCE],
+ T=new Set([PICK_W,AXE_W,SHOV_W,PICK_S,AXE_S,SHOV_S,PICK_I,AXE_I,SHOV_I,HOE_W,HOE_S,SWORD_W,SWORD_S,SWORD_I,SWORD_O,SW_RAP,SW_SAB,SW_DAM,SW_BRO,BOW,ARROW,KNIFE,ROD,PLANE,FTRAP,FNET,HELM_L,CHEST_L,LEGS_L,BOOTS_L,HELM_I,CHEST_I,LEGS_I,BOOTS_I,IRON,COAL]),
+ S=new Set([KEEL,RUDDER,OAR,MAST,MAST_S,SPAR,BSPRIT,SAIL,LOFTT,PLANE,BALLAST,PIGS,FBAL,PLANK,FPLANK,TARPL,SEALH,LADDER_XP,BED,HAM,CHEST,NEST,DKH,COMP_XP,HOOD,RAILW,CABW,OPORT,CABT,CDOOR,CTOP,SKYL,PORTH,PORTW,PORTD,WHEEL_Z,BINN,CAPS,PINR,CASK,GRAT,CANN_XP,BELLB,STERNL,CHARTT,TABLE,COIL,FIGURE,DRAGON,SHIELD_XP,AWNING,STGB,STGR,QWIN,SPRSET,BALE]),
+ F=new Set([...Object.keys(FOOD).map(Number),CRACKER,MEATB,SPICE,WHEAT]);
+ const first=new Map();let f='all',L=null;
+ function list(){if(L)return L;RECIPES.forEach((r,k)=>{if(!first.has(r.out))first.set(r.out,k)});
+  return L=RECIPES.map((r,k)=>{const b=first.get(r.out)===k?B.indexOf(r.out):-1,g=b>=0?0:F.has(r.out)?3:T.has(r.out)?1:S.has(r.out)?2:4;return{r,k,b,g}}).sort((a,b)=>a.g-b.g||(a.g?a.k-b.k:a.b-b.b))}
+ const has={basic:e=>e.b>=0,tool:e=>T.has(e.r.out),ship:e=>S.has(e.r.out),food:e=>F.has(e.r.out),build:e=>e.g===4||e.b>=0&&!T.has(e.r.out)||e.r.out===BED},
+  G=['Basics','Tools and arms','For the ship','Food','Building and decoration'],C=[['all','All'],['can','Can make now'],['basic','Basics'],['tool','Tools'],['ship','Ship'],['food','Food'],['build','Building']];
+ return{get f(){return f},pick(x){f=x;drawCraft();$('craft').scrollTop=0},
+  chips:()=>'<div class="chips" role="group" aria-label="Show">'+C.map(([k,n])=>`<button data-f="${k}" aria-pressed="${f===k}">${n}</button>`).join('')+'</div>',
+  // the rows to show, with a heading before each kind when all are listed
+  rows(row,can){let g=-1,h='';for(const e of list()){if(f==='can'?!can(e.r):f!=='all'&&!has[f](e))continue;if(f==='all'&&e.g!==g){g=e.g;h+=`<div class="skh">${G[g]}</div>`}h+=row(e.r,e.k)}
+   return h||'<p class="small" style="grid-column:1/-1">Nothing yet. Chop a tree for logs, and break leaves for sticks and fibre.</p>'}}})();
 function drawCraft(){const nf=mode==='creative'||nearFurnace();$('craftT').textContent=nf?'Workbench and furnace':'Workbench';
- const once1=r=>r.inp.reduce((m,[id,n])=>Math.min(m,Math.floor(invN(id)/n)),99),sk=LOFT.needs(),rw=LOFT.rawRows();$('recipes').innerHTML=(sk.length||rw?(rw?'<div class="skh">To collect for the '+LOFT.title()+'</div>'+rw:'')+(sk.length?'<div class="skh">'+'To make for the '+LOFT.title()+', from the top down'+'</div>':'')+sk.map(([id,q])=>{const L=RECIPES.filter(r=>r.out===id&&(!r.fur||!SK.on)),r=L.find(r=>once1(r)>0)||L[0],t=Math.ceil(q/r.n),can=!r.fur||nf?once1(r):0;return`<div class="rec sk"><img alt="" src="${ICON[id]}"><span>${q} × ${nm(id)}<br><small>${r.inp.map(([i,n])=>n*t+' '+nmR(i)).join(', ')}${r.fur&&!nf?' <span class="warn">(stand by a furnace)</span>':''}</small></span><button data-k="${RECIPES.indexOf(r)}" data-m="${t}"${can>0?'':' disabled'}>Make</button></div>`}).join('')+'<div class="skh">Everything else</div>':'')+RECIPES.map((r,k)=>{const ok=mode==='creative'||((!r.fur||nf)&&(!r.tool||(inv[r.tool]||0)>0)&&r.inp.every(([id,n])=>invN(id)>=n));
- return`<div class="rec"><img alt="" src="${ICON[r.out]}"><span>${r.n} × ${nm(r.out)}<br><small>${r.fur?'furnace: ':''}${r.inp.map(([id,n])=>n+' '+nmR(id)).join(', ')}${r.fur&&!nf?' <span class="warn">(stand by a furnace)</span>':''}${r.tool?(mode!=='creative'&&!(inv[r.tool]>0)?' <span class="warn">(needs a '+nm(r.tool).toLowerCase()+')</span>':' (with your '+nm(r.tool).toLowerCase()+')'):''}</small></span>${ok&&mode!=='creative'&&once1(r)>1?`<button class="all" data-k="${k}" data-m="99">All</button>`:''}<button data-k="${k}"${ok?'':' disabled'}>Make</button></div>`}).join('')+
+ const once1=r=>r.inp.reduce((m,[id,n])=>Math.min(m,Math.floor(invN(id)/n)),99),sk=LOFT.needs(),rw=LOFT.rawRows();$('recipes').innerHTML=(sk.length||rw?(rw?'<div class="skh">To collect for the '+LOFT.title()+'</div>'+rw:'')+(sk.length?'<div class="skh">'+'To make for the '+LOFT.title()+', from the top down'+'</div>':'')+sk.map(([id,q])=>{const L=RECIPES.filter(r=>r.out===id&&(!r.fur||!SK.on)),r=L.find(r=>once1(r)>0)||L[0],t=Math.ceil(q/r.n),can=!r.fur||nf?once1(r):0;return`<div class="rec sk"><img alt="" src="${ICON[id]}"><span>${q} × ${nm(id)}<br><small>${r.inp.map(([i,n])=>n*t+' '+nmR(i)).join(', ')}${r.fur&&!nf?' <span class="warn">(stand by a furnace)</span>':''}</small></span><button data-k="${RECIPES.indexOf(r)}" data-m="${t}"${can>0?'':' disabled'}>Make</button></div>`}).join('')+'<div class="skh big">Everything else</div>':'')+BENCH.chips()+BENCH.rows((r,k)=>{const ok=mode==='creative'||((!r.fur||nf)&&(!r.tool||(inv[r.tool]||0)>0)&&r.inp.every(([id,n])=>invN(id)>=n));
+ return`<div class="rec"><img alt="" src="${ICON[r.out]}"><span>${r.n} × ${nm(r.out)}<br><small>${r.fur?'furnace: ':''}${r.inp.map(([id,n])=>n+' '+nmR(id)).join(', ')}${r.fur&&!nf?' <span class="warn">(stand by a furnace)</span>':''}${r.tool?(mode!=='creative'&&!(inv[r.tool]>0)?' <span class="warn">(needs a '+nm(r.tool).toLowerCase()+')</span>':' (with your '+nm(r.tool).toLowerCase()+')'):''}</small></span>${ok&&mode!=='creative'&&once1(r)>1?`<button class="all" data-k="${k}" data-m="99">All</button>`:''}<button data-k="${k}"${ok?'':' disabled'}>Make</button></div>`},r=>mode==='creative'||(!r.fur||nf)&&(!r.tool||(inv[r.tool]||0)>0)&&r.inp.every(([id,n])=>invN(id)>=n))+
  (mode==='creative'?'<p class="small">Creative mode: everything is unlimited.</p>':'<p class="small">Logs from trees and palms; fibre and sticks from leaves; basalt and coal from the volcano; clay from the lagoon floor; a little iron ore in the black rock of Home Island’s peak, more on the big island.</p>')}
-$('recipes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=RECIPES[+b.dataset.k];for(let q=0;q<(+b.dataset.m||1);q++){if(mode!=='creative'){if(!r.inp.every(([id,n])=>invN(id)>=n))break;for(const[id,n]of r.inp)useN(id,n)}give(r.out,r.n)}if(SK.on)skRefresh();drawCraft();if(mode==='survival')logAch('bench')});
+$('recipes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){BENCH.pick(b.dataset.f);return}const r=RECIPES[+b.dataset.k];for(let q=0;q<(+b.dataset.m||1);q++){if(mode!=='creative'){if(!r.inp.every(([id,n])=>invN(id)>=n))break;for(const[id,n]of r.inp)useN(id,n)}give(r.out,r.n)}if(SK.on)skRefresh();drawCraft();if(mode==='survival')logAch('bench')});
 let toastT=0;const toastQ=[];
 // prompts are written with keyboard keys; on a touch screen they name the button or the gesture instead
-const TKEY={Z:'Heave to',R:'Helm',H:'Sails',get X(){return KG.v?'Belay':KG.aground?'Kedge':'Anchor'},T:'Tack',U:'Crew trim',Q:'Ease',E:'Haul',get M(){return P.ves?'Charts':'Map'},I:'Items',C:'Craft',P:'View',Esc:'Menu',L:'More, Launch',K:'More, Sail editor',G:'More, Sail cut',N:'More, Table',O:'More, Loft',F:'More, Push',get B(){return P.ves?'More, Bail':'More, Fixed'},get Y(){return P.ves&&(P.ves.moor||MOOR.near)?P.ves.moor?'Cast off':'Tie up':'More, Stern line'},LMB:'hold a finger on it',RMB:'tap it',Shift:'Sneak',W:'stick up',S:'stick down',A:'stick left',D:'stick right'};
+const TKEY={Z:'Heave to',R:'Helm',H:'Sails',get X(){return KG.v?'Belay':KG.aground?'Kedge':'Anchor'},T:'Tack',U:'Crew trim',Q:'Ease',E:'Haul',get M(){return P.ves?'Charts':'Map'},I:'Items',C:'Craft',P:'View',Esc:'Menu',L:'More, Launch',K:'More, Sail editor',G:'More, Sail cut',N:'More, Table',O:'More, Loft',get F(){return P.ves?'Fast':'More, Push'},get B(){return P.ves?'More, Bail':'More, Fixed'},get Y(){return P.ves&&(P.ves.moor||MOOR.near)?P.ves.moor?'Cast off':'Tie up':'More, Stern line'},LMB:'hold a finger on it',RMB:'tap it',Shift:'Sneak',W:'stick up',S:'stick down',A:'stick left',D:'stick right'};
 function keysFor(h){h=h.replace(/\b([Pp]ress|[Hh]old|with) ([B-HJ-Z])\b(?![a-z'])/g,'$1 <kbd>$2</kbd>');if(!TOUCH.on)return h;
  return h.replace(/([Hh])old <kbd>LMB<\/kbd> on/g,'$1old a finger on').replace(/<kbd>(\w+)<\/kbd>/g,(m,k)=>k==='V'?`<b>${P.helm?'Vane':'More, Fly'}</b>`:TKEY[k]?`<b>${TKEY[k]}</b>`:m).replace(/Right-click/g,'Tap').replace(/right-click/g,'tap').replace(/RMB/g,'tap')}
 // a message stays up long enough to read; one that can wait (a logbook entry) follows the one on screen
@@ -4968,14 +4999,14 @@ function toast(h,wait){if(wait&&toastT>.5){toastQ.push(h);return}const t=$('toas
 function showHelm(){const e=$('helm'),v=P.ves;e.hidden=!P.helm;if(!P.helm||!v)return;const k=[],up=v.rigs.some(r=>r.hoistT>.5),an=v.anchor&&v.anchor.st!=='up',K_=(c,t)=>k.push(`<kbd>${c}</kbd> ${t}`);
  if(v.moor){e._h='';e.innerHTML='At the helm: <kbd>Y</kbd> cast off the lines · <kbd>R</kbd> leave the helm';return}if(KG.v===v){e._h='';e.innerHTML='At the helm: <kbd>X</kbd> give up kedging · <kbd>R</kbd> leave the helm';return}if(MOOR.near)K_('Y','tie up to the dock');if(KG.aground)K_('X','kedge her off');
  if(an&&!KG.aground)K_('X','weigh anchor');if(v.rigs.length)K_('H',up?'lower sail':'hoist sail');if(v.rigs.length)k.push('<kbd>1</kbd> storm, <kbd>2</kbd> working'+(lightSails(v).length?', <kbd>3</kbd> light-wind rig':' rig'));k.push('<kbd>A</kbd>/<kbd>D</kbd> steer');if(v.stations.length)k.push('<kbd>W</kbd>/<kbd>S</kbd> row (<kbd>Shift</kbd> harder)');
- if(up){K_('T','tack or gybe');K_('V',v.hold?'vane off':'hold this course');if(v.trim===false)k.push('<kbd>Q</kbd>/<kbd>E</kbd> ease or haul · <kbd>U</kbd> let the crew trim');else K_('U','trim by hand')}
+ if(up){if(FAST.ok||FAST.on)K_('F',FAST.on?'ordinary time':'fast passage');K_('T','tack or gybe');K_('V',v.hold?'vane off':'hold this course');if(v.trim===false)k.push('<kbd>Q</kbd>/<kbd>E</kbd> ease or haul · <kbd>U</kbd> let the crew trim');else K_('U','trim by hand')}
  if(!an){K_('Z',v.heave?'get under way':'heave to');if(!KG.aground)K_('X','anchor')}K_('R','leave the helm');const h='At the helm: '+k.join(' · ');if(e._h!==h){e._h=h;e.innerHTML=h}}
 function openUI(id,on){$(id).hidden=!on;uiOpen=!$('craft').hidden||!$('nat').hidden||!$('inv').hidden||!$('chest').hidden||!$('signui').hidden||!$('saild').hidden||!$('nameui').hidden||!$('questui').hidden||!$('trade').hidden||!$('townui').hidden||!$('loft').hidden;if(uiOpen&&locked)document.exitPointerLock()}
 function showMenu(on){$('bTutS').hidden=!SK.on;qMenu();$('menu').hidden=!on;$('pausedNote').hidden=!(on&&playing);$('oldW').hidden=!(on&&mode&&WV<4);$('oldW').textContent='This world is from before the new islands and keeps its old map. For the great islands and Crooked Keel, press New game'+(store?'. This world is saved first.':'.');if(on&&locked)document.exitPointerLock()}
 function start(m,load){const fresh=!mode&&!load;if(!mode){mode=m;worldId=newId();
   if(m==='creative')HOT.splice(0,9,PLANK,LOG,STONE,MAST,SAIL,OAR,RUDDER,KEEL,BALLAST);else if(fresh)give(CRACKER,4)}
  $('bSurv').hidden=$('bCrea').hidden=true;$('bRes').hidden=$('bNew').hidden=$('bSave').hidden=$('bDl').hidden=false;$('crBtns').hidden=mode!=='creative';$('vit').hidden=mode!=='survival';
- $('lead').textContent=mode==='creative'?'Creative mode. Unlimited blocks. Pick a ready-made ship from the list to spawn her on the water in front of you.':'Survival mode. Gather, eat, build a shelter before nightfall, then build a hull and make the crossing to the big island.';
+ $('lead').textContent=mode==='creative'?'Creative mode. Unlimited blocks. Pick a ready-made ship from the list to spawn her on the water in front of you.':'Survival mode. Gather, eat, build a shelter before nightfall, then build a ship and sail for the islands and the harbour town of Crooked Keel.';
  playing=true;showMenu(false);drawHot();lockMouse();CRK.reset();if(fresh&&(!SC.noIntro||SC.story)){if(SC.noIntro||WV<4){skStart();skRefresh()}$('lead').textContent=(m==='creative'?'Creative mode, unlimited blocks. ':'Survival mode. ')+'Build a skiff on the islet, sail her to Home Island, then a shelter and a real ship, and sail home to Crooked Keel.'}if(fresh&&!SC.noIntro){if(WV>3)proBegin();else introBegin();return}if(fresh&&SK.on){P.p.copy(P.spawn);P.wp.copy(P.p);TUT=0}if(TOUCH.on&&innerHeight>innerWidth)setTimeout(()=>toast('Turn your phone sideways for the best view.'),3800)}
 function lockMouse(){if(noLock||LOADING||chFull())return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(e){noLock=true}}
 $('bNew').onclick=()=>{const b=$('bNew');if(b.dataset.arm){SC.noAutosave=true;(store?saveWorld(true):Promise.resolve()).finally(()=>location.reload());return}b.dataset.arm=1;b.textContent=store?'Click again (this world is saved first)':'Click again: lose this world';setTimeout(()=>{delete b.dataset.arm;b.textContent='New game'},4000)};
@@ -5014,7 +5045,7 @@ function updateTarget(){const o=eyePos(eyeV),A=TOUCH.on&&TOUCH.aim&&SET.aimX!==f
  for(const v of vessels){const qi=v.q.clone().invert(),lo=o.clone().sub(v.pos).applyQuaternion(qi).add(v.com),ld=d.clone().applyQuaternion(qi);
   const h=dda(lo,ld,6,(x,y,z)=>{const b=vGet(v,x,y,z);return b===TENTU_X||b===TENTU_Z?0:b});if(h&&(!best||h.t<best.t)){h.ves=v;best=h}}
  for(const m of TRADE.targets()){if(m.rid||m.mydog&&!DOG.look())continue;const cx=m.x-o.x,cy=m.y+m.s.cy-o.y,cz=m.z-o.z,tc=cx*d.x+cy*d.y+cz*d.z;if(tc<0||tc>5)continue;const dd=cx*cx+cy*cy+cz*cz-tc*tc;if(dd<m.s.r*m.s.r&&(!best||tc<best.t))best={crab:m,t:tc}}
- target=best;if(!best||best.crab){hl.visible=false;return}hl.visible=true;
+ target=best;if(!best||best.crab||P.helm){hl.visible=false;return}hl.visible=true;
  const par=best.ves?best.ves.inner:scene;if(hl.parent!==par)par.add(hl);hl.position.set(best.x+.5,best.y+.5,best.z+.5)}
 function breakDrops(id){switch(id){
  case DFIRF:case PINEF:case LARCHF:return[[STICK,Math.random()<.35?1:0],[SAPLING,Math.random()<.08?1:0]];
@@ -5636,6 +5667,7 @@ addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.targe
  if(c==='KeyT'&&!P.helm&&!TOWN.UI.on)LOFT.swap();
  if(P.helm&&v&&c==='KeyT'&&v.rigs.length)startTack(v);
  if(P.helm&&v&&c==='KeyU'&&v.rigs.length){v.trim=v.trim===false;if(!v.trim)v.ta=trimShare(v);toast(v.trim?'Crew trim: the crew brace the yards and sheet every sail for best drive.':'Manual trim: <kbd>Q</kbd> eases and <kbd>E</kbd> hauls all the sails together.')}
+ if(c==='KeyF'&&v)FAST.key();
  if(c==='KeyX'&&v&&!KG.key(v))toggleAnchor(v);
  if(c==='KeyJ')CRK.ask();
  if(c==='KeyQ'&&!P.helm&&!TOWN.UI.on)DOG.key();
@@ -5748,7 +5780,7 @@ canvas.addEventListener('touchmove',e=>{if(!TOUCH.on)return;e.preventDefault();
 const tEnd=e=>{if(!TOUCH.on)return;e.preventDefault();for(const t of e.changedTouches){if(TOUCH.stick&&t.identifier===TOUCH.stick.id)stickOff();else if(TOUCH.look&&t.identifier===TOUCH.look.id)lookEnd()}};
 canvas.addEventListener('touchend',tEnd,{passive:false});canvas.addEventListener('touchcancel',tEnd,{passive:false});
 function touchHud(){if(!TOUCH.on)return;const show=playing&&$('menu').hidden;$('touch').hidden=!show;if(!show){if(TOUCH.stick)stickOff();if(TOUCH.look)lookEnd();return}
- const v=P.ves;$('tMap').textContent=v?'Charts':'Map';$('tPlan').hidden=!LOFT.st;$('tBail').hidden=!v;$('tFix').hidden=!!v;document.body.classList.toggle('helm',!!P.helm);$('tHelm').hidden=!v;if(!v||!P.helm){$('tRig').hidden=true;$('tRigB').classList.remove('on')}$('tFull').hidden=standalone();$('tRigB').hidden=$('tAnc').hidden=!P.helm;{const m=v&&v.moor,x=v&&KG.v===v?'Belay':v&&KG.aground?'Kedge':'Anchor',y=m?'Cast off':'Tie up';$('tTie').hidden=!m&&!(v&&MOOR.near);if($('tTie').textContent!==y)$('tTie').textContent=y;if($('tAnc').textContent!==x)$('tAnc').textContent=x;$('tAnc').classList.toggle('on',x!=='Anchor')}if(v){$('tHard').hidden=!v.stations.length;$('tHard').classList.toggle('on',!!K.ShiftLeft);$('tR').textContent=P.helm?'Leave helm':'Helm';$('tR').classList.toggle('on',!!P.helm);for(const b of document.querySelectorAll('#tHelm .hb,#tRig .hb'))b.hidden=!P.helm||!v.rigs.length}
+ const v=P.ves;$('tMap').textContent=v?'Charts':'Map';$('tPlan').hidden=!LOFT.st;$('tBail').hidden=!v;$('tFix').hidden=!!v;document.body.classList.toggle('helm',!!P.helm);$('tHelm').hidden=!v;if(!v||!P.helm){$('tRig').hidden=true;$('tRigB').classList.remove('on')}$('tFull').hidden=standalone();$('tRigB').hidden=$('tAnc').hidden=!P.helm;$('tFast').hidden=!(FAST.on||FAST.ok);$('tFast').classList.toggle('on',FAST.on);{const m=v&&v.moor,x=v&&KG.v===v?'Belay':v&&KG.aground?'Kedge':'Anchor',y=m?'Cast off':'Tie up';$('tTie').hidden=!m&&!(v&&MOOR.near);if($('tTie').textContent!==y)$('tTie').textContent=y;if($('tAnc').textContent!==x)$('tAnc').textContent=x;$('tAnc').classList.toggle('on',x!=='Anchor')}if(v){$('tHard').hidden=!v.stations.length;$('tHard').classList.toggle('on',!!K.ShiftLeft);$('tR').textContent=P.helm?'Leave helm':'Helm';$('tR').classList.toggle('on',!!P.helm);for(const b of document.querySelectorAll('#tHelm .hb,#tRig .hb'))b.hidden=!P.helm||!v.rigs.length}
  $('tFly').hidden=mode!=='creative';$('tTown').hidden=mode!=='creative'||!!P.helm;if(v){$('tVane').classList.toggle('on',!!v.hold);$('tHeave').classList.toggle('on',!!v.heave);{const u=!v.heave&&v.rigs.some(r=>r.hoistT>.5);$('tP1').classList.toggle('on',u&&v.rigp==='storm');$('tP3').classList.toggle('on',u&&v.rigp==='light')}$('tCrew').classList.toggle('on',v.trim!==false)}$('tFly').classList.toggle('on',!!P.fly);$('tSneak').classList.toggle('on',!!K.ShiftLeft);$('tSprint').classList.toggle('on',!!(K.Sprint||P.sprinting));$('tSprint').hidden=!!v;$('tSneak').textContent=P.helm?'Shift':'Sneak'}
 for(const id of['craft','inv','chest','nat','signui','map','saild','nameui','questui','trade','townui']){const b=document.createElement('button');b.className='xbtn alt';b.textContent='✕';b.setAttribute('aria-label','Close');
  b.onclick=()=>{if(id==='map'){b.blur();chHide();return}openUI(id,false);if(!noLock)lockMouse()};$(id).appendChild(b)}
@@ -5828,7 +5860,7 @@ const skHere=c=>{const id=getB(c.x,c.y,c.z);return id===c.id||id===FPLANK&&c.id=
 const skSail=()=>{for(let y=3;y<11;y++)for(const z of[1,2,3,4,6])if(getB(SKX-z,SKY+y,SKZ)===SAIL)return true;return false};
 const skDist=p=>Math.hypot(p.x-HOME.x,p.z-HOME.z),skBrg=(p,x,z)=>(Math.atan2(x-p.x,-(z-p.z))*180/Math.PI+360)%360;
 // the race course over to Home Island: four gates of floating buoys. Each is [x, z, half width, name]
-const COURSE=(()=>{const h=r=>[HOME.x+U_[0]*r,HOME.z+U_[1]*r],a=[KEY.x-16,KEY.z+56],g=h(GAPR+6),f=h(R_BEACH+27),m=[(a[0]+g[0])/2,(a[1]+g[1])/2];return[[...a,6,'gate 1, south of the islet'],[...m,6,'gate 2, halfway to the reef'],[...g,7,'gate 3, the gap in the reef'],[...f,5,'gate 4, the finish off the beach']]})();
+const COURSE=(()=>{const h=r=>[HOME.x+U_[0]*r,HOME.z+U_[1]*r],a=[KEY.x-6,KEY.z+56],g=h(GAPR+6),f=h(R_BEACH+27),m=[g[0]+18,g[1]+20];return[[...a,6,'gate 1, south of the islet'],[...m,6,'gate 2, halfway to the reef'],[...g,7,'gate 3, the gap in the reef'],[...f,5,'gate 4, the finish off the beach']]})();
 function skGoal(p){const m=SK.m,D=k=>Math.hypot(COURSE[k][0]-p.x,COURSE[k][1]-p.z),n=COURSE.length;if(m.mk===undefined)m.mk=m.off?2:0;if(skDist(p)<R_BEACH+19)m.mk=n;
  while(m.mk<n){const c=COURSE[m.mk],e=COURSE[m.mk+1],past=e?D(m.mk+1)<Math.hypot(c[0]-e[0],c[1]-e[1])*.55:0;if(D(m.mk)>c[2]+1){if(!past)break;SK.miss=1}else SK.miss=0;m.mk++}
  if(m.mk>2&&skDist(p)>GAPR+16)m.mk=2;m.off=m.mk>0;
@@ -5882,7 +5914,10 @@ function skStep(dt){if(!SK.on)return;if(!isHome()){SK.on=false;skRefresh();retur
 function skDone(){LOFT.drop();SK.on=false;SK.done=true;SK.age=0;qStart();skRefresh();P.spawn.copy(P.p);P.spawnReg={x:0,z:0};logAch('skiff');SND.tone&&[523,659,784,1046].forEach((f,i)=>SND.chime(f,i*.16));
  toast('<b>Home Island.</b> You built a boat, and you sailed her here. This island has timber, stone, clay and coal: enough for a real ship.');CRK.say('Trees! Stone! Black rock on the hill! Roof first, sailor. Then a <b>proper</b> ship.');CRK.saidT=0}
 // leave the lesson: straight to the beach on Home Island
-function skSkip(){for(const b of BUOYS)b.g.visible=false;if(INTRO)introEnd();TUT=99;if(SK.on)LOFT.drop();SK.on=false;SK.done=true;SK.age=0;qStart();skRefresh();if(P.ves)detach();if(!isHome())return;const s=findSpawn();P.spawn.copy(s);P.spawnReg={x:0,z:0};P.p.copy(s);P.wp.copy(s);P.v.set(0,0,0);P.yaw=Math.atan2(-Math.cos(PASS),-Math.sin(PASS));CRK.reset();$('bTutS').hidden=true;toast('You start on Home Island. First a shelter, then a ship, then home to Crooked Keel.')}
+// the way to the nearest tree, for someone who is about to be told to chop one
+function treeYaw(p){let b=null;const X=Math.floor(p.x),Z=Math.floor(p.z);for(let z=Math.max(1,Z-40);z<Math.min(W-1,Z+41);z++)for(let x=Math.max(1,X-40);x<Math.min(W-1,X+41);x++){const d=Math.hypot(x-X,z-Z);if(d<2||b&&d>=b.d)continue;const y=hmap[z*W+x]+2;if(LOGS.has(getB(x,y,z)))b={d,x:x+.5,z:z+.5}}
+ return b?Math.atan2(-(b.x-p.x),-(b.z-p.z)):Math.atan2(Math.cos(PASS),Math.sin(PASS))}
+function skSkip(){for(const b of BUOYS)b.g.visible=false;if(INTRO)introEnd();TUT=99;if(SK.on)LOFT.drop();SK.on=false;SK.done=true;SK.age=0;qStart();skRefresh();if(P.ves)detach();if(!isHome())return;const s=findSpawn();P.spawn.copy(s);P.spawnReg={x:0,z:0};P.p.copy(s);P.wp.copy(s);P.v.set(0,0,0);P.yaw=treeYaw(s);P.pitch=0;CRK.reset();$('bTutS').hidden=true;toast('You start on Home Island. First a shelter, then a ship, then home to Crooked Keel.')}
 // ---------- the story after the skiff: a roof, the red sloop, then south by way of three islands to Crooked Keel.
 // QS is saved with the world. k: roof, ship, sea. Every step can be left for later or skipped in the menu
 // free: the player is off exploring; no prompts and no mark, but what is done still counts
@@ -6158,11 +6193,14 @@ function guide0(){const v=P.ves;if(v&&v.npc)return`${v.npc} has the helm. Enjoy 
    if(up&&!an){const tw=angD(wind.from,vHead(v)),ax=vesselAxes(v),hl=Math.abs(deg(Math.asin(clamp(ax.port[1],-1,1))));if(Math.abs(tw)<38&&sp<1)return`Stuck head to wind: hold <kbd>${tw>0?'A':'D'}</kbd> until the sails fill`;if(hl>28)return'Heeling hard: turn away from the wind, or press <kbd>1</kbd> to reef down to the storm rig';if(v.rigp==='light'&&wind.spd>10.8)return'<span class="warn">Too much wind for the light sails: press <kbd>2</kbd></span>';if(wind.spd<5.2&&v.rigp!=='light'&&!v.heave&&lightSails(v).length)return'Light air: press <kbd>3</kbd> for the light-wind sails';if(!LOGG.sail5)return'Steer across the wind (about 90° on the True angle reading) for your best speed'}return''}
   if(!v.rigs.length&&v.mastTops.length)return'Next: '+(SAILTIP.edit?'look at the mast and press <kbd>K</kbd> to make a sail':'lay sail cloth from the foot of the mast, look at it and press <kbd>K</kbd>');
   if(!v.rigs.length&&!v.stations.length)return'Next: add oars on her sides, or stand a mast on deck and give it a sail';return LOGG.sail5?'':'Press <kbd>R</kbd> to take the helm'}
- const nv=nearestVessel(45);if(nv&&nv.ways)return'';if(nv){if(nv.st.grounded&&nv.pos.distanceTo(P.wp)<9&&!nv.ways)return'Hold <kbd>F</kbd> against the hull to push her off';return LOGG.sail5?'':`Climb aboard ${nv.name}: swim to her ladder, or jump on from the shore`}
+ const nv=nearestVessel(45);if(nv&&nv.ways)return'';if(nv){if(nv.st.grounded&&P.onG&&!P.swimming&&!(nv.anchor&&nv.anchor.st!=='up')&&!nv.tie&&!nv.moor&&nv.pos.distanceTo(P.wp)<9&&!nv.ways)return'Hold <kbd>F</kbd> against the hull to push her off';return LOGG.sail5?'':`Climb aboard ${nv.name}: swim to her ladder, or jump on from the shore`}
  if(LOGG.launch&&LOGG.sail5)return'';if(mode==='creative')return vessels.length?'':SEEN_.b>=12?'When your hull is ready, look at it and press <kbd>L</kbd> to launch':'Press <kbd>O</kbd> to loft a ship and build her, or <kbd>Esc</kbd> for a ready-made boat';
  const planks=[...PLANKS].reduce((n,p)=>n+(inv[p]||0),0);if(!LOGG.launch){if(SEEN_.b>=20)return'When your hull is ready, look at it and press <kbd>L</kbd> to launch';if(!(invN(LOG)||planks||SEEN_.b))return'First: chop a tree. Hold <kbd>LMB</kbd> on the trunk';
   if(!planks&&!SEEN_.b)return'Next: press <kbd>C</kbd> and make planks from your logs';return'Next: a ship. Press <kbd>O</kbd> to loft her first, or just lay a plank floor at least 3 wide, then sides all round'}return''}
 $('bTips').onclick=()=>{SET.tips=SET.tips===false;if(SET.tips){SEEN_.n={};CRK.fresh()}else CRK.hush();applySet();$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')};setTimeout(()=>{$('bTips').textContent='Tips: '+(SET.tips===false?'off':'on')});
+// a prompt that has just come up stays for most of a second, so two that take turns (at a hull just touching the ground, say) don't flicker
+const NXT={s:'',n:'',t:0,on:0};function steady(g){const same=(a,b)=>a.replace(/[\d.]+/g,'')===b.replace(/[\d.]+/g,'');if(time<NXT.on)NXT.on=0;if(!NXT.s||same(g,NXT.s)||/class="warn"/.test(g)&&time-NXT.on>.3){if(!same(g,NXT.s))NXT.on=time;NXT.s=NXT.n=g;return g}
+ if(!same(g,NXT.n)){NXT.n=g;NXT.t=time}else if(time-NXT.t>=.8){NXT.s=g;NXT.on=time}return NXT.s}
 function drawHUD(){
  const cv=$('cmp'),g=cv.getContext('2d'),C=70,Rr=58;g.clearRect(0,0,140,140);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(C,C,Rr+6,0,7);g.fill();g.strokeStyle='#9fb7c2';g.lineWidth=2;g.beginPath();g.arc(C,C,Rr,0,7);g.stroke();
@@ -6227,9 +6265,9 @@ function drawHUD(){
   else if(v.rowing)slim.push(['Oars',`${st.rowers} pulling`]);
   v.liveHTML=html;
   box.innerHTML=`<h3>${v.name}${P.ves===v?'':' (nearby)'}</h3>`+rowsHTML(slim)+'<div class="small" style="opacity:.7">'+(TOUCH.on?'Full readings: More, Table':'Full readings: <kbd>N</kbd> ship\'s plans')+'</div>'}
- const tips=[],nx=SET.tips===false||CRK.on&&!(TUT>2&&(SK.on||LOFT.leads()&&!(P.food<6&&mode==='survival')))?'':keysFor(guideStep());
+ const tips=[],nx=SET.tips===false||CRK.on&&!(TUT>2&&(SK.on||LOFT.leads()&&!(P.food<6&&mode==='survival')))?'':keysFor(steady(guideStep()||''));
  if(P.helm)showHelm();
- if(P.ves){if(!P.helm&&!P.ves.npc)tips.push('<kbd>R</kbd> take the helm');if(!P.ves.npc)tips.push('<kbd>N</kbd> ship\'s plans');tips.push('<kbd>M</kbd> charts');if((P.ves.st.waterVol||0)>.05)tips.push('<kbd>B</kbd> hold to bail')}
+ if(P.ves){if(!P.helm&&!P.ves.npc)tips.push('<kbd>R</kbd> take the helm');if(!P.ves.npc)tips.push('<kbd>N</kbd> ship\'s plans');tips.push('<kbd>M</kbd> charts');if(!P.helm&&(FAST.ok||FAST.on))tips.push('<kbd>F</kbd> '+(FAST.on?'ordinary time':'fast passage'));if((P.ves.st.waterVol||0)>.05)tips.push('<kbd>B</kbd> hold to bail')}
  else tips.push('<kbd>C</kbd> workbench','<kbd>I</kbd> inventory','<kbd>M</kbd> map');
  if(LOFT.st)tips.push('<kbd>O</kbd> her plans');tips.push('<kbd>J</kbd> ask Crackers');tips.push('<kbd>Esc</kbd> '+(mode==='creative'?'boats and all keys':'all keys'));
  const hh=(nx?`<span class="nx">${nx}</span>`:'')+tips.join(' · '),he=$('hint');if(he._h!==hh){he._h=hh;he.innerHTML=hh}
@@ -7039,7 +7077,10 @@ const CRK=(()=>{
   sail:['No ship sails straight upwind. Zigzag. That is <kbd>T</kbd>, tacking.','Wind on the side is the fast road.','Too much lean? Less sail. Every time.','Press <kbd>M</kbd> for the chart. Dark blue is shallow. Mind it.','Watch the water, not me.','The orange arrow is the wind she feels. Trim to that.','Leave the helm and the vane holds her. Clever thing.','Gap in the reef is on the south-east side. Aim for that.','Nice motion on her. I might stay on this arm.'],
   row:['Row with <kbd>W</kbd>. Hold <kbd>Shift</kbd> for the hard stroke.','Oars for harbours. Sails for oceans.','A mast would save your back, you know.']};
  S.wisdom=()=>{const v=P.ves,L=v?(v.rigs.length?WISE.sail:WISE.row):WISE.shore;S.n+=1+(Math.random()*(L.length-1)|0);return L[S.n%L.length]};
- S.ask=()=>{const qa=qAsk();if(qa){S.say(qa);S.saidT=0;return}const g=guideStep(),w=TUT<3?TUTS()[TUT][1]:g&&wordsFor(g);S.say(w||S.wisdom());S.saidT=0};
+ // the story told, or never begun: something not yet done, nearest first. Asked for with J, or said once when the town is behind you
+ const GOALS=[['treasure','Silas, by the harbour in <b>Crooked Keel</b>, sells <b>treasure charts</b>. X marks the spot. Bring silver, or fish.'],['horse','There are <b>wild horses</b> on the grassy islands. Berries, grain or bread, and walk softly.'],['bigfish','Deep water, a rod, and patience: a <b>big fish</b>. The market pays for it.'],['great','The <b>Great Island</b> south-east of home. Nobody has walked all of it.'],['mermaid','The <b>Heartbreak Isles</b>, two areas east and two south of home. They sing there. Stop your ears.'],['dog','A <b>wolf</b> in the cold north, meat on a bone, and you have a dog. Do not tell the cat.'],['sing','Far east, over the open ocean: <b>Singapura</b>. Silas has the chart. Fill the larder first.'],['north','North, where the sea <b>freezes</b>. My feathers say no. Go anyway.']];
+ S.goal=()=>{const L=GOALS.filter(([k])=>k==='sing'?![...FOUND].some(f=>f.startsWith(SING_AT.join()+':')):!LOGG[k]);if(!L.length)return'';S.gn=((S.gn??-1)+1)%L.length;return L[S.gn][1]};
+ S.ask=()=>{const qa=qAsk();if(qa){S.say(qa);S.saidT=0;return}const g=guideStep(),w=TUT<3?TUTS()[TUT][1]:g&&wordsFor(g);S.say(w||!QS.on&&!SK.on&&WV>3&&(LOGG.sail5||QS.done)&&S.goal()||S.wisdom());S.saidT=0};
  // the port of Crooked Keel, until you have found it: told of at home after some quiet minutes, again as you sail, then the bearing from each new sea area
  function keelTalk(dt,v,sp){if(QS.on||mode!=='survival'||WV<4||[...FOUND].some(f=>f.startsWith('0,4:town')))return false;
   if(isHome()){S.kT=(S.kT||0)+dt;if(S.kT>420&&!v&&!FOUND.has('chart:0,4')&&once('keel1',1e8,'Four sea areas south lies <b>Crooked Keel</b>. A real port. Timber, charts, beer. I marked those waters on your ocean chart.')){FOUND.add('chart:0,4');chAll();return true}
@@ -7066,6 +7107,7 @@ const CRK=(()=>{
   if(key&&S.gT>(les?.9:urg?2.5:8)&&(les?key!==S.said&&(S.cd[ck]||0)<time||S.saidT>110&&(S.rep[key]||0)<2:(S.cd[ck]||0)<time&&(urg||(S.rep[key]||0)<2&&time-S.last>25))){if(!les||key===S.said)S.rep[key]=(S.rep[key]||0)+1;S.said=key;S.saidT=0;S.cd[ck]=time+(les?45:urg==='Hungry'?240:urg?90:180);S.say(TUT<3?TUTS()[TUT][1]:key);return}
   if(TUT<3||SK.on)return;
   if(SK.done){SK.age+=.25;if(!QS.on||QS.k==='ship'){if(!v&&SK.age>45&&once('nx1',1e9,'Black rock up the hill: furnace. Coal beside it. Glass and iron come from that.'))return;if(!v&&SK.age>150&&once('nx2',1e9,'A big ship: same bones as the skiff. Keel, floor, sides, rudder, mast, sail. Five wide or more, ballast low.'))return;if(!v&&SK.age>330&&once('nx3',1e9,'With a hold under the deck, a deckhouse kit makes the way below. Bench, <kbd>C</kbd>.'))return}}
+  if(QS.done&&!QS.on){S.hm=(S.hm||0)+dt;if(S.hm>40&&once('after',1e9,'Home. And now? <b>Treasure charts</b> at Silas\'s. Singing isles to the east. Ask me with <kbd>J</kbd> when you want a heading.'))return}
   if(keelTalk(dt,v,sp))return;
   if(mode==='survival'&&!v&&tod>.5&&tod<.85&&dayFactor()<.7&&(S.dk||0)<2&&once('dusk',DAYLEN*.8,'Sun is going. Light a torch, or find your bed.')){S.dk=(S.dk||0)+1;return}
   if(v&&sp>3.6&&v.rigs.some(r=>r.hoist>.5)&&once('fast',1e9,'Now that is sailing! Hold on to me. Or the other way round.'))return;
@@ -7104,7 +7146,7 @@ const CRK=(()=>{
  S.reset=()=>{const v=P.wp;S.st='fly';S.pt=null;S.next=6;S.armT=0;S.eat=0;S.still=0;S.p.set(v.x-3,v.y+4,v.z+2);S.v.set(0,0,0);S.up=0;S.out=0;S.calm=0;g.visible=true};
  S.step=dt=>{if(INTRO||PRO){S.beak=Math.max(0,(S.beak||0)-dt);arm.visible=false;return}
   g.visible=playing;if(!playing){arm.visible=false;return}
-  if(S.on){S.talk-=dt;if(S.talk<=0){S.lt+=dt;$('crk').style.opacity=0;if(S.lt>.4)S.hush()}}
+  if(S.on){if(!FAST.sub)S.talk-=dt;if(S.talk<=0){S.lt+=dt;$('crk').style.opacity=0;if(S.lt>.4)S.hush()}}
   S.tick+=dt;if(S.tick>.25){notice(S.tick);S.tick=0}
   if(TUT<3)tutStep(dt);else skStep(dt);LOFT.step(dt);if(playing){KG.step(dt);MOOR.step(dt)}
   // your arm is for standing still (or for a cracker); the rest of the time he sits up on a branch, a yard or a rail, or flies round
@@ -7314,8 +7356,39 @@ const PUFF=(()=>{const N=900,pos=new Float32Array(N*3),col=new Float32Array(N*3)
   g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true}
  function clear(){for(const p of P_)p.l=0}
  return{emit,update,clear}})();
+// fast passage: in open water, with nothing to do but hold her course, time runs four times as fast. It ends by itself for land, shoals, weather, a fish on
+// the line, water in the bilge or the mermaids' song. Steering or tacking drops it back to ordinary time for as long as it lasts, and she then holds the new course
+const FAST=(()=>{const X=4,q=new THREE.Quaternion();let on=false,sub=false,ok=false,t=0,k=0,ship=null,why='',open=0,st=0,offer=0,back=0,used=0,C=0;
+ try{used=+localStorage.getItem('sc-fast')||0}catch(e){}
+ const keep=()=>{try{localStorage.setItem('sc-fast',used)}catch(e){}};
+ // what stands in the way of it, or '' for a clear sea
+ function bar(v){if(!v||v.npc||v.sked||INTRO||PRO||WATCH||SK.on||TUT<3||!playing||P.hp<=0)return'Take the helm of a ship at sea first.';
+  if(v.anchor&&v.anchor.st!=='up'||v.tie||v.moor||v.ways||KG.v||v.st.grounded)return'She is not under way.';
+  if((v.st.waterVol||0)>1.5)return'<b>Water in the bilge!</b> Hold <kbd>B</kbd> to bail.';
+  if(BFISH.H)return'<b>Fish on!</b>';if(LURE.c>.02)return'Singing, somewhere close…';
+  if(!v.heave&&(STM.on||STM.s>.3||STM.near&&STM.ap>.5))return'<b>Bad weather.</b> She needs you on deck. <kbd>Z</kbd> heaves to.';
+  const sp=Math.hypot(v.v.x,v.v.z);if(!v.heave&&sp<(on?.3:1))return'She has no way on.';
+  if(landDist(v.pos.x,v.pos.z)<(on?105:125)||lookOut(v,clamp(sp*25,70,200),.12))return on?'<b>Land or shoal water close by.</b>':'Too close to land. Wait until she is clear of it.';return''}
+ function set(b,say){if(b===on)return;on=b;t=0;if(b){used++;keep();ship=P.ves;q.copy(ship.q);C=vHead(ship);if(!ship.hold&&!ship.heave&&!ship.auto)vaneOn(ship)}$('fastB').hidden=!b;if(P.helm)showHelm();if(say)toast(say)}
+ function key(){const v=P.ves;if(on){set(false,'Ordinary time again.');return}const w=bar(v);if(w){toast(w);return}
+  set(true,`<b>Fast passage.</b> Time runs ${X} times as fast and ${v.heave?'she lies hove to':'she holds her course'}, until land or weather comes up. <kbd>F</kbd> for ordinary time.`)}
+ // steering by hand goes at ordinary speed
+ const byHand=()=>{const v=P.ves;return!!v&&P.helm&&(!!helmIn().st||!!v.auto)};
+ function step(dt){const v=P.ves;if(on&&v!==ship){set(false);return}
+  if(on){if(byHand())st=.5;else if(st>0){st-=dt;if(st<=0){C=vHead(v);if(!v.hold&&!v.heave)vaneOn(v)}}
+   // the vane alone would follow every shift of the wind; on a fast passage she is kept to her compass course, or as near it as she will lie
+   else if(v.hold&&v.hold.awa!==undefined&&v.awB!==undefined){const a=angD(v.awB,C);v.hold.awa=Math.abs(a)>=48?a:(a<0||a===0&&v.hold.awa<0?-48:48)}}
+  t-=dt;if(t>0)return;t=.5;why=bar(v);ok=!why;if(on&&why){set(false,why+' Ordinary time again.');back=time;return}
+  // told of on the first few open passages, until it has been used
+  if(ok&&!on&&P.helm&&!v.heave&&!byHand()){open+=.5;if(open>=6&&!used&&offer<3&&SET.tips!==false&&toastT<=0){offer++;open=-1e9;toast('Open water ahead. Press <kbd>F</kbd> for a <b>fast passage</b>: time runs quicker until land comes up.')}}else if(!ok)open=0}
+ return{step,key,bar,get on(){return on},get ok(){return ok},get sub(){return sub},get used(){return used},set used(n){used=n},
+  // the extra time, in steps no longer than the game is used to
+  run(dt){if(!on||byHand()||uiOpen)return;for(let e=dt*(X-1);e>1e-4&&on;){const s=Math.min(.05,e);sub=true;try{update(s)}finally{sub=false}e-=s}},
+  // sea legs: the view does not pitch and roll four times as fast with her
+  eye(v,dt){k=clamp(k+(on&&v===ship?dt:-dt)/1.2,0,1);if(!k||v!==ship){k=0;return v.q}q.slerp(v.q,Math.min(1,dt*(on?.35:1.5)));return FQ_.copy(v.q).slerp(q,k)}}})();
+const FQ_=new THREE.Quaternion();
 function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(dt);qStep(dt);TRS.step(dt);POTS.step(dt);rollersStep(dt);buoysStep(dt);logStep(dt);
- stepWeather(dt);stepCrops(dt);updateWind(dt);SND.update(dt);
+ stepWeather(dt);stepCrops(dt);updateWind(dt);if(!FAST.sub)SND.update(dt);
  tod=(tod+dt/DAYLEN)%1;if(tod<dt/DAYLEN)dayN++;
  const ctrlV=P.helm?P.ves:null,hi=helmIn(),ctrl=ctrlV&&!uiOpen?{row:hi.row,steer:hi.st,hard:!!(K.ShiftLeft||K.ShiftRight)}:null;
  if(ctrlV&&ctrl&&ctrlV.auto){const a=ctrlV.auto;if(ctrl.steer||time-a.t0>40){ctrlV.auto=null}else{const e=angD(a.tg,vHead(ctrlV));
@@ -7363,7 +7436,7 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
   for(const v of vs){if(k>3)break;tm.compose(v.pos,v.q,new V3(1,1,1)).invert();ct.makeTranslation(v.com.x,v.com.y,v.com.z);vesU.uVI.value[k].multiplyMatrices(ct,tm);vesU.uVN.value[k].set(v.nx,v.ny,v.nz);vesU['uVT'+k].value=v.ftex;k++}
   for(let j=k;j<4;j++)vesU['uVT'+j].value=vs[0]?vs[0].ftex:(vessels[0]&&vessels[0].ftex)||ampTex;vesU.uVC.value=k}
  // camera
- eul.set(P.pitch,P.yaw,0);lookQ.setFromEuler(eul);if(P.ves)lookQ.premultiply(P.ves.q);
+ eul.set(P.pitch,P.yaw,0);lookQ.setFromEuler(eul);if(P.ves)lookQ.premultiply(FAST.eye(P.ves,dt));
  const wp=P.ves?toWorld(P.ves,P.lp,P.wp):P.wp.copy(P.p);
  eyePos(camera.position);camera.quaternion.copy(lookQ);if(P.hurtK>0)camera.rotateZ(Math.sin(P.hurtK*Math.PI)*.12);
  if(playing&&P.view){const back=new V3(0,0,1).applyQuaternion(lookQ);if(P.view===2)back.negate();const e=camera.position.clone();camera.position.addScaledVector(back,camClear(e,back,P.cart?7.5:P.ride?6.2:4.5));
@@ -7381,7 +7454,7 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
    if(P.swimming){const w=mv>.2;mParts.armL.rotation.x=w?-(t*5%(2*Math.PI)):Math.sin(t*3)*.5-.3;mParts.armR.rotation.x=w?-((t*5+Math.PI)%(2*Math.PI)):-Math.sin(t*3)*.5-.3;
     mParts.armL.rotation.z=w?0:-.6;mParts.armR.rotation.z=w?0:.6;mParts.legL.rotation.x=Math.sin(t*9)*.35;mParts.legR.rotation.x=-Math.sin(t*9)*.35;mParts.head.rotation.x=-P.tilt*.6}}
   else{mParts.armL.rotation.z=mParts.armR.rotation.z=0}}
- CRK.step(dt);COL.lift();FOLK.step(dt);KETCH.step(dt);TRADE.step(dt);BEAST.step(dt);TOWN.step(dt);COL.lay();CANAL.step(dt);STABLE.step(dt);BURRO.step(dt);MERM.step(dt);LURE.step(dt);lookStep2(dt);
+ CRK.step(dt);COL.lift();FOLK.step(dt);KETCH.step(dt);TRADE.step(dt);BEAST.step(dt);TOWN.step(dt);COL.lay();CANAL.step(dt);STABLE.step(dt);BURRO.step(dt);MERM.step(dt);LURE.step(dt);FAST.step(dt);lookStep2(dt);
  P.swing=Math.max(0,P.swing-dt*4);
  hand.visible=playing&&P.view===0&&!$('menu').hidden===false&&!TOWN.UI.on;
  if(hand.visible){setHeld(HOT[sel]);const b=Math.sin(P.walk*1.0)*.025*Math.min(1,(P.hs||0)/3);hand.position.set(.38+b,-.36-Math.abs(b),-.6);hand.rotation.set(.1-Math.sin(P.swing*Math.PI)*.9,-.15,0)}
@@ -7408,13 +7481,13 @@ function update(dt){time+=dt;PUFF.update(dt);tideStep(dt);mistStep(dt);poiStep(d
  mineStep(dt);FELL.step(dt);dropsStep(dt);
  mapT+=dt;chVel(dt);if(mapT>.5){mapT=0;if(playing){markSeen();chTrack()}}if(!$('map').hidden){CH.t+=dt;if(CH.t>((P.ves?CHD.size||CH.k===0:1)?.1:.3)){CH.t=0;drawMap()}}
  natT+=dt;if(natT>1&&!$('nat').hidden){const nv=P.ves||nearestVessel(40);if(nv)drawNat(nv);natT=0}
- if(toastT>0){toastT-=dt;if(toastT<=0){if(toastQ.length)toast(toastQ.shift());else $('toast').style.opacity=0}}}
+ if(toastT>0&&!FAST.sub){toastT-=dt;if(toastT<=0){if(toastQ.length)toast(toastQ.shift());else $('toast').style.opacity=0}}}
 const FAROFF=[],farB=new THREE.Box3(),farS=new V3();
 function farMobs(){const c=camera.position;for(const m of MOBS){const q=m.mesh;if(!q||!q.visible)continue;let r=q.userData.farR;
   if(!r){farB.setFromObject(q).getSize(farS);r=q.userData.farR=clamp(Math.max(farS.x,farS.y,farS.z)*90,45,330)}
   const x=q.position.x-c.x,z=q.position.z-c.z;if(x*x+z*z>r*r){q.visible=false;FAROFF.push(q)}}}
 function render(){rodLine();farMobs();try{renderer.render(scene,camera)}finally{for(const q of FAROFF)q.visible=true;FAROFF.length=0}}
-function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(SC.pause||!ready||LOADING)return;try{if(!(playing&&!$('menu').hidden)){update(dt);for(let k=0;WATCH&&k<5;k++){update(.05);watchStep(.05)}if(WATCH)watchStep(dt)}touchHud();render()}catch(e){if(!errShown){errShown=true;console.error(e);toast('Something went wrong: '+e.message)}}}
+function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;if(SC.pause||!ready||LOADING)return;try{if(!(playing&&!$('menu').hidden)){update(dt);FAST.run(dt);for(let k=0;WATCH&&k<5;k++){update(.05);watchStep(.05)}if(WATCH)watchStep(dt)}touchHud();render()}catch(e){if(!errShown){errShown=true;console.error(e);toast('Something went wrong: '+e.message)}}}
 
 // ---------- saving worlds: the terrain is regenerated from its seed and only the changes are stored, with vessels, chests and the player
 let wb0=null,wet0=null,worldId=null,saveT=0;
@@ -7473,6 +7546,8 @@ let edgeWarned=0,edgeT=0;
 function checkEdge(dt){if(SEAM){if(!--SEAM.n){const s=SEAM;SEAM=null;try{crossSeam(s.dx,s.dz)}finally{$('seam').hidden=true}}return}seamCheck();const v=P.ves;if(!v||v.sked)return;edgeT+=dt;if(edgeT<.5)return;edgeT=0;const pz=passageDir(v);stormWatch(v,pz.out);
  if(pz.out<=0){if(pz.out<-20)edgeWarned=0;return}
  if(v.xcool&&simT<v.xcool)return;const d=landDist(v.pos.x,v.pos.z);
+ const go=v.v.x*pz.dx+v.v.z*pz.dz;if(go<=.2||!edgeWarned&&go<.5*Math.hypot(v.v.x,v.v.z))return;// drifting or coming in from outside is not leaving
+ if(!edgeWarned&&!inWide()&&d>300&&d<ARR+15)return;
  if(!edgeWarned){edgeWarned=1;toast(inWide()?`Open ocean all round. You are bound ${pz.dir} for ${pz.name}.`:`Leaving the chart, bound ${pz.dir} for ${pz.name}. Hold your course: once the land astern drops below the horizon you will be in new waters. <kbd>M</kbd> for the ocean chart.`)}
  if(d>HZ-80&&edgeWarned<2){edgeWarned=2;if(!inWide())toast('The land astern is fading into the haze.');if(WV>3){const x=REG.x+pz.dx,z=REG.z+pz.dz;setTimeout(()=>{const L=land4(x,z);if(L&&!L.one)shape4(L)},400)}}
  if(d>HZ)crossRegion(v,pz.dx,pz.dz)}
@@ -7621,7 +7696,7 @@ function init(){gen();curSolve();fallSpots();wb0=wb.slice();wet0=wet.slice();for
  populate();
  P.spawn.copy(findSpawn());P.p.copy(P.spawn);P.yaw=Math.atan2(-Math.cos(PASS),-Math.sin(PASS));
  chCoast(0,0);TV.T.set('0,0',{n:192,c:tvTile(0,0,192)});ready=true;$('bSurv').disabled=$('bCrea').disabled=false;
- $('lead').textContent='Survive on a volcanic island inside a coral reef, with forests, meadows, rocky highlands and sea cliffs to explore and animals to hunt: gather, eat and build a shelter, then shape a hull from blocks and sail through the reef pass for the big island to the south-east. Every block has real mass and volume, so the way your ship floats, heels and sails comes from what you built.';
+ $('lead').textContent='Survive on a volcanic island inside a coral reef, with forests, meadows, rocky highlands and sea cliffs to explore and animals to hunt: gather, eat and build a shelter, then shape a hull from blocks and sail out through the reef for the pirate harbour of Crooked Keel and the wide ocean beyond. Every block has real mass and volume, so the way your ship floats, heels and sails comes from what you built.';
  drawHot();last=performance.now()}
 // ---------- villagers: blocky men in the castaway's own style, and the round women from Tributary 3D (Kyle's sauna game),
 // rebuilt light and dressed for a pirate port. Each villager is one skinned mesh, and all of them share one material.
@@ -10608,7 +10683,7 @@ requestAnimationFrame(frame);setTimeout(()=>{init();listWorlds()},30);
    const y=[0,2,-2,4,-4,7,-7].reduce((v,d)=>v||TRADE.floor(x,z,p.y+d),0);if(!y||MOBS.some(m=>Math.hypot(m.x-x,m.z-z)<1.2))continue;spawnMob(k,x,y,z);n++}
   toast(n?`${q[1]}${S.marine?', just ahead of you in the water':''}.`:S.marine?'Face deep water first.':'Face open ground first.');return n>0};
  $('bAni').onclick=()=>{$('bAni').blur();back();SC.bringAnimal(s.value)}}
-COL.LISTS.push(()=>TOWN.on?TOWN.V:[]);Object.assign(SC,{lookOut,landWatch,LKO,ROCKET,EASTF,SING,singAt,oceanAt,landDist,FOUND,MERM,LURE,BEAST,below,HRT,heartAt,MROCKS:()=>MROCKS,LOCK,FELL,drops,wpl_:wpl,isLog,isLeaf,growShape,palmShape,TREES,ASH,HID,fairHull,shipAt,COACH,CARRG,COL,POTS,FTRAP,TGT:()=>target,qPv,qTroll,TRL,qLarder,qHold,openChest,BFISH_:BFISH,ROD_:ROD,drawCraft,qOut,KG,MOOR,helmIn,showHelm,floatDraft,die,deckSpot,OUTW,LFT,LOFT,launch,LINES,RELINED,linesFor,fairLines,template,fairHull,meshVessel,makeVessel,rebuild,vesselFromCells,DOG,MEATB,openWorld,loading:()=>LOADING,BEAST,CANAL,STABLE,BURRO,TOWN,TKIT,get wet(){return wet},get FWS(){return FW},regionDiff,applyRegion,saveData,loadWorld,HORSE,TRS,TCHEST,DOUB,BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},SLP,loftAt,setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,QS,FD:BERRY,qGoal,qNext,qRoom,qGo,qSkip,qRoam,qShip,qWay,qStart,pro:()=>PRO,filmSkip,homeBegin,skSkip,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
+COL.LISTS.push(()=>TOWN.on?TOWN.V:[]);Object.assign(SC,{FAST,BENCH,HAUL,treeYaw,steady,lookOut,landWatch,LKO,ROCKET,EASTF,SING,singAt,oceanAt,landDist,FOUND,MERM,LURE,BEAST,below,HRT,heartAt,MROCKS:()=>MROCKS,LOCK,FELL,drops,wpl_:wpl,isLog,isLeaf,growShape,palmShape,TREES,ASH,HID,fairHull,shipAt,COACH,CARRG,COL,POTS,FTRAP,TGT:()=>target,qPv,qTroll,TRL,qLarder,qHold,openChest,BFISH_:BFISH,ROD_:ROD,drawCraft,qOut,KG,MOOR,helmIn,showHelm,floatDraft,die,deckSpot,OUTW,LFT,LOFT,launch,LINES,RELINED,linesFor,fairLines,template,fairHull,meshVessel,makeVessel,rebuild,vesselFromCells,DOG,MEATB,openWorld,loading:()=>LOADING,BEAST,CANAL,STABLE,BURRO,TOWN,TKIT,get wet(){return wet},get FWS(){return FW},regionDiff,applyRegion,saveData,loadWorld,HORSE,TRS,TCHEST,DOUB,BFISH,castLine,updateFishing,getFishing:()=>fishing,tempSea,landDist,KETCH,hydroAt,spawnTemplate,stepVessel,TRADE,ICV,updateTarget,act,FOLK,VILL,CKEEL,CK_SPOT,buildKeel,keelUp,renderer,scene,MAT,putCell,TV,tvOpen,tvSet,tvGo,tvTile,tvWork,tvPlaces,tvMid,tvAt,travelTo,drySpot,bmC:id=>bmCol(id),land4,shape4,ground4,bigSpot4,kind4,FW,FVX,FVZ,FLAT,fwAt,fwS,curAt,CVX,CVZ,curSolve,tideNext,tideTxt,tideH,getTide:()=>TIDE,getTFL:()=>TFL,forceTide:(a,b)=>{TIDE=a;TFL=b;TIDEU.value=a},POIS:()=>POIS,FALLS:()=>FALLS,FOUND,L4C,getWV:()=>WV,setWV:v=>{WV=v},gen4,wetP,surfAt,setDT:(d,t)=>{dayN=d;tod=t},dirty:()=>dirty,buildChunk,TREES,bigAt,bigShape,bigSpot,bigGround,gvAt,LG:()=>LG,gH,moistA,CHAN,crossSeam,checkEdge,lgM,landDist,saveData,loadWorld,areaKind,regionDiff,growShape,palmShape,treeKind,pickTree,moistAt,growTree,LOGS,LEAFS,RECIPES,invN,useN,getGV:()=>GV,hmap,wb,biomeA,drawCraft,setKB:o=>{KTB=o},SLP,loftAt,setFB:o=>Object.assign(FB,o),setPC:o=>{if('M'in o)PC_M=o.M;if('T'in o)PC_T=o.T;if('G'in o)PC_G=o.G;if('H'in o)PC_H=o.H;if('J'in o)PC_J=o.J;if('I'in o)PC_I=o.I;if('W'in o)PC_W=o.W},CH,CHD:()=>CHD,chO,chTrack,chFull,fixBuild,wpl,playerUpdate,CB,BM,bmTop,BMD:()=>BMD,chShow,chKey,chE,drawMap,COURSE,BUOYS,wsurf,stampNest,vGet,SE,openSail,seType,sePar,seApply,seHandles,seView,seWin,askName,act:(b,f)=>act(b,f),aim:()=>{lookQ.setFromEuler(new THREE.Euler(P.pitch,P.yaw,0,'YXZ'));if(P.ves)lookQ.premultiply(P.ves.q);updateTarget()},SK,SKP,skGuide:()=>SKG,QS,FD:BERRY,qGoal,qNext,qRoom,qGo,qSkip,qRoam,qShip,qWay,qStart,pro:()=>PRO,filmSkip,homeBegin,skSkip,skRefresh,skGoal,skBrg,skStart,ROLLS,heaveTo,stormNear,setBlock,launch,getB,waysDir,floatDraft,vHead,STC,template,CRK,intro:()=>INTRO,introEnd,getTUT:()=>TUT,setTUT:n=>{TUT=n},isPlaying:()=>playing,CRACKER,setHot:(k,id)=>{HOT[k]=id;sel=k;drawHot()},angD,LOOK,SEEN_,guideStep,lookStep,keysFor,toast,setTouch,lookTip,sailRows,landM,landHide,nm,ALLB,ALLI,tempAt,tempSea,mobFX,hurtP,equipArm,armPts,bowDraw,arrows:()=>ARROWS,DYING,crack:()=>crack,skyBox,SKYK,seaWatch,endWatch,watchStep,landNear,vaneOn,trimShare,watch:()=>WATCH,isWet,RIVA,atlas:()=>atlas.toDataURL(),atlasHi:()=>atlasHi.toDataURL(),spawnMob,MATf:i=>MAT[i],vol:()=>VOLC,AK:()=>({...AK,volc:!!VOLC}),hitMob,setTarget:t=>{target=t},stepCrops,spawnWights,updateMobs,setMode:m=>{mode=m},setSchB:b=>{SCH_B=b},SAILP,setAwMin:m=>{AWMIN=m},setVT:t=>{VT=t},sleep,passageDir,drawOcean,sternTie,areaIslands,attach,dayFactor,setTod:t=>{tod=t},getTod:()=>tod,getREG:()=>({...REG}),WX,squall,signs,editSign,drawSign,tgt:()=>target,mineTime,canHarvest,drops,dropAt,get mine(){return mine},setMDown:b=>{mDown=b},crossRegion,switchRegion,regions,get REG(){return REG},PLACES:()=>PLACES,fillSail,sailFoot,setCut:k=>{sailCut=k},waysDir,cloudBack,saveData,loadWorld,saveWorld,worldList,toggleAnchor,toLocal,drawHUD,ticks,runTicks,openChest,chests,unfairNear,DLU,vSet,toWorld,loftSail,bendOn,fairHull,kits,sailCoef,drawMap,markSeen,seen,ISLES,FX,startTack,vHead,vessels,P,wind,setWind,spawnTemplate,stepVessel,floodVessel,hydroAt,K,launch,setBlock,getB,start,template,makeVessel,rebuild,hullRes,crw,rowSpeed,wettedAt,
  update,render,ready:()=>ready,setDay:t=>{tod=t},HOME,BIG,SEA,MOBS,give,inv,HOT,wsurf,etaRaw,ampAt,camera,setSel:k=>{sel=k;drawHot()},drawNat,act,get target(){return target},get simT(){return simT},setWaveK:k=>{setSea(k*1.74,0);SEAS.lock=1},seaState,getWaveK:swh,SEAS,STM,STC,stormNear,rainD,rainHit,rainHulls,rainO:()=>rnS,storm,setSea,breakAt,bfH,bfTxt,bft,passage:()=>checkEdge(1),setJet:(a,b)=>{JET=a;JETH=b},set simT(t){simT=t}});
 }
 </script>
