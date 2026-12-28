@@ -8,11 +8,15 @@
 <meta property="og:title" content="Seacrafter (Beta)">
 <meta property="og:description" content="Build a ship block by block and sail it between islands.">
 <meta name="theme-color" content="#0b2a3c">
+<link rel="manifest" href="manifest.webmanifest"><script src="offline.js"></script>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWUlEQVR4nOWWMUjDQBhGn9JJOgqClCAiGEScOomjQ6ZOpZODk5OUDp2Ko6NICU5OjhKcOmVwcu7UqYOIlCAIIh1KJzEO4ZC79noSI7ng2y53/H++l1xy8N9ZMi3o7blxmsK1wdBYG2A5TfEs0d5l2uQqg/EEgLNRNLeXfQaySq4iTAiEEfsMHO07MUBjspJpo6A8BcCNPqXruRso6SZ2O7VMGwX+LfD97M+dSgw2GxCseS0AtncOAHi4rGey3ppdYDTwGnaB2STPT5E03tisLFyvwz4D0fv0Txrp6uZuQPs3bHrJP6F1LH8Pwqv7hQW900Np3L3pAeCH888H9hsQqCZMiOSC4hmoV5Nv9fpq+VcNXt6Sc8BdvygnIpW0JkzJBfYaaF4E0i4YPQ4BKPWvgVkjIvFH9QQAZ8uV5v12oyDvgJpchzAiUBPrUE3kbsB4HtDx08QmcjfwBSLta7mhFn+IAAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADiklEQVR4nO3dsWteVRjAYSOZ2owBQUoJIliCo2NGh7p0kkK3YsFJpKv+A25SipNQcVM6urSDk7NTpw6lhBKEQhCH0KlYV0Epp3zn67398Tzz4eZ8yY93ecn9ds4fHr14CyLeXvoCMJOgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZOyu/QFZvlp93TpK6zStef7S1/htTKhSRE0KYImRdCkCJoUQZMiaFIETYqgSVn9ptAGcDOjv78Hf50Nnftm72CD22yfCU2KoEkRNCmCJkXQpAiaFEGTImhSBE3KzlLf9W0D+GYa3SiOmr15NKFJETQpgiZF0KQImhRBkyJoUgRNiqBJWex/Cu/uPRs6d/Xs3JZvwqt4eGFsBl46+Xvo3Fdnx0PnRjeKJjQpgiZF0KQImhRBkyJoUgRNiqBJETQpq3/76IdfX1n6CvzL3ds/D50b3eyNbgpHmdCkCJoUQZMiaFIETYqgSRE0KYImRdCkrH5TOOqdyzeHzn1weDR07rdvP93gNttX+bzePgovIWhSBE2KoEkRNCmCJkXQpAiaFEGTktkUPr1/a+jc7I3Y8eOTqc87eO/C0LmlPu/amdCkCJoUQZMiaFIETYqgSRE0KYImRdCkLLYpPPlz7HsKWZfhv9tCo9KEJkXQpAiaFEGTImhSBE2KoEkRNCmCJmXn/OHRi6Uv8TI3Lp4Onbt5fe73Gd7/7tepz5vt8hcfT33erR9/GTp358n+1J87mwlNiqBJETQpgiZF0KQImhRBkyJoUgRNSmZTOGr2RnHtRjeAo2wK4TUSNCmCJkXQpAiaFEGTImhSBE2KoElZ/abwk3PHQ+fe3d/b7kXi/jg9Gzp379nBdi+yIROaFEGTImhSBE2KoEkRNCmCJkXQpAialNVvCkfZKP6/ygZwlAlNiqBJETQpgiZF0KQImhRBkyJoUgRNyuo3hTc++3Lq8548ejh0bvf374fOzd48jm72nn/0+dC5i+9f2uQ6/3Hnh9tTnzebCU2KoEkRNCmCJkXQpAiaFEGTImhSBE3KYpvC2RvApYxuHkfN3uwtZamNoglNiqBJETQpgiZF0KQImhRBkyJoUgRNyu7SF3jTVTZ7FSY0KYImRdCkCJoUQZMiaFIETYqgSRE0Kat/+yi8ChOaFEGTImhSBE2KoEn5B5mRcCibEZOjAAAAAElFTkSuQmCC">
 <meta name="claude:search" content="A playable blocky voxel survival sandbox. It opens in the town of Crooked Keel, where you are the shipyard's apprentice until pirates carry you off and maroon you; you wake on the beach with Captain Crackers, an old parrot who flies along, sits on your arm and gives advice. Gather timber, stone and food, build a shelter, then build a hull block by block, launch it and sail through the reef to other islands. Hulls float by per-block buoyancy, and speed comes from friction and wave resistance. Row, steer, set and trim sails.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Rye&display=swap">
+<style>
+@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(pixelify-sans.woff2) format('woff2')}
+@font-face{font-family:'Rye';font-weight:400;font-display:swap;src:url(rye.woff2) format('woff2')}
+</style>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
