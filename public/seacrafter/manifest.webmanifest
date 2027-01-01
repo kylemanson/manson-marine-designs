@@ -1,0 +1,16 @@
+{
+  "name": "Seacrafter (Beta)",
+  "short_name": "Seacrafter",
+  "description": "Build a ship block by block and sail it between islands.",
+  "id": "/seacrafter/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b2a3c",
+  "theme_color": "#0b2a3c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
